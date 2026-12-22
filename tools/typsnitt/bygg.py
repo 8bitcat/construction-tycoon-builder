@@ -1,6 +1,6 @@
 # Bygger spelets typsnitt (spel/fonts/PixBygg-400.ttf och PixBygg-700.ttf) ur Pixelify Sans (OFL 1.1).
 #   python tools/typsnitt/bygg.py
-# Varför (rapporten u1/p1, 2026-12-21):
+# Varför (samma omritning som i Fitness Tycoon, 2026-12-22):
 #  - Pixelify Sans har en 2 med rundad hatt och en 5 formad som ett S. I 12–15 punkter med kant läses 219 som 819 och
 #    $2.99 som $8.99. Här ritas 2 och 5 (och 3, 6, 9) om med raka kanter på typsnittets eget rutnät, med samma
 #    linjetjocklek som de andra siffrorna.
@@ -38,9 +38,15 @@ SIFFROR = {
     'nine':  {'top': 'c', 'upp': 'vh', 'mid': 'ch', 'lag': 'h', 'bot': 'vc'},
     # B har rundade hörn till vänster som 8, så «Bygg» och «Butik» läses som «8ygg» och «Gutik». Rak rygg.
     'B':     {'top': 'vc', 'upp': 'vh', 'mid': 'vc', 'lag': 'vh', 'bot': 'vc'},
-    # G har samma rundade hörn och läses som 6 («Guldkranen», «Gåva»). Rak rygg, hel topp och en krok till höger
-    # (Construction Tycoon, rapporten u1 22 dec).
-    'G':     {'top': 'vch', 'upp': 'v', 'mid': 'vh', 'lag': 'vh', 'bot': 'vch'},
+    # C och G har krokar som med kanten sluter bokstaven, så «Club» läses som «Olub» och «Gym» som «8ym» (omritningen).
+    # Raka ändar utan krok. I raden 'mid' betyder V/H en lodrät linje som fortsätter, inte en vågrät.
+    # S och Z: samma sak («Sara» och «Zara» lästes som «8ara»). S är 5:an med rundat hörn, Z har hel topplinje.
+    'S':     {'top': 'ch', 'upp': 'v', 'mid': 'c', 'lag': 'h', 'bot': 'vc'},
+    'Z':     {'top': 'vch', 'upp': 'h', 'mid': 'c', 'lag': 'v', 'bot': 'vch'},
+    # E är rundad som ett C med streck («Elverkstaden» läses som «Clverkstaden»): rak rygg (Construction Tycoon, omritningen).
+    'E':     {'top': 'vch', 'upp': 'v', 'mid': 'vc', 'lag': 'v', 'bot': 'vch'},
+    'C':     {'top': 'ch', 'upp': 'v', 'mid': 'V', 'lag': 'v', 'bot': 'ch'},
+    'G':     {'top': 'ch', 'upp': 'v', 'mid': 'VH', 'lag': 'vh', 'bot': 'ch'},
 }
 
 
@@ -54,7 +60,10 @@ def rektanglar(m, ritning):
     ut = []
     for rad, kol in ritning.items():
         y0, y1 = ys[rad]
-        if rad in ('bot', 'mid', 'top'):
+        if kol.isupper():
+            for k in kol.lower():
+                ut.append((lod[k][0], y0, lod[k][1], y1))
+        elif rad in ('bot', 'mid', 'top'):
             # sammanhängande rutor i raden blir en enda rektangel (inga skarvar)
             x0 = x1 = None
             for k in 'vch':
@@ -89,6 +98,18 @@ def bygg(vikt):
         glyf[namn] = g
         aw, _ = f['hmtx'][namn]
         f['hmtx'][namn] = (aw, g.xMin)
+    # c har samma krok som C och läses som o («Checka» som «Cheoka»), och j saknar prick («stjärna» som «stJärna»).
+    x1, t, ph = (470, 100, 450) if vikt == 400 else (490, 136, 467)
+    for namn, rekt in {'c': [(60, 78, 60 + m['s'], ph - 91), (151, ph - t, x1, ph), (151, -12, x1, t - 12)],
+                       'j': [(60, 78, 60 + m['s'], 179), (151, -12, 343, t - 12), (333 if vikt == 400 else 306, 78, 434, ph), (333 if vikt == 400 else 306, 540, 434, 540 + t)]}.items():
+        g = ritaGlyf(rekt); g.recalcBounds(glyf); glyf[namn] = g
+        f['hmtx'][namn] = (f['hmtx'][namn][0], g.xMin)
+    # 7 har samma form som 1 («Dag 7» läses som «Dag 1»): hel topplinje, höger linje och foten i mitten.
+    cx = (m['L'] + m['R'] - m['s']) // 2
+    g = ritaGlyf([(m['L'], m['T'] - m['t'], m['R'], m['T']), (m['R'] - m['s'], m['M1'], m['R'], m['T'] - m['t']),
+                  (cx, m['M0'], m['R'] - m['s'], m['M1'] + (m['t'] - m['ch'])), (cx, m['B'], cx + m['s'], m['M1'])])
+    g.recalcBounds(glyf); glyf['seven'] = g
+    f['hmtx']['seven'] = (f['hmtx']['two'][0], g.xMin)
     # bort med ligaturerna (fi, fl, ff, st) men behåll allt annat
     opt = subset.Options()
     opt.layout_features = ['*']
