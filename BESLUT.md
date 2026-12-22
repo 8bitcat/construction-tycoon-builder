@@ -101,3 +101,11 @@ Nyast överst.
 | K26 notis och betyg | ✓ egen ruta efter guiden («kl. 18 …»), betyg i glada ögonblick |
 | K27 App Store-bilderna | ✓ rubrik på varje bild |
 - **TestFlight 1.0 (3)** (22 dec): hela rapporten utom p6/p7. Bygget är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Versionen i granskning (bygge 1) rördes inte.
+
+## Omritningen med Opus 5.6 (22 dec)
+- All grafik är omritad i Drömgården-stilen enligt `OMRITNING.md`: mark, hus, verkstäder, kran, figurer, städer, ikoner, rutor och appikon. Före och efter: https://kingensdator.taildec823.ts.net/rapport/construction-tycoon-builder-omritning/
+- Typsnittet är rättat så att 7, S, Z, C, G och E går att läsa. Rutorna är lika höga som sitt innehåll.
+- Rättat fel som fanns sedan tidigare: en ruta som tonade ut kunde stänga nästa ruta.
+- Rekommenderat val: ny ikon och nya App Store-bilder går i 1.0.1 direkt efter godkännandet, eftersom 1.0 granskas nu.
+- Likhetskollen: 14 % mot Airport Tycoon och högst 5 % mot de andra (gränsen är 30 %). Kör den mot `spel/`, i rotmappen hittar den inga filer.
+- `tools/koprov.cjs` och `tools/taktprov.cjs` är rester från Airport Tycoon och går inte att köra här. Guideprovet, balansen och i18n-koll används i stället.
