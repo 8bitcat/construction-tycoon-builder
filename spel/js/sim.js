@@ -58,8 +58,17 @@ export function tid(id){
   const yrke = Object.entries(D.YRKEN).find(([, y]) => y.station === (id === 'betong' ? 'blandare' : id));
   let t = st.tid * Math.pow(0.85, lv - 1) / (1 + 0.3 * (yrke ? S.yrke[yrke[0]] : 0));
   if(id === 'kran' && guldkran()) t /= 2;
+  if(id === 'maleri' && vader().regn) t *= 1.5;   // färgen torkar långsammare när det regnar (rapporten s6)
   if(rusning()) t /= 1.5;
   return t;
+}
+// vädret följer telefonens klocka (rapporten s6): vinter dec–feb, kväll 18–06, och varannan timme lottas regn eller snöfall
+export function vader(t = NU()){
+  if(V.vaderTest) return V.vaderTest;
+  const d = new Date(t), m = d.getMonth(), h = d.getHours(), vinter = m === 11 || m <= 1;
+  const block = Math.floor(t / 7200000), r = (Math.imul(block ^ 0x5bd1e995, 2654435761) >>> 0) % 100;
+  const ned = !!S.guide?.klar && r < (vinter ? 30 : 22);
+  return { vinter, kvall: h >= 18 || h < 6, regn: ned && !vinter, sno: ned && vinter, block };
 }
 export const gangFart = () => 30 * (rusning() ? 1.3 : 1);
 export const lastTid = () => D.STATIONER.lager.tid * Math.pow(0.8, (S.st.lager | 1) - 1);

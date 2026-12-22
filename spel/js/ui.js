@@ -149,6 +149,17 @@ function flygTill(ikon, x, y, n, mal = 'mynt'){
   T.hall[mal] = T.t + 0.55;
 }
 
+// regn och snö faller över gården (rapporten s6); måleriet får droppar över sig när det regnar
+function ritaVader(){
+  const vd = T.vd; if(!vd || !(vd.regn || vd.sno)) return;
+  if(vd.regn && W.harStation('maleri') && guideKlar() && !T.modal && T.regnBlock !== vd.block){ T.regnBlock = vd.block; toast(tr(['It is raining: the paint dries slower in the paint shop.', 'Det regnar: färgen torkar långsammare i måleriet.']), 'pensel'); }
+  const x0 = sx(0), w2 = Gm.W * 2, y0 = TOPP, hh = BOTT - TOPP;
+  if(vd.regn){ g.fillStyle = 'rgba(120,150,200,.7)';
+    for(let i = 0; i < 60; i++){ const x = x0 + ((i * 53 + T.t * 30) % w2), y = y0 + ((i * 97 + T.t * 420) % hh); g.fillRect(jamn(x), jamn(y), 2, 10); }
+    if(W.harStation('maleri')){ const p = R.PLATS.maleri; for(let i = 0; i < 3; i++){ const a = (T.t * 1.2 + i / 3) % 1; g.fillStyle = `rgba(90,150,220,${1 - a})`; g.fillRect(sx(p.x + 18 + i * 10), sy(p.y - 8 + a * 8), 4, 6); } } }
+  else { g.fillStyle = 'rgba(248,250,252,.9)';
+    for(let i = 0; i < 50; i++){ const x = x0 + ((i * 61 + Math.sin(T.t + i) * 8 + T.t * 8) % w2 + w2) % w2, y = y0 + ((i * 89 + T.t * 50) % hh); g.fillRect(jamn(x), jamn(y), i % 3 ? 2 : 4, i % 3 ? 2 : 4); } }
+}
 // ================= byggarbetsplatsen =================
 const PLATS_FOR = (id) => R.PLATS[id === 'betong' ? 'blandare' : id];
 const TOMKRAN_X = Gm.W - 58;
@@ -157,7 +168,13 @@ const VERK = ['lager', 'snickarbod', 'blandare', 'maleri', 'el', 'glas'];
 function ritaGard(){
   const s = S(), fi = T.fi, o = s.order, b = W.bygget(o.niva);
   ritG(R.mark(s.niva), 0, 0);
-  ritG(R.stad(s.hus, s.niva), 0, 0);
+  // väder och tid på dygnet (rapporten s6): kvällshimmel, grå regnhimmel, snö på marken på vintern
+  const vd = W.vader(); T.vd = vd;
+  if(vd.kvall || vd.regn || vd.sno){ const y0 = sy(0), y1 = sy(Gm.BAS - 4), hh = y1 - y0, w2 = Gm.W * 2;
+    if(vd.kvall){ g.fillStyle = 'rgba(46,34,96,.5)'; g.fillRect(sx(0), y0, w2, hh * 0.6); g.fillStyle = 'rgba(70,50,110,.38)'; g.fillRect(sx(0), y0 + hh * 0.6, w2, hh * 0.25); g.fillStyle = 'rgba(232,130,90,.3)'; g.fillRect(sx(0), y0 + hh * 0.85, w2, hh * 0.15); }
+    if(vd.regn || vd.sno){ g.fillStyle = vd.regn ? 'rgba(96,104,120,.32)' : 'rgba(200,210,224,.25)'; g.fillRect(sx(0), y0, w2, hh); } }
+  ritG(R.stad(s.hus, s.niva, vd.kvall, vd.vinter), 0, 0);
+  if(vd.vinter){ g.fillStyle = '#f4f6fa'; for(let x = 0; x < Gm.W; x += 2){ const k = ((x * 37) % 5) < 2 ? 1 : 0; g.fillRect(sx(x), sy(Gm.BAS - 3 - k), 4, (2 + k) * 2); } }
   // staden: varje hus går att trycka på, och en gång om dagen guppar ett mynt över ett av dem (rapporten s5)
   if(guideKlar()){ const n = Math.min(40, s.hus);
     for(let i = 0; i < n; i++){ const sh = R.stadHus(i); yta(sx(sh.x), sy(sh.botten - sh.h), Math.max(24, sh.w * 2), sh.h * 2, () => { spela('klick'); oppna('stad', { i }); }, 'stad' + i); }
@@ -1042,6 +1059,7 @@ function loop(){
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
   g.fillStyle = INK; g.fillRect(0, 0, Wd, Hd);
   ritaGard();
+  ritaVader();
   gardYtor();
   ritaBotten();
   // himlen ovanför gården och HUD:en ligger överst
