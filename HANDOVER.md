@@ -4,7 +4,7 @@ App: Apple-id 6850600156, bundle `io.eightbitcat.constructiontycoonbuilder`, rep
 
 ## Läget nu
 - **1.0 (bygge 1) väntar på App Review**: inskick 4d669a8d, AFTER_APPROVAL, med alla sex köp. Rör inte inskicket och koppla inte om bygget.
-- **TestFlight 1.0 (bygge 4)**: omritningen av all grafik. Samma innehåll som main. Tornsidan med före och efter: https://kingensdator.taildec823.ts.net/rapport/construction-tycoon-builder-omritning/
+- **TestFlight 1.0 (bygge 4)**: VALID och IN_BETA_TESTING, Carl INSTALLED (job-000447 klart 22 dec 21:39, klart-notisen skickad). Omritningen av all grafik. Samma innehåll som main. Tornsidan med före och efter: https://kingensdator.taildec823.ts.net/rapport/construction-tycoon-builder-omritning/
 - **Självuppdateringen är redo men inte publicerad.** `version.json` säger 1.0.0. `node tools/uppdateringsprov.cjs 68999f3` visar att bygge 1 hämtar från rätt adress. `tools/slapp.mjs` vägrar släppa så länge en version ligger hos Apple.
 - **Rapporten** (https://kingensdator.taildec823.ts.net/rapport/construction-tycoon-builder/): 42/44 klara i framsteg.mjs. p6 och p7 är markerade `--vantar`.
 - Inget arbete pågår, och det finns inga bakgrundsjobb eller vakter.
@@ -47,7 +47,7 @@ Allt i rapporten utom p6/p7. Det finns en rad per del i BESLUT.md under «Hela r
   - Regn lottas med 22 % chans och snö med 30 % per tvåtimmarsblock.
 
 ## Bevis
-- **Byggloggen för bygge 3:** «KLART: … 1.0 (3) är VALID». asc-testflight gav ✓ IN_BETA_TESTING och ✓ Carl INSTALLED.
+- **Byggloggen för bygge 4** (`tools/foto/bygg-4.log`): «KLART: … 1.0 (4) är VALID». asc-testflight gav ✓ IN_BETA_TESTING och ✓ Carl INSTALLED.
 - **Skärmbilder:** `tools/foto/` (s1kran, s1perfekt, s4stad1–3, s4flytta, s6vinter, s6regn, s7gard, s7ruta, s9ruta, s9paus, it.png).
 - **Prov:**
   - `node tools/guideprov.cjs` → «klar efter 31 s, inga fel».
