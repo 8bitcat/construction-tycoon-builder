@@ -63,6 +63,15 @@ export function oppnaSpel(a){
   try { st()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* inget */ }
   oppna(a.url || butiksLank(a.id));
 }
+// dela en bild av staden (rapporten s9): bilden som fil när webbvyn kan dela filer, annars texten med samma länk som «Bjud in en vän»
+export async function delaBild(blob, text){
+  const url = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+  try {
+    const f = blob && new File([blob], 'min-stad.png', { type: 'image/png' });
+    if(f && navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: APPNAMN, text: `${text} ${url}` }); return 'delad'; }
+  } catch (e) { if(/cancel|abort/i.test(String(e && (e.message || e.name)))) return 'avbruten'; }
+  return window.flerspel8 ? window.flerspel8.dela({ id: APP_STORE_ID, titel: APPNAMN, text }) : Promise.resolve('avbruten');
+}
 export function dela(){
   const text = T(['Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!', 'Bygg upp en liten byggfirma till stadens största byggbolag med mig i Construction Tycoon: Builder!']);
   return window.flerspel8 ? window.flerspel8.dela({ id: APP_STORE_ID, titel: APPNAMN, text }) : Promise.resolve('avbruten');

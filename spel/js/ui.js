@@ -612,6 +612,7 @@ MODALER.paus = () => {
   radlista.push(pil('kompis', tr(['Friends', 'Kompisar']), () => { oppna('kompisar'); notis.vanner?.lista?.(); }, 'pkomp'));
   radlista.push(pil('spel', tr(['More games from 8bitcat', 'Fler spel från 8bitcat']), () => oppna('fler'), 'pfler'));
   radlista.push(pil('dela', tr(['Invite a friend', 'Bjud in en vän']), () => rate.dela(), 'pdela'));
+  if(S().hus >= 1) radlista.push(pil('dela', tr(['Share my town', 'Dela min stad']), () => { stang(); oppna('stad', { i: Math.max(0, Math.min(40, S().hus) - 1) }); }, 'pstad'));
   radlista.push(pil('betyg', tr(['Rate the game', 'Betygsätt spelet']), () => rate.betygLank(), 'pbetyg'));
   radlista.push(pil('aterstall', tr(['Restore purchases', 'Återställ köp']), aterstallKop, 'pater'));
   radlista.push(pil('info', tr(['Privacy and support', 'Integritet och support']), () => rate.oppna(rate.integritetUrl()), 'pinteg'));
@@ -721,14 +722,44 @@ MODALER.niva = () => {
 // staden och hyran (rapporten s5): kunderna bor i husen spelaren har byggt
 MODALER.stad = () => {
   const s = S(), i = T.mdata?.i | 0, kund = tr(D.KUNDER[(i + 1) % D.KUNDER.length]), kan = W.hyraKlar();
-  ruta(tr(['Your town', 'Din stad']), 330);
+  ruta(tr(['Your town', 'Din stad']), 540);
   const Ri = MR.inre;
   rit(kundBild((i + 1) % D.KUNDER.length, 0, 'jubel', T.fi >> 1), Ri.x + 8, Ri.y + 6);
   txtBryt(tr(['{0} lives here, in house number {1}. Everyone you have built for lives in town now: {2} houses.', '{0} bor här, i hus nummer {1}. Alla du har byggt åt bor i staden nu: {2} hus.'], kund, i + 1, fmt(s.hus)), Ri.x + 44, Ri.y + 12, Ri.w - 48, { size: 14 });
-  txtBryt(tr(['Once a day the town pays you rent.', 'En gång om dagen betalar staden hyra till dig.']), Ri.x + 4, Ri.y + 104, Ri.w - 8, { size: 13, farg: INK2 });
+  txtBryt(tr(['Once a day the town pays you rent.', 'En gång om dagen betalar staden hyra till dig.']), Ri.x + 4, Ri.y + 84, Ri.w - 8, { size: 13, farg: INK2 });
+  // vykortet som delas, i liten skala (rapporten s9)
+  const kort = stadsBild(), sk = Math.min((Ri.h - 230) / kort.height, (Ri.w - 16) / kort.width), kh = Math.round(kort.height * sk), kw = Math.round(kort.width * sk), kx = Ri.x + ((Ri.w - kw) >> 1), ky = Ri.y + 110 + ((Ri.h - 230 - kh) >> 1);
+  g.fillStyle = INK; g.fillRect(kx - 3, ky - 3, kw + 6, kh + 6); g.imageSmoothingEnabled = true; g.drawImage(kort, kx, ky, kw, kh); g.imageSmoothingEnabled = false;
+  knapp(Ri.x, Ri.y + Ri.h - 114, Ri.w, 52, tr(['Share my town', 'Dela min stad']), () => { spela('klick'); delaStad(); }, { farg: 'bla', id: 'delastad' });
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, kan ? tr(['Collect the rent: +{0}', 'Hämta hyran: +{0}'], fmt(W.hyra())) : tr(['Rent collected today', 'Hyran är hämtad i dag']), () => {
     const m = W.taHyra(); if(!m) return; spela('kassa'); flygTill('mynt', Wd / 2, Ri.y + Ri.h - 30, 8); h('hyra', { m }); stang(); }, { farg: kan ? 'gul' : 'gra', av: !kan, ikon: 'mynt', id: 'hyra', varfor: () => toast(tr(['Come back tomorrow for more rent.', 'Kom tillbaka i morgon för mer hyra.']), 'klocka') });
 };
+// «Dela min stad» (rapporten s9): ett vykort med staden, veckans jättebygge och det största huset spelaren bygger
+let STADSKORT = null;
+function stadsBild(){
+  const s = S(), nyckel = s.hus + '_' + s.niva + '_' + W.vecka().tagna + '_' + SPRAK;
+  if(STADSKORT?.k === nyckel) return STADSKORT.c;
+  const b = W.bygget(s.niva), hb = R.hus(b, { grund: b.grund, vagg: Array(b.van).fill(b.vpv), tak: 1, el: b.el, fonster: b.fonster, farg: b.farg, klar: true, fargVal: null }, 0);
+  const K = 4, topp = Math.max(0, Math.min(50, Gm.BAS + 3 - hb.height - 8)), hoj = Gm.BAS + 14 - topp, band = 132, c = document.createElement('canvas');
+  c.width = Gm.W * K; c.height = hoj * K + band;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const r = (bi, bx, by) => { if(bi) x.drawImage(bi, bx * K, (by - topp) * K, bi.width * K, bi.height * K); };
+  r(R.mark(s.niva), 0, 0); r(R.stad(s.hus, s.niva), 0, 0);
+  r(R.jatte(W.veckobygget().id, Math.min(5, W.vecka().tagna)), JATTE_X, Gm.BAS - 4 - R.JATTE.h);
+  r(hb, Gm.HUSX - (hb.width >> 1), Gm.BAS + 3 - hb.height);
+  x.fillStyle = INK; x.fillRect(0, hoj * K, c.width, band); x.fillStyle = '#f6d050'; x.fillRect(0, hoj * K, c.width, 6);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = KRAM;
+  x.font = `700 40px ${FONT}`; x.fillText(tr(['My town: {0} houses', 'Min stad: {0} hus'], fmt(s.hus)), c.width / 2, hoj * K + 50);
+  x.font = `400 26px ${FONT}`; x.fillStyle = '#f6d050'; x.fillText(tr(['Level {0}', 'Nivå {0}'], s.niva) + ' · ' + APPNAMN, c.width / 2, hoj * K + 100);
+  STADSKORT = { k: nyckel, c };
+  return c;
+}
+async function delaStad(){
+  const s = S(), c = stadsBild();
+  const blob = await new Promise(res => { try { c.toBlob(res, 'image/png'); } catch { res(null); } });
+  const r = await rate.delaBild(blob, tr(['I have built {0} houses in my town in Construction Tycoon: Builder. Come and build with me!', 'Jag har byggt {0} hus i min stad i Construction Tycoon: Builder. Kom och bygg med mig!'], fmt(s.hus)));
+  h('delaStad', { r }); if(r === 'kopierad') toast(tr(['Link copied.', 'Länken är kopierad.']), 'bock');
+}
 // färgvalet vid måleriet (rapporten s8)
 MODALER.farg = () => {
   const o = S().order; if(!W.kanValjaFarg()){ stang(); return; }
@@ -1037,7 +1068,7 @@ export async function start(){
     oppnad: () => {},
   });
   startaUppdatering();
-  window.SPEL = { S, V, T, W, R, kn: () => KN.map(k => ({ id: k.id, x: Math.round(k.x), y: Math.round(k.y), w: Math.round(k.w), h: Math.round(k.h) })), oppna, stang, avslutaGuide, guideNasta, punkt: (xb, yb) => ({ x: sx(xb), y: sy(yb) }) };
+  window.SPEL = { S, V, T, W, R, kn: () => KN.map(k => ({ id: k.id, x: Math.round(k.x), y: Math.round(k.y), w: Math.round(k.w), h: Math.round(k.h) })), oppna, stang, avslutaGuide, guideNasta, stadsBild, punkt: (xb, yb) => ({ x: sx(xb), y: sy(yb) }) };
   requestAnimationFrame(loop);
 }
 
