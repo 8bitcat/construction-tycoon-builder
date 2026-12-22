@@ -18,15 +18,15 @@ export const DELAR = {
 export const BYGGEN = [
   null,
   { id: 'friggebod', namn: ['Garden Shed', 'Friggebod'], van: 1, vpv: 2, w: 34, typ: 'stuga', grund: 1, el: 0, fonster: 0, farg: 0, pris: 30, kropp: 'tra', tak: 'rod' },
-  { id: 'stuga', namn: ['Summer Cottage', 'Sommarstuga'], van: 1, vpv: 2, w: 44, typ: 'stuga', grund: 1, el: 0, fonster: 0, farg: 1, pris: 110, kropp: 'rod', tak: 'gra' },
-  { id: 'villa', namn: ['Villa', 'Villa'], van: 2, vpv: 2, w: 50, typ: 'villa', grund: 1, el: 0, fonster: 0, farg: 1, pris: 380, kropp: 'gul', tak: 'rod' },
-  { id: 'radhus', namn: ['Terraced Houses', 'Radhus'], van: 2, vpv: 3, w: 74, typ: 'radhus', grund: 2, el: 1, fonster: 0, farg: 1, pris: 1300, kropp: 'tegel', tak: 'gra' },
-  { id: 'flerfamilj', namn: ['Apartment Block', 'Flerfamiljshus'], van: 3, vpv: 3, w: 70, typ: 'block', grund: 2, el: 2, fonster: 0, farg: 2, pris: 4500, kropp: 'gul', tak: 'platt' },
-  { id: 'skola', namn: ['School', 'Skola'], van: 3, vpv: 3, w: 82, typ: 'skola', grund: 2, el: 2, fonster: 2, farg: 2, pris: 15000, kropp: 'tegel', tak: 'platt' },
-  { id: 'sjukhus', namn: ['Hospital', 'Sjukhus'], van: 4, vpv: 3, w: 78, typ: 'sjukhus', grund: 2, el: 2, fonster: 2, farg: 2, pris: 52000, kropp: 'vit', tak: 'platt' },
-  { id: 'kontor', namn: ['Office Tower', 'Kontorshus'], van: 5, vpv: 3, w: 64, typ: 'kontor', grund: 3, el: 3, fonster: 3, farg: 2, pris: 180000, kropp: 'bla', tak: 'platt' },
-  { id: 'bro', namn: ['Bridge', 'Bro'], van: 1, vpv: 4, w: 108, typ: 'bro', grund: 3, el: 2, fonster: 0, farg: 2, pris: 620000, kropp: 'rod', tak: 'ingen' },
-  { id: 'skyskrapa', namn: ['Skyscraper', 'Skyskrapa'], van: 7, vpv: 3, w: 56, typ: 'skyskrapa', grund: 3, el: 3, fonster: 4, farg: 2, pris: 2200000, kropp: 'glas', tak: 'spira' },
+  { id: 'stuga', namn: ['Summer Cottage', 'Sommarstuga'], van: 1, vpv: 2, w: 44, typ: 'stuga', grund: 1, el: 0, fonster: 0, farg: 1, pris: 100, kropp: 'rod', tak: 'gra' },
+  { id: 'villa', namn: ['Villa', 'Villa'], van: 2, vpv: 2, w: 50, typ: 'villa', grund: 1, el: 0, fonster: 0, farg: 1, pris: 220, kropp: 'gul', tak: 'rod' },
+  { id: 'radhus', namn: ['Terraced Houses', 'Radhus'], van: 2, vpv: 3, w: 74, typ: 'radhus', grund: 2, el: 1, fonster: 0, farg: 1, pris: 520, kropp: 'tegel', tak: 'gra' },
+  { id: 'flerfamilj', namn: ['Apartment Block', 'Flerfamiljshus'], van: 3, vpv: 3, w: 70, typ: 'block', grund: 2, el: 2, fonster: 0, farg: 2, pris: 1200, kropp: 'gul', tak: 'platt' },
+  { id: 'skola', namn: ['School', 'Skola'], van: 3, vpv: 3, w: 82, typ: 'skola', grund: 2, el: 2, fonster: 2, farg: 2, pris: 2800, kropp: 'tegel', tak: 'platt' },
+  { id: 'sjukhus', namn: ['Hospital', 'Sjukhus'], van: 4, vpv: 3, w: 78, typ: 'sjukhus', grund: 2, el: 2, fonster: 2, farg: 2, pris: 6200, kropp: 'vit', tak: 'platt' },
+  { id: 'kontor', namn: ['Office Tower', 'Kontorshus'], van: 5, vpv: 3, w: 64, typ: 'kontor', grund: 3, el: 3, fonster: 3, farg: 2, pris: 13500, kropp: 'bla', tak: 'platt' },
+  { id: 'bro', namn: ['Bridge', 'Bro'], van: 1, vpv: 4, w: 108, typ: 'bro', grund: 3, el: 2, fonster: 0, farg: 2, pris: 29000, kropp: 'rod', tak: 'ingen' },
+  { id: 'skyskrapa', namn: ['Skyscraper', 'Skyskrapa'], van: 7, vpv: 3, w: 56, typ: 'skyskrapa', grund: 3, el: 3, fonster: 4, farg: 2, pris: 62000, kropp: 'glas', tak: 'spira' },
 ];
 export const MAXNIVA = 10;
 
@@ -44,13 +44,13 @@ export const STATIONER = {
     text: ['Paint for the finished walls: houses with paint pay more.', 'Färg till de färdiga väggarna: målade hus ger mer betalt.'] },
   kran:       { niva: 3, pris: [900, 4000, 30000, 300000, 3500000, 40000000], tid: 2.4, ikon: 'kran', namn: ['Tower crane', 'Tornkranen'],
     text: ['Lifts the walls to the upper floors. Without it the crew carries them up the ladder.', 'Lyfter väggarna till de övre våningarna. Utan den bär arbetslaget upp dem på stegen.'] },
-  el:         { niva: 4, pris: [3000, 14000, 110000, 1200000, 14000000, 150000000], tid: 2.2, ikon: 'blixt', namn: ['Electric workshop', 'Elverkstaden'],
+  el:         { niva: 4, pris: [8000, 30000, 110000, 1200000, 14000000, 150000000], tid: 2.2, ikon: 'blixt', namn: ['Electric workshop', 'Elverkstaden'],
     text: ['Cables and lamps: wired houses pay more.', 'Kablar och lampor: hus med el ger mer betalt.'] },
-  betong:     { niva: 5, pris: [12000, 60000, 500000, 5000000, 60000000, 600000000], tid: 1.6, ikon: 'betongbil', namn: ['Concrete plant', 'Betongstationen'],
+  betong:     { niva: 5, pris: [25000, 60000, 500000, 5000000, 60000000, 600000000], tid: 1.6, ikon: 'betongbil', namn: ['Concrete plant', 'Betongstationen'],
     text: ['The concrete truck pours the foundation itself. No carrying.', 'Betongbilen gjuter grunden själv. Ingen behöver bära.'] },
-  glas:       { niva: 6, pris: [40000, 200000, 1600000, 16000000, 180000000, 2000000000], tid: 2.0, ikon: 'fonster', namn: ['Glass workshop', 'Glasverkstaden'],
+  glas:       { niva: 6, pris: [80000, 200000, 1600000, 16000000, 180000000, 2000000000], tid: 2.0, ikon: 'fonster', namn: ['Glass workshop', 'Glasverkstaden'],
     text: ['Windows for the big buildings: glazed houses pay more.', 'Fönster till de stora husen: hus med glas ger mer betalt.'] },
-  hiss:       { niva: 7, pris: [150000, 700000, 6000000, 60000000, 700000000, 8000000000], tid: 2.6, ikon: 'hiss', namn: ['Builder\'s lift', 'Bygghissen'],
+  hiss:       { niva: 7, pris: [400000, 700000, 6000000, 60000000, 700000000, 8000000000], tid: 2.6, ikon: 'hiss', namn: ['Builder\'s lift', 'Bygghissen'],
     text: ['Lifts walls up the side of the building, next to the crane.', 'Lyfter väggar längs husets sida, bredvid kranen.'] },
 };
 export const STATION_MAX = 6;
@@ -82,15 +82,15 @@ export const YRKE_MAX = 4;
 export const NIVAER = [
   null,
   { mal: [{ t: 'stj', n: 3 }, { t: 'arb', n: 2 }] },
-  { mal: [{ t: 'stj', n: 4 }, { t: 'station', id: 'maleri', n: 1 }, { t: 'station', id: 'snickarbod', n: 2 }] },
-  { mal: [{ t: 'stj', n: 4 }, { t: 'station', id: 'kran', n: 1 }, { t: 'arb', n: 3 }] },
-  { mal: [{ t: 'stj', n: 5 }, { t: 'station', id: 'el', n: 1 }, { t: 'yrke', id: 'snickare', n: 1 }] },
-  { mal: [{ t: 'stj', n: 5 }, { t: 'station', id: 'betong', n: 1 }, { t: 'arb', n: 4 }] },
-  { mal: [{ t: 'stj', n: 5 }, { t: 'station', id: 'glas', n: 1 }, { t: 'station', id: 'kran', n: 3 }] },
-  { mal: [{ t: 'stj', n: 6 }, { t: 'station', id: 'hiss', n: 1 }, { t: 'arb', n: 5 }] },
-  { mal: [{ t: 'stj', n: 6 }, { t: 'station', id: 'glas', n: 3 }, { t: 'arb', n: 6 }] },
-  { mal: [{ t: 'stj', n: 6 }, { t: 'station', id: 'kran', n: 5 }, { t: 'yrke', id: 'kranforare', n: 3 }] },
-  { mal: [{ t: 'stj', n: 8 }, { t: 'arb', n: 8 }] },
+  { mal: [{ t: 'stj', n: 5 }, { t: 'station', id: 'maleri', n: 1 }, { t: 'station', id: 'snickarbod', n: 2 }] },
+  { mal: [{ t: 'stj', n: 6 }, { t: 'station', id: 'kran', n: 1 }, { t: 'arb', n: 3 }] },
+  { mal: [{ t: 'stj', n: 8 }, { t: 'station', id: 'el', n: 1 }, { t: 'station', id: 'kran', n: 2 }, { t: 'yrke', id: 'snickare', n: 2 }] },
+  { mal: [{ t: 'stj', n: 10 }, { t: 'station', id: 'betong', n: 1 }, { t: 'arb', n: 5 }, { t: 'station', id: 'maleri', n: 3 }] },
+  { mal: [{ t: 'stj', n: 12 }, { t: 'station', id: 'glas', n: 1 }, { t: 'station', id: 'kran', n: 3 }, { t: 'station', id: 'el', n: 2 }] },
+  { mal: [{ t: 'stj', n: 14 }, { t: 'station', id: 'hiss', n: 1 }, { t: 'arb', n: 6 }, { t: 'yrke', id: 'elektriker', n: 2 }] },
+  { mal: [{ t: 'stj', n: 16 }, { t: 'station', id: 'glas', n: 3 }, { t: 'arb', n: 7 }, { t: 'station', id: 'maleri', n: 5 }] },
+  { mal: [{ t: 'stj', n: 18 }, { t: 'station', id: 'kran', n: 5 }, { t: 'yrke', id: 'kranforare', n: 3 }, { t: 'station', id: 'hiss', n: 3 }] },
+  { mal: [{ t: 'stj', n: 20 }, { t: 'arb', n: 8 }, { t: 'station', id: 'lager', n: 6 }] },
 ];
 
 // ---------- kunderna ----------
