@@ -5,6 +5,40 @@ Nyast överst.
 
 ## 2026-12-22
 
+### Hela rapporten byggd (Carl: «gör hela rapporten..»), en rad per del
+- **u1/a1 Tydliga siffror:** typsnittet byttes till PixBygg (Airports verktyg `tools/typsnitt/bygg.py` med raka 2, 3, 5, 6, 9, B och G). Dagar i rad visas med en liten stjärna.
+- **u2/m7/p1/p4 För lite mynt:** valet om Mynthögen ska visas görs när rutan öppnas, så knappen står kvar. Rutan visar vad som fattas och har en knapp för tidsrusning.
+- **u3/a8 Tomten och skylten:** tomten är en ljus ruta med streckad kant. Skylten står strax ovanför taket, under kranbommen, och den tomma kranplatsen står inne på skärmen.
+- **u4/a12 Kranen och hissen:** de har egna bilder i sina rutor, och Guldkranen ritas i guld.
+- **u5/m8 Kranuppdraget:** uppdraget ges bara när kranen finns. Saknas en station visar uppdraget «Kräver: X» och en knapp «Gå dit».
+- **u6 Bygg med målet först:** nästa nivås mål står överst i Bygg och Personal, sedan det som går att köpa. Det som är låst är hopfällt.
+- **m1/a4 Guiden:** steg 2 kommer först när plankan har kommit fram. Lappen «Verkstaden väntar» visas inte under guiden.
+- **m2/a2 Delarna:** skylten räknar delarna («2/4 delar», procent för stora hus), och varje del glider på plats med damm.
+- **m3 Tore bjuder:** Tore ger arbetarens pris i guiden, så spelarens egna mynt finns kvar.
+- **m4 Uppdragen:** efter guiden kommer ett engångstips om Uppdrag.
+- **m5/a11 Kunden väntar:** kunden kommer när två delar är kvar, väntar med armarna i kors och betalar direkt när huset är klart.
+- **m6/a3 Se verkstaden byggas:** rutan stängs och kameran glider till verkstaden.
+- **m9/a10 Gåvan:** locket flyger av och «+N mynt» syns stort i en sekund innan mynten flyger.
+- **m10/s2 Jättebygget:** veckans jättebygge växer vid horisonten, en etapp i taget, och ett tryck öppnar etapperna.
+- **a5 Mynten:** inga leveransmynt flyger över öppna rutor eller guiden.
+- **a6 En ruta i taget:** byte mellan rutor sker direkt, utan två texter ovanpå varandra.
+- **a7 Arbetarna:** arbetare som hämtar på samma ställe står bredvid varandra.
+- **a9 Molnen:** flyttas per sekund i stället för per bildruta, så de rör sig lika fort på 120 Hz.
+- **p2 Byggbolaget:** erbjuds en gång vid nivå 5 och 8, efter «Bygg den nu».
+- **p3 Guldkranen:** finns i kranens ruta och i Bygg när kranen finns.
+- **p5 Platschefen:** en lapp över kassan när kassan stått orörd över en timme, högst en gång om dagen.
+- **s3 Brådskande beställningar:** 35 % chans från nivå 2 och 5 hus, högst var 8:e minut. Tiden är 80 % av spelarens egen bygghastighet, och klart i tid ger ×3.
+- **s5 Hyra:** tryck på ett hus i staden för att se vem som bor där. En gång om dagen går hyran att hämta (cirka en kvarts intäkter).
+- **s8 Färgen:** kunden önskar en av fem färger. Färgburken över måleriet väljer, och rätt färg ger +20 %.
+- **s9 Dela min stad:** ett vykort med staden, jättebygget och huset delas som bild (eller som text med App Store-länken om webbvyn inte kan dela filer). Knappen finns i stadsrutan och i pausmenyn.
+- **s1 Kranen med fingret:** vid första huset med kran, och sedan ungefär vart tredje (35 %), stannar kranen. Spelaren drar kroken till den gula platsen, och inom 2 bildpunkter ger dubbel betalning. Efter 20 s utan tryck tar kranföraren över.
+- **s6 Väder:** vädret följer telefonens klocka. Det är vinter i dec–feb (snö på mark och tak) och kväll 18–06 (mörkare himmel, tända fönster). Varannan timme lottas regn eller snöfall (22 % / 30 %), och regn gör måleriet 1,5× långsammare.
+- **s7 Vinterbygget:** pågår 15–17 jan 2027, med målen 8 hus, 3 uppdrag och 25 hus. Priset är 100 bultar och Vinterhjälmen. In-App Eventet i App Store (p7) väntar på att 1.0 blir READY_FOR_SALE.
+- **s4 Nya städer:** efter nivå 10 kan spelaren flytta till Hamnstaden, Fjällbyn och Ökenstaden, med +50 % betalt per flytt för alltid. Bultar, hjälmar, köp och uppdrag följer med. Varje stad har en egen horisont (hav med fyr, fjäll, öken).
+- **Översättning:** 15 + 58 nya texter på 13 språk, och i18n-koll ger 0 fel.
+- **Kontroller:** guideprov klarar sig efter varje del (31 s, inga fel). Balansen ligger på ~580 min till nivå 10 (var 638).
+- **p6/p7** (PPO-test och In-App Event) väntar på att 1.0 blir READY_FOR_SALE.
+
 - **Apprapporten är klar** (fem flikar, 44 förslag, 42 som självuppdatering): https://kingensdator.taildec823.ts.net/rapport/construction-tycoon-builder/. Största fynden: 1) Pixelify Sans gör 2, 3 och 5 till 8, 8 och S i alla tal. 2) Mynthögen i «För lite mynt» syns en bildruta (`T.sagtSaknar` sätts i ritfunktionen). 3) Rutan för Tornkranen och Bygghissen ritar lagrets bild. 4) Guiden ber spelaren trycka på den tomma snickarboden, och Tore «bjuder» med spelarens egna 23 mynt. 5) Husets delar poppar fram utan att röra sig. Ingen kod ändrades.
 - **Inskick:** 1.0 (1) skickades till App Review 22 dec (inskick 4d669a8d) med alla sex köp i samma inskick, och släpps efter godkännande. Bygget var VALID, inskickskollen gav 0 fel och 1 varning (2.3.8: namnet syns inte i tornets App Store-läge än, eftersom appen inte är ute). Skärmbilder finns bara i 6,9 tum (APP_IPHONE_67), och Apple skalar dem till de mindre storlekarna.
 
