@@ -65,19 +65,38 @@ function gras(P, x0, y0, w, h, s){
     const r = H(x, y, s); P.px(x, y, r < 0.06 ? GRAS[2] : r < 0.1 ? GRAS[0] : r < 0.104 ? GUL[0] : GRAS[1]);
   }
 }
-export function mark(niva){
-  return bild('mark' + Math.min(niva, 10), G.W, G.H, (P) => {
-    // himmel med en varm ton nere vid horisonten
-    for(let y = 0; y < G.BAS; y++) for(let x = 0; x < G.W; x++) P.px(x, y, y < 60 ? 0xa8d4f0 : y < 110 ? 0xb8ddf2 : 0xcbe6f0);
+export function mark(niva, stad = 0){
+  return bild('mark' + Math.min(niva, 10) + '_' + stad, G.W, G.H, (P) => {
+    // himmel med en varm ton nere vid horisonten (öknen är varmare)
+    const okn = stad === 3;
+    for(let y = 0; y < G.BAS; y++) for(let x = 0; x < G.W; x++) P.px(x, y, y < 60 ? (okn ? 0xb4d6ee : 0xa8d4f0) : y < 110 ? (okn ? 0xd2e2e4 : 0xb8ddf2) : (okn ? 0xf0e2c0 : 0xcbe6f0));
     // solen uppe till vänster (ljuset kommer därifrån)
     P.ellips(22, 20, 9, 9, 0xfff0b8); P.ellips(21, 19, 7, 7, 0xfff8dc);
-    // långt bort: blåa kullar, närmare: gröna kullar med träd
+    // varje stad har sin horisont (rapporten s4): kullar, hav med fyr, fjäll med snö eller sanddyner
+    const nara = okn ? [0xecd29e, 0xdcbc84, 0xc8a46c] : GRON_K;
     for(let x = 0; x < G.W; x++){
       const h1 = 18 + Math.round(Math.sin(x / 23) * 6 + Math.sin(x / 9 + 1) * 2), h2 = 9 + Math.round(Math.sin(x / 17 + 2) * 4 + Math.sin(x / 7) * 1.5);
-      for(let y = G.BAS - h1; y < G.BAS - 3; y++) P.px(x, y, y === G.BAS - h1 ? 0xb4d0e0 : 0x9cbcd2);
-      for(let y = G.BAS - h2; y < G.BAS - 3; y++) P.px(x, y, y === G.BAS - h2 ? GRON_K[0] : y < G.BAS - h2 + 3 ? GRON_K[1] : GRON_K[2]);
+      if(stad === 1){ for(let y = G.BAS - 13; y < G.BAS - 3; y++) P.px(x, y, y === G.BAS - 13 ? 0xb8dcee : ((x + y * 3) % 11 === 0 ? 0xa8d0e8 : 0x84bcdc)); }
+      else if(stad === 2){ const top = Math.min(...[[26, 66], [84, 78], [146, 70], [196, 60]].map(([px, ph]) => G.BAS - ph + Math.abs(x - px) * 1.25));
+        for(let y = Math.max(8, Math.round(top)); y < G.BAS - 3; y++) P.px(x, y, y < top + 12 ? (y === Math.round(top) ? 0xffffff : 0xeef4fa) : ((x * 7 + y) % 5 === 0 ? 0x9ab0c4 : 0x8aa2b8)); }
+      else for(let y = G.BAS - h1; y < G.BAS - 3; y++) P.px(x, y, okn ? (y === G.BAS - h1 ? 0xf6e2b8 : 0xe6cc9a) : (y === G.BAS - h1 ? 0xb4d0e0 : 0x9cbcd2));
+      if(stad === 1 && x > 44 && x < 156) continue;   // hamnen: havet syns mellan kullarna
+      for(let y = G.BAS - h2; y < G.BAS - 3; y++) P.px(x, y, y === G.BAS - h2 ? nara[0] : y < G.BAS - h2 + 3 ? nara[1] : nara[2]);
     }
-    for(const tx of [8, 31, 118, 150, 184]){ const ty = G.BAS - 10 - (tx % 5); P.rect(tx, ty, 1, 6, TRA[3]); P.ellips(tx, ty - 2, 3, 4, GRON_K[2]); P.ellips(tx - 1, ty - 3, 2, 2, GRON_K[1]); }
+    if(stad === 1){
+      // fyren och en liten båt
+      for(let y = 0; y < 26; y++) P.rect(176, G.BAS - 30 + y, 5, 1, ((y >> 2) & 1) ? 0xf8f4ec : 0xc84a3e);
+      P.rect(175, G.BAS - 34, 7, 4, 0x3a3a48); P.rect(176, G.BAS - 33, 5, 2, 0xfff0a0); P.rect(174, G.BAS - 35, 9, 1, 0xc84a3e);
+      P.rect(96, G.BAS - 9, 14, 2, 0x8a4a3a); P.rect(97, G.BAS - 7, 12, 1, 0x6a3a2e); P.rect(103, G.BAS - 18, 1, 9, 0x6a5040);
+      for(let k = 0; k < 7; k++) P.rect(104, G.BAS - 17 + k, 1 + k, 1, 0xfbf8f0);
+    }
+    for(const tx of [8, 31, 118, 150, 184]){
+      if(stad === 1 && tx > 44 && tx < 156) continue;
+      const ty = G.BAS - 10 - (tx % 5);
+      if(okn){ P.rect(tx, ty - 3, 2, 9, 0x5a8a3a); P.rect(tx - 2, ty, 1, 3, 0x5a8a3a); P.rect(tx - 2, ty + 2, 2, 1, 0x5a8a3a); P.rect(tx + 3, ty - 1, 1, 3, 0x5a8a3a); P.rect(tx + 2, ty + 1, 2, 1, 0x5a8a3a); P.rect(tx, ty - 3, 1, 9, 0x7aaa52); }
+      else if(stad === 2){ for(let k = 0; k < 8; k++) P.rect(tx - (k >> 1), ty - 5 + k, 1 + (k >> 1) * 2, 1, k & 1 ? 0x3e6a48 : 0x4c7a52); P.rect(tx, ty + 3, 1, 3, TRA[3]); }
+      else { P.rect(tx, ty, 1, 6, TRA[3]); P.ellips(tx, ty - 2, 3, 4, GRON_K[2]); P.ellips(tx - 1, ty - 3, 2, 2, GRON_K[1]); }
+    }
     // tomten: jord med hjulspår
     for(let y = G.BAS - 2; y < G.L1 - 4; y++) for(let x = 0; x < G.W; x++){ const r = H(x, y, 7); P.px(x, y, r < 0.08 ? JORD[2] : r < 0.14 ? JORD[0] : JORD[1]); }
     gras(P, 0, G.BAS - 4, G.W, 3, 3);

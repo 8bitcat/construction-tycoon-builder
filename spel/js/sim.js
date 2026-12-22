@@ -38,6 +38,18 @@ export function ladda(){
   return forsta;
 }
 export function spara(){ S.sist = NU(); try { localStorage.setItem(LAGER, JSON.stringify(S)); } catch { /* fullt */ } }
+// ================= ny stad (rapporten s4) =================
+export const stadNr = () => S.stadNr | 0;
+export const stadBonus = () => 1 + D.STADBONUS * stadNr();
+export const kanFlytta = () => !!S.allaKlara && stadNr() < D.STADER.length - 1;
+export function flytta(){
+  if(!kanFlytta()) return false;
+  S.husTidigare = (S.husTidigare | 0) + (S.hus | 0); S.stadNr = stadNr() + 1;
+  Object.assign(S, { mynt: 15, niva: 1, stj: 0, hus: 0, del: 0, st: STATION_START(), arb: 1 + (S.ager.bygglada ? 1 : 0), kassa: 0, takt: 0, husTid: 0, allaKlara: false, order: null,
+    yrke: { snickare: 0, betongare: 0, malare: 0, kranforare: 0, elektriker: 0, glasmastare: 0 } });
+  Object.assign(V, { gubbar: [], verk: {}, upplag: {}, kranfot: 0, kran: null, hiss: null, bil: null, kund: null, montera: null, kranStyr: null, flyt: [], damm: [], flyg: [], tjanat: [], utflytt: null });
+  nyOrder(); ordnaArbetslag(); pa('flyttat', S.stadNr); pa('stat', 'ny_stad_' + S.stadNr); spara(); return true;
+}
 export function nollstall(){ S = ny(); nyOrder(); spara(); }
 
 // ================= körtiden =================
@@ -81,7 +93,8 @@ export function orderPris(o = S.order){
   let m = b.pris * (1 + (o.med.farg && b.farg ? 0.25 : 0) + (o.med.el && b.el ? 0.3 : 0) + (o.med.fonster && b.fonster ? 0.35 : 0));
   if(o.dag) m *= 2;
   if(o.onskar && o.fargVal === o.onskar) m *= 1.2;
-  if(o.perfekt) m *= 2;   // perfekt lyft med kranen (rapporten s1)
+  if(o.perfekt) m *= 2;
+  m *= stadBonus();   // varje ny stad ger +50 % för alltid (rapporten s4)   // perfekt lyft med kranen (rapporten s1)
   if(o.bradska && (o.betald || o.klar ? o.bradska.ok : NU() <= o.bradska.slut)) m *= 3;   // brådskande beställning i tid (rapporten s3)
   if(dubbelt()) m *= 2;
   if(rusning()) m *= 2;

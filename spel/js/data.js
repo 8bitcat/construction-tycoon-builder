@@ -110,6 +110,16 @@ export const HJALMAR = [
   { id: 'vinter', namn: ['Winter helmet', 'Vinterhjälm'], handelse: 'vinterbygget' },
 ];
 
+// ---------- nya städer efter nivå 10 (rapporten s4) ----------
+// Spelaren börjar om från friggeboden i nästa stad, med +50 % betalt på allt för varje flytt, för alltid.
+export const STADER = [
+  { id: 'hem', namn: ['Hometown', 'Hemstaden'] },
+  { id: 'hamn', namn: ['Harbour Town', 'Hamnstaden'] },
+  { id: 'fjall', namn: ['Mountain Village', 'Fjällbyn'] },
+  { id: 'oken', namn: ['Desert City', 'Ökenstaden'] },
+];
+export const STADBONUS = 0.5;
+
 // ---------- händelser med start och slut (rapporten s7) ----------
 // Vinterbygget: tre dagar i januari (fre–sön), samtidigt som ett In-App Event i App Store. Tiden är telefonens.
 export const HANDELSER = [

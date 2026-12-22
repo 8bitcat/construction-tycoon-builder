@@ -128,6 +128,7 @@ W.nar((n, d) => {
     T.hall.mynt = T.t + 0.6; spela('kassa');
   }
   else if(n === 'niva'){ spela('fanfar'); konfetti(110); T.avtack = T.t; setTimeout(() => koa('niva', { niva: d }), 1200); h('niva_upp', { plats: 'niva' + d }); rate.gladStund('niva' + d, W.speldagar()); }
+  else if(n === 'flyttat'){ spela('fanfar'); konfetti(120); toast(tr(['Welcome to {0}! Every house pays {1}% more.', 'Välkommen till {0}! Varje hus betalar {1} % mer.'], tr(D.STADER[d].namn), Math.round(D.STADBONUS * 100 * d)), 'stad'); }
   else if(n === 'allaKlara'){ spela('fanfar'); konfetti(140); koa('allaKlara'); h('alla_klara'); }
   else if(n === 'saknar'){ if(d.bultar){ spela('oj'); toast(tr(['Not enough gold bolts.', 'Inte tillräckligt med guldbultar.']), 'bult'); oppna('butik', null, 'bultar'); h('butik_oppnad', { plats: 'saknar_bultar' }); } }
   else if(n === 'byggt'){
@@ -180,7 +181,7 @@ const JATTE_X = 118;          // jättebygget vid horisonten, till höger om tom
 const VERK = ['lager', 'snickarbod', 'blandare', 'maleri', 'el', 'glas'];
 function ritaGard(){
   const s = S(), fi = T.fi, o = s.order, b = W.bygget(o.niva);
-  ritG(R.mark(s.niva), 0, 0);
+  ritG(R.mark(s.niva, W.stadNr()), 0, 0);
   // väder och tid på dygnet (rapporten s6): kvällshimmel, grå regnhimmel, snö på marken på vintern
   const vd = W.vader(); T.vd = vd;
   if(vd.kvall || vd.regn || vd.sno){ const y0 = sy(0), y1 = sy(Gm.BAS - 4), hh = y1 - y0, w2 = Gm.W * 2;
@@ -389,7 +390,8 @@ function ritaBotten(){
   // målet för nästa nivå med siffror och stapel (K10)
   const m = W.aktuellaMal(), ej = m.find(x => !W.malKlart(x)), mw = Wd - 16;
   rit(R.lapp(mw >> 1, 18, false), 8, MALY);
-  if(s.allaKlara){ rit(R.ikon('krona'), 14, MALY + 2); txt(tr(['The city is built! More is coming in an update.', 'Staden är byggd! Mer kommer i en uppdatering.']), 50, MALY + 18, { size: 13, bold: true, max: mw - 52 }); }
+  if(s.allaKlara){ const kan = W.kanFlytta(); rit(R.ikon(kan ? 'stad' : 'krona'), 14, MALY + 2); txt(kan ? tr(['The city is built! Tap to move to {0}.', 'Staden är byggd! Tryck för att flytta till {0}.'], tr(D.STADER[W.stadNr() + 1].namn)) : tr(['The city is built! More is coming in an update.', 'Staden är byggd! Mer kommer i en uppdatering.']), 50, MALY + 18, { size: 13, bold: true, max: mw - 52 });
+    if(kan) yta(8, MALY, mw, 36, () => { spela('klick'); oppna('flytta'); }, 'malflytta'); }
   else if(ej){
     const [v, n] = W.malVarde(ej), mal = W.malText(ej);
     rit(R.ikon(W.malIkon(ej)), 14, MALY + 2);
@@ -398,7 +400,7 @@ function ritaBotten(){
     R.matare(g, 8 + mw - 104, MALY + 8, 30, 6, v / n, 'gron');
     txt(`${fmt(Math.min(v, n))}/${fmt(n)}`, 8 + mw - 10, MALY + 28, { size: 12, bold: true, align: 'right', farg: INK2 });
   }
-  yta(8, MALY, mw, 36, () => { spela('klick'); oppna('mal'); if(!guideKlar()) guideTryck('mal'); }, 'malrad');
+  if(!(s.allaKlara && W.kanFlytta())) yta(8, MALY, mw, 36, () => { spela('klick'); oppna('mal'); if(!guideKlar()) guideTryck('mal'); }, 'malrad');
   NAV.forEach(([ik, t, mod, farg], i) => { const r = navRuta(i), id = 'nav' + mod, nere = T.tryck?.id === id && T.tryck.inne;
     rit(R.platta(r.w >> 1, r.h >> 1, farg, nere), r.x, r.y);
     const dy = nere ? 6 : 0;
@@ -731,6 +733,7 @@ MODALER.gava = () => {
 MODALER.mal = () => {
   ruta(tr(['Level {0}: {1}', 'Nivå {0}: {1}'], S().niva, husNamn(S().niva)), Hd);
   const s = S(), radlista = [];
+  if(W.stadNr() > 0) radlista.push((x, y, w) => rad(x, y, w, 'stad', tr(D.STADER[W.stadNr()].namn), tr(['Every house pays {0}% more here.', 'Här betalar varje hus {0} % mer.'], Math.round(D.STADBONUS * 100 * W.stadNr())), null, null, { h: 64 }));
   if(!s.allaKlara){
     radlista.push((x, y, w) => txt(s.niva >= D.MAXNIVA ? tr(['Goals for the finished city', 'Mål för den färdiga staden']) : tr(['Goals for level {0}: {1}', 'Mål för nivå {0}: {1}'], s.niva + 1, husNamn(s.niva + 1)), x + 4, y + 34, { size: 15, bold: true, max: w - 8 }));
     for(const m of W.aktuellaMal()) radlista.push((x, y, w) => { const [v, n] = W.malVarde(m), ok = v >= n;
@@ -811,7 +814,7 @@ function stadsBild(){
   c.width = Gm.W * K; c.height = hoj * K + band;
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   const r = (bi, bx, by) => { if(bi) x.drawImage(bi, bx * K, (by - topp) * K, bi.width * K, bi.height * K); };
-  r(R.mark(s.niva), 0, 0); r(R.stad(s.hus, s.niva), 0, 0);
+  r(R.mark(s.niva, W.stadNr()), 0, 0); r(R.stad(s.hus, s.niva), 0, 0);
   r(R.jatte(W.veckobygget().id, Math.min(5, W.vecka().tagna)), JATTE_X, Gm.BAS - 4 - R.JATTE.h);
   r(hb, Gm.HUSX - (hb.width >> 1), Gm.BAS + 3 - hb.height);
   x.fillStyle = INK; x.fillRect(0, hoj * K, c.width, band); x.fillStyle = '#f6d050'; x.fillRect(0, hoj * K, c.width, 6);
@@ -855,11 +858,29 @@ MODALER.bradska = () => {
   knapp(Ri.x + bw + 8, Ri.y + Ri.h - 52, bw, 50, tr(['Take the job', 'Ta jobbet']), () => { W.antaBradska(); spela('kop'); stang(); }, { farg: 'gron', id: 'brja', ikon: 'klocka' });
 };
 MODALER.allaKlara = () => {
-  ruta(tr(['The city is built!', 'Staden är byggd!']), 400, { lasa: true });
+  const kan = W.kanFlytta(), nasta = kan ? tr(D.STADER[W.stadNr() + 1].namn) : '';
+  ruta(tr(['The city is built!', 'Staden är byggd!']), 430, { lasa: true });
   const Ri = MR.inre;
   rit(tore('jubel', T.fi >> 1), jamn(Ri.x + Ri.w / 2 - 24), Ri.y + 2);
-  txtBryt(tr(['From a garden shed to a skyscraper: you are the biggest builders in town. Keep building skyscrapers for coins and stars. New cities are coming in an update.', 'Från friggebod till skyskrapa: ni är stadens största byggbolag. Bygg vidare på skyskrapor för mynt och stjärnor. Nya städer kommer i en uppdatering.']), Ri.x + 6, Ri.y + 86, Ri.w - 12, { size: 14 });
-  knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), stang, { farg: 'gul', id: 'allaok' });
+  txtBryt(kan ? tr(['From a garden shed to a skyscraper: you are the biggest builders in town. Move to {0} and start again from the garden shed, with {1}% more pay on everything, for good. Gold bolts, helmets and purchases come with you.', 'Från friggebod till skyskrapa: ni är stadens största byggbolag. Flytta till {0} och börja om från friggeboden, med {1} % mer betalt på allt, för alltid. Guldbultar, hjälmar och köp följer med.'], nasta, Math.round(D.STADBONUS * 100 * (W.stadNr() + 1)))
+    : tr(['From a garden shed to a skyscraper: you are the biggest builders in town. Keep building skyscrapers for coins and stars. New cities are coming in an update.', 'Från friggebod till skyskrapa: ni är stadens största byggbolag. Bygg vidare på skyskrapor för mynt och stjärnor. Nya städer kommer i en uppdatering.']), Ri.x + 6, Ri.y + 86, Ri.w - 12, { size: 14 });
+  if(!kan){ knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), stang, { farg: 'gul', id: 'allaok' }); return; }
+  const bw = jamn((Ri.w - 8) / 2);
+  knapp(Ri.x, Ri.y + Ri.h - 52, bw, 50, tr(['Stay here', 'Stanna här']), stang, { farg: 'natt', id: 'allaok' });
+  knapp(Ri.x + bw + 8, Ri.y + Ri.h - 52, bw, 50, tr(['Move', 'Flytta']), () => { stang(); oppna('flytta'); }, { farg: 'gul', id: 'allaflytta', ikon: 'stad' });
+};
+// flytten till en ny stad (rapporten s4): vad som följer med och vad som börjar om
+MODALER.flytta = () => {
+  if(!W.kanFlytta()){ stang(); return; }
+  const nasta = tr(D.STADER[W.stadNr() + 1].namn), p = Math.round(D.STADBONUS * 100 * (W.stadNr() + 1));
+  ruta(tr(['Move to {0}?', 'Flytta till {0}?'], nasta), 380);
+  const Ri = MR.inre;
+  rad(Ri.x, Ri.y + 6, Ri.w, 'stad', tr(['New: {0}% more pay', 'Nytt: {0} % mer betalt'], p), tr(['On every house, for good.', 'På varje hus, för alltid.']), null, null, { h: 76, markera: true });
+  rad(Ri.x, Ri.y + 90, Ri.w, 'bock', tr(['Comes with you', 'Följer med']), tr(['Gold bolts, helmets, purchases, missions and the daily gift.', 'Guldbultar, hjälmar, köp, uppdrag och dagens gåva.']), null, null, { h: 76 });
+  rad(Ri.x, Ri.y + 174, Ri.w, 'aterstall', tr(['Starts again', 'Börjar om']), tr(['Level, coins, workshops and staff.', 'Nivå, mynt, verkstäder och personal.']), null, null, { h: 76 });
+  const bw = jamn((Ri.w - 8) / 2);
+  knapp(Ri.x, Ri.y + Ri.h - 52, bw, 50, tr(['Stay here', 'Stanna här']), stang, { farg: 'natt', id: 'flyttnej' });
+  knapp(Ri.x + bw + 8, Ri.y + Ri.h - 52, bw, 50, tr(['Move', 'Flytta']), () => { stang(); if(W.flytta()){ T.cam = 0; T.camMal = null; } }, { farg: 'gul', id: 'flyttja', ikon: 'stad' });
 };
 MODALER.order = () => {
   const o = S().order, b = W.bygget(o.niva), bh = W.behov(o);
