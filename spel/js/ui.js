@@ -153,6 +153,10 @@ function ritaGard(){
   const s = S(), fi = T.fi, o = s.order, b = W.bygget(o.niva);
   ritG(R.mark(s.niva), 0, 0);
   ritG(R.stad(s.hus, s.niva), 0, 0);
+  // staden: varje hus går att trycka på, och en gång om dagen guppar ett mynt över ett av dem (rapporten s5)
+  if(guideKlar()){ const n = Math.min(40, s.hus);
+    for(let i = 0; i < n; i++){ const sh = R.stadHus(i); yta(sx(sh.x), sy(sh.botten - sh.h), Math.max(24, sh.w * 2), sh.h * 2, () => { spela('klick'); oppna('stad', { i }); }, 'stad' + i); }
+    if(W.hyraKlar() && n){ const sh = R.stadHus(n - 1), p = Math.abs(Math.sin(T.t * 3)); rit(R.ikon('mynt'), sx(sh.x + sh.w / 2) - 16, sy(sh.botten - sh.h) - 34 - p * 6); } }
   // veckans jättebygge vid horisonten, en etapp per hämtad etapp (rapporten s2/m10)
   if(guideKlar()){ const v = W.vecka(); ritG(R.jatte(W.veckobygget().id, Math.min(5, v.tagna)), JATTE_X, Gm.BAS - 4 - R.JATTE.h); }
   for(const m of T.moln){ m[0] += 1.2 * (T.dt || 0);   // bildpunkter per sekund, lika fort på 60 och 120 Hz (rapporten a9)
@@ -705,6 +709,17 @@ MODALER.niva = () => {
   const bb = () => { const x = S(); if((n === 5 || n === 8) && !x.ager.byggbolaget && !x.visat['bb' + n] && x.sessioner >= 2){ x.visat['bb' + n] = 1; W.spara(); setTimeout(() => visaErbj('byggbolaget', 'niva' + n), 2500); } };
   if(st) knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Build it now', 'Bygg den nu']), () => { stang(); oppna('station', { id: st[2] }); bb(); }, { farg: 'gul', id: 'nivbygg', ikon: 'hammare' });
   else knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), () => { stang(); bb(); }, { farg: 'gul', id: 'nivok' });
+};
+// staden och hyran (rapporten s5): kunderna bor i husen spelaren har byggt
+MODALER.stad = () => {
+  const s = S(), i = T.mdata?.i | 0, kund = tr(D.KUNDER[(i + 1) % D.KUNDER.length]), kan = W.hyraKlar();
+  ruta(tr(['Your town', 'Din stad']), 330);
+  const Ri = MR.inre;
+  rit(kundBild((i + 1) % D.KUNDER.length, 0, 'jubel', T.fi >> 1), Ri.x + 8, Ri.y + 6);
+  txtBryt(tr(['{0} lives here, in house number {1}. Everyone you have built for lives in town now: {2} houses.', '{0} bor här, i hus nummer {1}. Alla du har byggt åt bor i staden nu: {2} hus.'], kund, i + 1, fmt(s.hus)), Ri.x + 44, Ri.y + 12, Ri.w - 48, { size: 14 });
+  txtBryt(tr(['Once a day the town pays you rent.', 'En gång om dagen betalar staden hyra till dig.']), Ri.x + 4, Ri.y + 104, Ri.w - 8, { size: 13, farg: INK2 });
+  knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, kan ? tr(['Collect the rent: +{0}', 'Hämta hyran: +{0}'], fmt(W.hyra())) : tr(['Rent collected today', 'Hyran är hämtad i dag']), () => {
+    const m = W.taHyra(); if(!m) return; spela('kassa'); flygTill('mynt', Wd / 2, Ri.y + Ri.h - 30, 8); h('hyra', { m }); stang(); }, { farg: kan ? 'gul' : 'gra', av: !kan, ikon: 'mynt', id: 'hyra', varfor: () => toast(tr(['Come back tomorrow for more rent.', 'Kom tillbaka i morgon för mer hyra.']), 'klocka') });
 };
 // brådskande beställning (rapporten s3)
 MODALER.bradska = () => {

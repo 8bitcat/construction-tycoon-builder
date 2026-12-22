@@ -449,6 +449,10 @@ export function taUppdrag(i){
   spara(); return true;
 }
 export const uppdragVantar = () => S.guide.klar && uppdragIdag().some(u => u.v >= u.n && !u.tagen);
+// hyran från staden (rapporten s5): en gång om dagen, ungefär en kvarts timmes intäkter, mer ju fler hus
+export const hyraKlar = () => S.guide.klar && (S.hus | 0) >= 3 && S.hyraDag !== dagId();
+export const hyra = () => Math.max(20, Math.round(Math.min((S.hus | 0) * bygget().pris * 0.03, Math.max(S.takt || 0, bygget().pris) * 15)));
+export function taHyra(){ if(!hyraKlar()) return 0; const m = hyra(); S.hyraDag = dagId(); S.mynt += m; pa('stat', 'hyra'); spara(); return m; }
 // veckobygget
 export function vecka(){ if(S.vecka.nr !== veckaNr()) S.vecka = { nr: veckaNr(), hus: 0, tagna: 0 }; return S.vecka; }
 export const veckobygget = () => D.VECKOBYGGEN[veckaNr() % D.VECKOBYGGEN.length];

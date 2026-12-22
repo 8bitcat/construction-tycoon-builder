@@ -99,11 +99,13 @@ export function mark(niva){
   }, false);
 }
 // staden vid horisonten: varje hus man har byggt står där (blekt, långt bort), ritas ovanpå kullarna
+// var hus nummer i står i stadssiluetten (bildpunkter); samma läge för ritningen och tryckytorna (rapporten s5)
+export function stadHus(i){ return { x: (i * 37 + (i >> 2) * 11) % (G.W - 10), h: 8 + (H(i, 3, 1) * (6 + Math.min(i, 30) * 1.4)) | 0, w: 6 + (H(i, 4, 1) * 7 | 0), botten: G.BAS - 4 }; }
 export function stad(antal, niva){
   return bild('stad' + Math.min(antal, 40) + '_' + niva, G.W, G.BAS, (P) => {
     const n = Math.min(40, antal), botten = G.BAS - 4;
     for(let i = 0; i < n; i++){
-      const x = (i * 37 + (i >> 2) * 11) % (G.W - 10), h = 8 + (H(i, 3, 1) * (6 + Math.min(i, 30) * 1.4)) | 0, w = 6 + (H(i, 4, 1) * 7 | 0);
+      const { x, h, w } = stadHus(i);
       const ton = [0xa8c2d4, 0x9cb6ca, 0xb2cadb][i % 3];
       P.rect(x, botten - h, w, h, ton); P.rect(x, botten - h, 1, h, 0xc2d8e6); P.rect(x + w - 1, botten - h, 1, h, 0x8ea8bc);
       if(h < 14){ for(let k = 0; k < (w >> 1) + 1; k++) P.rect(x + k, botten - h - 1 - k, w - 2 * k, 1, 0xb88a7c); }
