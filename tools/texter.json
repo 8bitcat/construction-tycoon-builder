@@ -16,7 +16,7 @@
  "Shop": "Butik",
  "The city is built! More is coming in an update.": "Staden är byggd! Mer kommer i en uppdatering.",
  "Next: {0}": "Nästa: {0}",
- "▼ {0} more": "▼ {0} till",
+ "+{0} more": "+{0} till",
  "Missing {0} coins · about {1}": "Saknas {0} mynt · ungefär {1}",
  "{0} · level {1}": "{0} · nivå {1}",
  "Opens at level {0}: {1}. Finish houses to get there.": "Öppnas på nivå {0}: {1}. Bygg klart hus för att komma dit.",

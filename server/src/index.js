@@ -1,13 +1,13 @@
 // Construction Tycoon: Builder – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån, ingen cron).
-// Kopierad från heroes-tycoon/server (Dawnkeep Heroes) 2026-12-20. Kompisar via sexsiffrig kod, dagens resultat (resenärer
-// flugna i dag), kompispush («din kompis driver sin flygplats nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
+// Kopierad från heroes-tycoon/server (Dawnkeep Heroes) 2026-12-20. Kompisar via sexsiffrig kod, dagens resultat (hus
+// byggda i dag), kompispush («din kompis bygger nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
 // står i README.md. /lana, /tack och /tack/hamta finns kvar från skalet så att klientskalet (vanner.js) inte går sönder,
-// men Airport Tycoon 1.0 behöver dem inte. Kort:
+// men Construction Tycoon 1.0 behöver dem inte. Kort:
 //   POST /reg        {id, namn, sprak, tz, token?, rang?, streak?}             → {kod}
 //   POST /van        {id, kod}                                                → {ok, vanner} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
 //   POST /van/bort   {id, kod}                                                → {ok}
 //   GET  /vanner?id=&dag=                                                    → {kod, vanner:[{kod, namn, rang, streak, idag, inne, lanad}]}
-//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = resenärer flugna i dag; + push till kompisarna)
+//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = hus byggda i dag; + push till kompisarna)
 //   POST /lana       {id, hjalte: {namn, klass, niva} | null}                 → {ok}   (oanvänd)
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
@@ -18,7 +18,7 @@
 //        · /test/texter {nyckel, sprak} · /test/larm {nyckel}  (bara med TEST_NYCKEL)
 // Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut.
 // Tysta timmar 21–08 i mottagarens tid (spelens notisregel).
-// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (flygplatsens nivå), streak, dagens resultat och när appen senast
+// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (byggfirmans nivå), streak, dagens resultat och när appen senast
 // hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -51,68 +51,68 @@ function sprakRen(v) {
   if (s === 'in') return 'id';
   return SPRAK.includes(s) ? s : 'en';
 }
-// klasserna som /lana och /tack godtar (kvar från skalet, används inte av Airport Tycoon 1.0)
+// klasserna som /lana och /tack godtar (kvar från skalet, används inte av Construction Tycoon 1.0)
 const KLASSER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith'];
 const plPl = (k, a, b, c) => (k === 1 ? a : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? b : c);
 
-const TITEL = 'Airport Tycoon';
+const TITEL = 'Construction Tycoon';
 const TEXT = {
-  // kompispush («din kompis driver sin flygplats nu»): {namn} har flugit {k} resenärer i dag
+  // kompispush («din kompis bygger nu»): {namn} har byggt klart {k} hus i dag
   van: {
-    en: (n, k) => `${n} is running their airport right now and has flown ${k} ${k === 1 ? 'traveller' : 'travellers'} today. Your passengers are waiting!`,
-    sv: (n, k) => `${n} driver sin flygplats just nu och har flugit ${k} ${k === 1 ? 'resenär' : 'resenärer'} i dag. Dina resenärer väntar!`,
-    de: (n, k) => `${n} leitet gerade den eigenen Flughafen und hat heute ${k} ${k === 1 ? 'Reisenden' : 'Reisende'} geflogen. Deine Passagiere warten!`,
-    fr: (n, k) => `${n} gère son aéroport en ce moment et a fait voyager ${k} ${k === 1 ? 'passager' : 'passagers'} aujourd'hui. Tes passagers t'attendent !`,
-    es: (n, k) => `${n} está gestionando su aeropuerto ahora mismo y hoy ha llevado a ${k} ${k === 1 ? 'viajero' : 'viajeros'}. ¡Tus pasajeros te esperan!`,
-    it: (n, k) => `${n} sta gestendo il suo aeroporto proprio ora e oggi ha fatto volare ${k} ${k === 1 ? 'viaggiatore' : 'viaggiatori'}. I tuoi passeggeri ti aspettano!`,
-    pt: (n, k) => `${n} está cuidando do aeroporto agora e levou ${k} ${k === 1 ? 'viajante' : 'viajantes'} hoje. Seus passageiros estão esperando!`,
-    nl: (n, k) => `${n} runt nu een eigen vliegveld en heeft vandaag ${k} ${k === 1 ? 'reiziger' : 'reizigers'} laten vliegen. Je passagiers wachten op je!`,
-    da: (n, k) => `${n} driver sin lufthavn lige nu og har fløjet ${k} ${k === 1 ? 'rejsende' : 'rejsende'} i dag. Dine passagerer venter!`,
-    nb: (n, k) => `${n} driver flyplassen sin akkurat nå og har fløyet ${k} ${k === 1 ? 'reisende' : 'reisende'} i dag. Passasjerene dine venter!`,
-    fi: (n, k) => `${n} pyörittää lentokenttäänsä juuri nyt ja on lennättänyt tänään ${k} ${k === 1 ? 'matkustajan' : 'matkustajaa'}. Matkustajasi odottavat!`,
-    pl: (n, k) => `Gracz ${n} właśnie prowadzi swoje lotnisko i ma dziś ${k} ${plPl(k, 'podróżnego', 'podróżnych', 'podróżnych')}. Twoi pasażerowie czekają!`,
-    tr: (n, k) => `${n} şu anda havalimanını işletiyor ve bugün ${k} yolcu uçurdu. Yolcuların seni bekliyor!`,
-    id: (n, k) => `${n} sedang mengurus bandaranya dan sudah menerbangkan ${k} penumpang hari ini. Penumpangmu menunggu!`,
-    ms: (n, k) => `${n} sedang menguruskan lapangan terbangnya dan telah menerbangkan ${k} penumpang hari ini. Penumpang anda sedang menanti!`,
+    en: (n, k) => `${n} is building right now and has finished ${k} ${k === 1 ? 'house' : 'houses'} today. Your crew is waiting!`,
+    sv: (n, k) => `${n} bygger just nu och har byggt klart ${k} hus i dag. Ditt arbetslag väntar!`,
+    de: (n, k) => `${n} baut gerade und hat heute ${k} ${k === 1 ? 'Haus' : 'Häuser'} fertiggestellt. Dein Bautrupp wartet!`,
+    fr: (n, k) => `${n} construit en ce moment et a terminé ${k} ${k === 1 ? 'maison' : 'maisons'} aujourd'hui. Ton équipe t'attend !`,
+    es: (n, k) => `${n} está construyendo ahora mismo y hoy ha terminado ${k} ${k === 1 ? 'casa' : 'casas'}. ¡Tu equipo te espera!`,
+    it: (n, k) => `${n} sta costruendo proprio ora e oggi ha finito ${k} ${k === 1 ? 'casa' : 'case'}. La tua squadra ti aspetta!`,
+    pt: (n, k) => `${n} está construindo agora e terminou ${k} ${k === 1 ? 'casa' : 'casas'} hoje. Sua equipe está esperando!`,
+    nl: (n, k) => `${n} is nu aan het bouwen en heeft vandaag ${k} ${k === 1 ? 'huis' : 'huizen'} afgemaakt. Je bouwploeg wacht!`,
+    da: (n, k) => `${n} bygger lige nu og har gjort ${k} ${k === 1 ? 'hus' : 'huse'} færdige i dag. Dit sjak venter!`,
+    nb: (n, k) => `${n} bygger akkurat nå og har gjort ferdig ${k} ${k === 1 ? 'hus' : 'hus'} i dag. Arbeidslaget ditt venter!`,
+    fi: (n, k) => `${n} rakentaa juuri nyt ja on saanut tänään valmiiksi ${k} ${k === 1 ? 'talon' : 'taloa'}. Työporukkasi odottaa!`,
+    pl: (n, k) => `Gracz ${n} właśnie buduje i skończył dziś ${k} ${plPl(k, 'dom', 'domy', 'domów')}. Twoja ekipa czeka!`,
+    tr: (n, k) => `${n} şu anda inşaat yapıyor ve bugün ${k} ev bitirdi. Ekibin seni bekliyor!`,
+    id: (n, k) => `${n} sedang membangun dan sudah menyelesaikan ${k} rumah hari ini. Krumu menunggu!`,
+    ms: (n, k) => `${n} sedang membina dan telah menyiapkan ${k} rumah hari ini. Krew anda sedang menanti!`,
   },
-  // tackpush (bara om /tack används; Airport Tycoon 1.0 gör det inte): {namn} skickade {guld} mynt som tack
+  // tackpush (bara om /tack används; Construction Tycoon 1.0 gör det inte): {namn} skickade {guld} mynt som tack
   tack: {
-    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at the airport!`,
-    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem på flygplatsen!`,
-    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir am Flughafen!`,
-    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer à l'aéroport !`,
-    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en el aeropuerto!`,
-    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale in aeroporto!`,
-    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as no aeroporto!`,
-    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op op het vliegveld!`,
-    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem i lufthavnen!`,
-    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem på flyplassen!`,
-    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne lentokentältä!`,
-    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je na lotnisku!`,
-    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Havalimanına gelip al!`,
-    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di bandara!`,
-    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di lapangan terbang!`,
+    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at the site!`,
+    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem på bygget!`,
+    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir auf der Baustelle!`,
+    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer au chantier !`,
+    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en la obra!`,
+    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale al cantiere!`,
+    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as na obra!`,
+    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op bij de bouwplaats!`,
+    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem på byggepladsen!`,
+    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem på byggeplassen!`,
+    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne työmaalta!`,
+    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je na budowie!`,
+    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Şantiyeye gelip al!`,
+    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di lokasi proyek!`,
+    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di tapak binaan!`,
   },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
-    en: () => 'The terminal is full of travellers and a plane is waiting at the gate. Come back to your airport!',
-    sv: () => 'Terminalen är full av resenärer och ett plan väntar vid gaten. Kom tillbaka till din flygplats!',
-    de: () => 'Das Terminal ist voller Reisender und ein Flugzeug wartet am Gate. Komm zurück zu deinem Flughafen!',
-    fr: () => "Le terminal est plein de voyageurs et un avion attend à la porte. Reviens à ton aéroport !",
-    es: () => 'La terminal está llena de viajeros y un avión espera en la puerta. ¡Vuelve a tu aeropuerto!',
-    it: () => "Il terminal è pieno di viaggiatori e un aereo aspetta al gate. Torna al tuo aeroporto!",
-    pt: () => 'O terminal está cheio de viajantes e um avião espera no portão. Volte para o seu aeroporto!',
-    nl: () => 'De terminal zit vol reizigers en er wacht een vliegtuig bij de gate. Kom terug naar je vliegveld!',
-    da: () => 'Terminalen er fuld af rejsende, og et fly venter ved gaten. Kom tilbage til din lufthavn!',
-    nb: () => 'Terminalen er full av reisende, og et fly venter ved gaten. Kom tilbake til flyplassen din!',
-    fi: () => 'Terminaali on täynnä matkustajia ja kone odottaa portilla. Tule takaisin lentokentällesi!',
-    pl: () => 'Terminal jest pełen podróżnych, a samolot czeka przy bramce. Wróć na swoje lotnisko!',
-    tr: () => 'Terminal yolcularla dolu ve kapıda bir uçak bekliyor. Havalimanına geri dön!',
-    id: () => 'Terminal penuh penumpang dan sebuah pesawat menunggu di gerbang. Ayo kembali ke bandaramu!',
-    ms: () => 'Terminal penuh dengan penumpang dan sebuah pesawat sedang menunggu di pintu. Kembalilah ke lapangan terbang anda!',
+    en: () => 'The cash box is full and a new customer is waiting with a blueprint. Come back to your building site!',
+    sv: () => 'Kassan är full och en ny kund väntar med en ritning. Kom tillbaka till din byggarbetsplats!',
+    de: () => 'Die Kasse ist voll und ein neuer Kunde wartet mit einem Bauplan. Komm zurück auf deine Baustelle!',
+    fr: () => "La caisse est pleine et un nouveau client attend avec un plan. Reviens sur ton chantier !",
+    es: () => 'La caja está llena y un nuevo cliente espera con un plano. ¡Vuelve a tu obra!',
+    it: () => "La cassa è piena e un nuovo cliente aspetta con un progetto. Torna al tuo cantiere!",
+    pt: () => 'O caixa está cheio e um novo cliente espera com uma planta. Volte para a sua obra!',
+    nl: () => 'De kas is vol en een nieuwe klant wacht met een bouwtekening. Kom terug naar je bouwplaats!',
+    da: () => 'Kassen er fuld, og en ny kunde venter med en tegning. Kom tilbage til din byggeplads!',
+    nb: () => 'Kassen er full, og en ny kunde venter med en tegning. Kom tilbake til byggeplassen din!',
+    fi: () => 'Kassa on täynnä ja uusi asiakas odottaa piirustusten kanssa. Tule takaisin työmaallesi!',
+    pl: () => 'Kasa jest pełna, a nowy klient czeka z projektem. Wróć na swoją budowę!',
+    tr: () => 'Kasa dolu ve yeni bir müşteri planla bekliyor. Şantiyene geri dön!',
+    id: () => 'Kas sudah penuh dan pelanggan baru menunggu dengan cetak biru. Ayo kembali ke lokasi proyekmu!',
+    ms: () => 'Peti wang sudah penuh dan pelanggan baharu sedang menunggu dengan pelan. Kembalilah ke tapak binaan anda!',
   },
 };
-// Spelets händelse: Airport Tycoon 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
+// Spelets händelse: Construction Tycoon 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
 // en klient som jämför datum aldrig ser den som aktiv. En händelse slås på utan appbygge med Worker-variablerna
 // HANDELSE_ID/HANDELSE_START/HANDELSE_END.
 const HANDELSE = { id: 'none', start: '2099-12-30', end: '2099-12-31' };
@@ -185,7 +185,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar flygplatsen för allt utom tack
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar bygget för allt utom tack
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -234,9 +234,9 @@ main{padding:32px 24px;max-width:360px;background:rgba(43,34,56,.9);border:2px s
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f08a3c;margin:0 0 28px}
 a.knapp{display:block;background:#f08a3c;color:#2b2238;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#e8b98a;font-size:15px}</style></head><body><main>
-<h1>Construction Tycoon: Builder</h1><p>A friend invites you to run an airport. Add their code, check in travellers, build gates and see whose airport reaches the jumbo jets first!</p>
+<h1>Construction Tycoon: Builder</h1><p>A friend invites you to run a building firm. Add their code, haul planks, lift walls with the crane and see whose firm builds the first skyscraper!</p>
 <div class="kod">${kod}</div>
-<a class="knapp" href="constructiontycoon://v/${kod}">Open Airport Tycoon</a>
+<a class="knapp" href="constructiontycoon://v/${kod}">Open Construction Tycoon</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
@@ -249,7 +249,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Construction Tycoon: Builder – the next plane is boarding.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Construction Tycoon: Builder – the crane is lifting.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -450,8 +450,8 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
-  // dagens resultat: antalet flugna resenärer (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
-  // Kompispushen («din kompis driver sin flygplats nu») går första gången i dag som minst en resenär flugit.
+  // dagens resultat: antalet byggda hus (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
+  // Kompispushen («din kompis bygger nu») går första gången i dag som minst ett hus byggts.
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
@@ -470,7 +470,7 @@ export class Hub extends DurableObject {
     const push = [];
     for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.stjarnor, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
       WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
-      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan flugit en resenär i dag (spelar redan)
+      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan byggt ett hus i dag (spelar redan)
       const l = lokal(nu, f.tz);
       if (tystH(l.h)) continue;                       // tysta timmar 21–08 hos mottagaren
       if (f.vpush === l.dag) continue;                // högst en kompispush per mottagare och dag

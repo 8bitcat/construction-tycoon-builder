@@ -348,7 +348,7 @@ function lista(radlista, radH = 76){
     const sh = Ri.h * Ri.h / tot; g.fillStyle = '#a47440'; g.fillRect(Ri.x + Ri.w + 6, Ri.y + (Ri.h - sh) * T.scroll / T.smax, 4, sh);
     const kvar = Math.ceil((tot - T.scroll - Ri.h) / radH);
     if(kvar > 0){ const gr = g.createLinearGradient(0, Ri.y + Ri.h - 40, 0, Ri.y + Ri.h); gr.addColorStop(0, 'rgba(232,188,120,0)'); gr.addColorStop(1, 'rgba(232,188,120,.95)'); g.fillStyle = gr; g.fillRect(Ri.x - 6, Ri.y + Ri.h - 40, Ri.w + 12, 40);
-      txt(tr(['▼ {0} more', '▼ {0} till'], kvar), Ri.x + Ri.w / 2, Ri.y + Ri.h - 10, { size: 12, bold: true, align: 'center', farg: INK }); }
+      txt(tr(['+{0} more', '+{0} till'], kvar), Ri.x + Ri.w / 2, Ri.y + Ri.h - 10, { size: 12, bold: true, align: 'center', farg: INK }); }
   }
 }
 const MODALER = {};

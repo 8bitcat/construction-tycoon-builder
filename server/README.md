@@ -8,7 +8,7 @@ Gratisnivån, ingen kostnad. Koden: [src/index.js](src/index.js). Kopierad från
 Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (hur många gäster kompisen checkat in i dag, så att
 kompisar kan jämföra) och push (kompispush «din kompis driver sitt hotell nu» och kom tillbaka-push). Inget konto, ingen
 inloggning, inga namn som spelaren skriver själv. `/lana`, `/tack` och `/tack/hamta` finns kvar från skalet och
-fungerar, men Airport Tycoon 1.0 behöver dem inte (klientskalet vanner.js anropar dem bara om spelet ber om det).
+fungerar, men Construction Tycoon 1.0 behöver dem inte (klientskalet vanner.js anropar dem bara om spelet ber om det).
 
 ## Kontraktet
 
@@ -26,7 +26,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://construction.
 | `POST /tack` (oanvänd) | `{ id, kod, guld, klass, namn }` | `{ ok }` eller `{ ok:false, fel }` |
 | `POST /tack/hamta` (oanvänd) | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
-| `GET /v/<kod>` | | landningssida med «Open Airport Tycoon» → `constructiontycoon://v/<kod>` + App Store-länk (id 6850600156) |
+| `GET /v/<kod>` | | landningssida med «Open Construction Tycoon» → `constructiontycoon://v/<kod>` + App Store-länk (id 6850600156) |
 | `GET /handelse` | | `{ "id":"none", "start":"2099-12-30", "end":"2099-12-31" }` – ingen händelse i 1.0 (datumen ligger långt fram, så den är aldrig aktiv) |
 | `GET /` | | 200, en rad text |
 
@@ -65,14 +65,14 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://construction.
 - **`/tack/hamta`** – långivaren hämtar och nollar sitt väntande tackguld: `guld` = summan, `fran` = varje tack
   (äldst först) med `namn` = **låntagarens smeknamn**, `klass` och `hjalte` = den utlånade hjälten, `guld`, `t` (ms).
   Inget väntande → `{ guld:0, fran:[] }`. Spelet lägger guldet i kassan och kan visa raderna i loggen.
-- **`/handelse`** – ingen nyckel, inget id. Airport Tycoon 1.0 har ingen händelse (en veckohändelse kan bli en), så standardsvaret är
+- **`/handelse`** – ingen nyckel, inget id. Construction Tycoon 1.0 har ingen händelse (en veckohändelse kan bli en), så standardsvaret är
   `{ id:'none', start:'2099-12-30', end:'2099-12-31' }`. En händelse slås på utan appbygge med Worker-variablerna
   `HANDELSE_ID`, `HANDELSE_START` och `HANDELSE_END` (`YYYY-MM-DD`, t.ex. i `[vars]` i `wrangler.toml` och
   `bash tools/server-deploy.sh`). Ogiltiga värden ignoreras; blir `start` senare än `end` gäller standardvärdena.
 
 ## Push
 
-Titel «Airport Tycoon», texten på mottagarens språk (15 språk, se `TEXT` i koden). Pushens data:
+Titel «Construction Tycoon», texten på mottagarens språk (15 språk, se `TEXT` i koden). Pushens data:
 `{ djup: 'dagens' | 'tack', typ: 'van' | 'tack' | 'tillbaka' }`. **Tysta timmar 21–08** i mottagarens tid
 (spelens notisregel).
 

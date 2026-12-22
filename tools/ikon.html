@@ -1,10 +1,11 @@
 <!doctype html><html><head><meta charset="utf-8"><title>ikon</title></head><body>
 <script src="../spel/js/kit.js"></script>
 <script type="module">
-// Appikonen = ritning.appikon() (64×64 bildpunkter förstorade ×16 utan utjämning). Startbilden: himmelsblått med ikonen i mitten.
-import * as R from '../spel/js/ritning.js';
-const ikon = R.appikon();
+// Appikonen = rita.appikon() (64×64 bildpunkter förstorade ×16 utan utjämning). Startbilden: natt-brunt med ikonen i mitten.
+import * as R from '../spel/js/rita.js';
+const liten = R.appikon(), ikon = document.createElement('canvas'); ikon.width = ikon.height = 1024;
+{ const g = ikon.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(liten, 0, 0, 1024, 1024); }
 const splash = () => { const u = document.createElement('canvas'); u.width = u.height = 2732; const g = u.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.fillStyle = '#8ec4ea'; g.fillRect(0, 0, 2732, 2732); g.drawImage(ikon, 854, 854, 1024, 1024); return u; };
+  g.fillStyle = '#2a1c1e'; g.fillRect(0, 0, 2732, 2732); g.drawImage(ikon, 854, 854, 1024, 1024); return u; };
 window.__ut = { ikon: () => ikon.toDataURL('image/png'), splash: () => splash().toDataURL('image/png') };
 </script></body></html>
