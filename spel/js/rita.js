@@ -396,18 +396,19 @@ export const sak = (typ) => bild('sak_' + typ, 10, 8, SAK[typ] || SAK.plank);
 // =====================================================================================
 const KROPP = { tra: [TRA[0], TRA[1], TRA[2], TRA[3]], rod: RF.falu, gul: [0xfff0b0, 0xf6d878, 0xdcb450, 0xa88430], tegel: RF.tegel,
   vit: [VIT[0], 0xf0eadc, 0xd6ccb8, 0xa89c88], bla: RF.bla, glas: RF.glas };
+export const kroppFarg = (id) => css((KROPP[id] || KROPP.tra)[1]);
 const TAKF = { rod: [ROD[1], ROD[2], ROD[3]], gra: [RF.skiffer[0], RF.skiffer[1], RF.skiffer[2]], platt: [RF.betong[1], RF.betong[2], RF.betong[3]], spira: [STEN[1], STEN[2], STEN[3]] };
 const RA = { tra: [0xead2a8, 0xd8b884, 0xbc9a64, 0x96764a], betong: [RF.betong[0], RF.betong[1], RF.betong[2], RF.betong[3]] };
 export function husBredd(b){ return b.w; }
 export function husHojd(b){ return b.typ === 'bro' ? 34 : b.van * VAN_H + (b.typ === 'stuga' || b.typ === 'villa' || b.typ === 'radhus' ? 14 : b.tak === 'spira' ? 16 : 4) + 4; }
 export function hus(b, s, fi = 0){
-  const nyckel = `hus_${b.id}_${s.grund}_${s.vagg.join('.')}_${s.tak}_${s.el}_${s.fonster}_${s.farg}_${s.klar ? 1 : 0}_${fi & 1}`;
+  const nyckel = `hus_${b.id}_${s.fargVal || ''}_${s.grund}_${s.vagg.join('.')}_${s.tak}_${s.el}_${s.fonster}_${s.farg}_${s.klar ? 1 : 0}_${fi & 1}`;
   const W = b.w + 12, Hh = husHojd(b) + 6;
   return bild(nyckel, W, Hh, (P) => (b.typ === 'bro' ? bro : husKropp)(P, b, s, W, Hh, fi), true);
 }
 function husKropp(P, b, s, W, Hh, fi){
   const x0 = 6, w = b.w, bas = Hh - 3, tra = ['stuga', 'villa'].includes(b.typ) || (b.typ === 'radhus' && false);
-  const ra = tra ? RA.tra : RA.betong, kr = KROPP[b.kropp] || KROPP.tra;
+  const ra = tra ? RA.tra : RA.betong, kr = KROPP[s.fargVal || b.kropp] || KROPP.tra;
   const allaVagg = s.vagg.every((v, i) => v >= b.vpv), klar = s.klar;
   const fargVan = b.farg ? Math.floor(s.farg / b.farg * b.van + 0.001) : (allaVagg && s.tak ? b.van : 0);
   // ritningen: streckad kontur av hela huset (bara medan det byggs)

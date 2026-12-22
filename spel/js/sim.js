@@ -71,6 +71,7 @@ export function orderPris(o = S.order){
   const b = bygget(o.niva);
   let m = b.pris * (1 + (o.med.farg && b.farg ? 0.25 : 0) + (o.med.el && b.el ? 0.3 : 0) + (o.med.fonster && b.fonster ? 0.35 : 0));
   if(o.dag) m *= 2;
+  if(o.onskar && o.fargVal === o.onskar) m *= 1.2;
   if(o.bradska && (o.betald || o.klar ? o.bradska.ok : NU() <= o.bradska.slut)) m *= 3;   // brådskande beställning i tid (rapporten s3)
   if(dubbelt()) m *= 2;
   if(rusning()) m *= 2;
@@ -82,7 +83,7 @@ export function andel(o = S.order){ const b = behov(o); let n = 0, k = 0; for(co
 export function husLage(o = S.order){
   const b = bygget(o.niva), g = o.gjort, vagg = [];
   for(let v = 0; v < b.van; v++) vagg.push(v === 0 ? Math.min(b.vpv, g.vagg | 0) : Math.max(0, Math.min(b.vpv, (g.vaggU | 0) - (v - 1) * b.vpv)));
-  return { grund: g.grund | 0, vagg, tak: g.tak | 0, el: g.el | 0, fonster: g.fonster | 0, farg: g.farg | 0, klar: !!o.klar };
+  return { grund: g.grund | 0, vagg, tak: g.tak | 0, el: g.el | 0, fonster: g.fonster | 0, farg: g.farg | 0, klar: !!o.klar, fargVal: o.fargVal || null };
 }
 
 // ================= beställningen =================
@@ -94,7 +95,8 @@ export function nyOrder(){
   // ibland står en kund vid grinden med en brådskande beställning: klar i tid ger ×3 (rapporten s3)
   const bradskaErbj = S.guide.klar && S.niva >= 2 && !dag && (S.hus | 0) >= 5 && NU() - (S.bradskaSist || 0) > 8 * 60e3 && Math.random() < 0.35;
   if(bradskaErbj) S.bradskaSist = NU();
-  S.order = { niva: S.niva, id: b.id, kund: S.kundNr % D.KUNDER.length, dag, klar: false, betald: false, start: NU(), bradskaErbj,
+  const onskar = harStation('maleri') && b.farg && S.guide.klar ? D.FARGVAL[Math.floor(Math.random() * D.FARGVAL.length)].id : null;
+  S.order = { niva: S.niva, id: b.id, kund: S.kundNr % D.KUNDER.length, dag, klar: false, betald: false, start: NU(), bradskaErbj, onskar, fargVal: null,
     med: { farg: harStation('maleri'), el: harStation('el'), fonster: harStation('glas') },
     gjort: { grund: 0, vagg: 0, vaggU: 0, tak: 0, farg: 0, el: 0, fonster: 0 } };
   V.upplag = {}; V.kranfot = 0; V.montera = null;
@@ -328,6 +330,9 @@ function uppdateraMontering(dt){
     else if(V.kund.lage === 'vantar'){ V.kund.lage = 'jubel'; V.kund.t = 1.6; V.kund.dir = 0; betala(); }
   }
 }
+// färgen kan väljas tills målningen har börjat (rapporten s8)
+export const kanValjaFarg = () => { const o = S.order; return !!o.onskar && !o.klar && !(o.gjort.farg | 0); };
+export function valjFarg(id){ if(!kanValjaFarg()) return false; S.order.fargVal = id; pa('stat', S.order.onskar === id ? 'farg_ratt' : 'farg_fel'); spara(); return true; }
 // brådskande: tiden är ungefär 80 % av hur lång tid ett hus brukar ta, så att det lönar sig att trycka på verkstäderna
 export const bradskaTid = () => Math.max(45, Math.min(900, Math.round((S.husTid || 120) * 0.8 / 10) * 10));
 export function antaBradska(){ const o = S.order; if(!o.bradskaErbj || o.klar) return false; o.bradskaErbj = false; const t = bradskaTid(); o.bradska = { slut: NU() + t * 1000, tid: t }; pa('stat', 'bradska_tagen'); spara(); return true; }

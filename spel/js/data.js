@@ -122,6 +122,11 @@ export const UPPDRAG = [
   { t: 'lyft', n: 10, b: 15, text: ['Lift {0} walls with the crane', 'Lyft {0} väggar med kranen'], niva: 3, station: 'kran' },
 ];
 
+// ---------- kunden väljer färg (rapporten s8): rätt färg från måleriet ger 20 % mer ----------
+export const FARGVAL = [
+  { id: 'rod', namn: ['red', 'röd'] }, { id: 'gul', namn: ['yellow', 'gul'] }, { id: 'bla', namn: ['blue', 'blå'] },
+  { id: 'vit', namn: ['white', 'vit'] }, { id: 'tegel', namn: ['brick', 'tegelröd'] },
+];
 // ---------- veckobygget: ett jättebygge i fem etapper, en etapp per antal hus i veckan ----------
 export const VECKOBYGGEN = [
   { id: 'bron', namn: ['The Harbour Bridge', 'Hamnbron'] },

@@ -234,6 +234,10 @@ function ritaGard(){
     if(karra) ritG(skottkarra(w.dir, w.bar), w.x + (w.dir === 2 ? -11 : w.dir === 3 ? 1 : -6), w.y - 7);
     else if(w.bar) ritG(R.sak(w.bar), w.x - 5, w.y - 22);
   }
+  // kunden vill ha en viss färg: en färgburk guppar över måleriet tills färgen är vald (rapporten s8)
+  if(guideKlar() && W.kanValjaFarg() && W.harStation('maleri') && !o.fargVal){ const p = R.PLATS.maleri, b2 = Math.abs(Math.sin(T.t * 3)), bx = sx(p.x + 28) - 22, by = sy(p.y) - 30 - b2 * 4;
+    g.fillStyle = INK; g.fillRect(bx - 2, by - 2, 48, 32); g.fillStyle = KRAM; g.fillRect(bx, by, 44, 28); g.fillStyle = R.kroppFarg(o.onskar); g.fillRect(bx + 4, by + 4, 20, 20); g.fillStyle = INK; g.fillRect(bx + 4, by + 22, 20, 2);
+    txt('?', bx + 34, by + 14, { size: 16, bold: true, align: 'center', farg: INK }); }
   // brådskande beställning: kunden står vid grinden med ett utropstecken (rapporten s3)
   if(o.bradskaErbj && guideKlar() && !o.klar){ const bx = 14, by = Gm.GATA - 4, p = Math.abs(Math.sin(T.t * 4));
     ritG(kundBild(o.kund, 0, 'sta', fi), bx - 5, by - 16);
@@ -257,6 +261,9 @@ function ritaOrderSkylt(){
   txt(dt, x + w - 10, y + 12, { size: 12, bold: true, align: 'right', farg: '#fff0a0' });
   R.matare(g, x + 8, y + 24, (w - 16) >> 1, 4, W.andel(), o.klar ? 'gul' : 'gron');
   if(o.dag) txt(tr(['Today\'s customer: double pay', 'Dagens kund: dubbel betalning']), x + w / 2, y + 44, { size: 11, bold: true, align: 'center', farg: '#fff0a0', kant: INK });
+  if(o.onskar && !o.klar && !o.dag && !o.bradska){ const fn = tr(D.FARGVAL.find(f => f.id === o.onskar).namn), ft = o.fargVal === o.onskar ? tr(['Right colour: {0}', 'Rätt färg: {0}'], fn) : tr(['Wants it {0}', 'Vill ha det {0}'], fn), fw = bredd(ft, 11, true);
+    g.fillStyle = INK; g.fillRect(jamn(x + w / 2 - fw / 2 - 14), y + 37, 14, 14); g.fillStyle = R.kroppFarg(o.onskar); g.fillRect(jamn(x + w / 2 - fw / 2 - 12), y + 39, 10, 10);
+    txt(ft, x + w / 2 + 4, y + 44, { size: 11, bold: true, align: 'center', farg: '#fff0a0', kant: INK }); }
   if(o.bradska && !o.klar){ const kvar = Math.max(0, Math.ceil((o.bradska.slut - NU()) / 1000)), mm = Math.floor(kvar / 60), ss = String(kvar % 60).padStart(2, '0');
     txt(kvar > 0 ? tr(['Rush order ×3 · {0}', 'Brådskande ×3 · {0}'], mm + ':' + ss) : tr(['Too late for ×3, finish anyway', 'För sent för ×3, bygg klart ändå']), x + w / 2, y + 44, { size: 12, bold: true, align: 'center', farg: kvar > 0 ? (kvar < 20 && (T.fi & 4) ? '#ff9a7a' : '#fff0a0') : '#d8d0c4', kant: INK }); }
   yta(x, y, w, 38, () => { spela('klick'); oppna('order'); }, 'orderskylt');
@@ -264,6 +271,7 @@ function ritaOrderSkylt(){
 // tryckytorna på gården (läggs först, så att HUD och rutor ligger ovanpå)
 function gardYtor(){
   const s = S();
+  if(guideKlar() && W.kanValjaFarg() && W.harStation('maleri') && !s.order.fargVal){ const p = R.PLATS.maleri; yta(sx(p.x + 28) - 32, sy(p.y) - 44, 64, 52, () => { spela('klick'); oppna('farg'); }, 'fargval'); }
   if(guideKlar() && s.order.bradskaErbj && !s.order.klar) yta(sx(14) - 30, sy(Gm.GATA - 4) - 96, 100, 100, () => { spela('klick'); oppna('bradska'); }, 'bradska');
   if(guideKlar()) yta(sx(JATTE_X), sy(Gm.BAS - 4 - R.JATTE.h), R.JATTE.w * 2, R.JATTE.h * 2, () => { spela('klick'); oppna('uppdrag'); T.scroll = 9999; }, 'jatte');
   for(const id of VERK){
@@ -721,6 +729,21 @@ MODALER.stad = () => {
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, kan ? tr(['Collect the rent: +{0}', 'Hämta hyran: +{0}'], fmt(W.hyra())) : tr(['Rent collected today', 'Hyran är hämtad i dag']), () => {
     const m = W.taHyra(); if(!m) return; spela('kassa'); flygTill('mynt', Wd / 2, Ri.y + Ri.h - 30, 8); h('hyra', { m }); stang(); }, { farg: kan ? 'gul' : 'gra', av: !kan, ikon: 'mynt', id: 'hyra', varfor: () => toast(tr(['Come back tomorrow for more rent.', 'Kom tillbaka i morgon för mer hyra.']), 'klocka') });
 };
+// färgvalet vid måleriet (rapporten s8)
+MODALER.farg = () => {
+  const o = S().order; if(!W.kanValjaFarg()){ stang(); return; }
+  const onsk = D.FARGVAL.find(f => f.id === o.onskar);
+  ruta(tr(['Choose the paint', 'Välj färgen']), 330);
+  const Ri = MR.inre;
+  rit(kundBild(o.kund, 0, 'sta', T.fi >> 1), Ri.x + 8, Ri.y + 6);
+  txtBryt(tr(['{0} wants the {1} painted {2}. The right colour pays 20% more!', '{0} vill ha {1} målad {2}. Rätt färg ger 20 % mer betalt!'], tr(D.KUNDER[o.kund]), husNamn(o.niva).toLowerCase(), tr(onsk.namn)), Ri.x + 44, Ri.y + 12, Ri.w - 48, { size: 14 });
+  const bw = jamn((Ri.w - 16) / 3);
+  D.FARGVAL.forEach((f, i) => { const x = Ri.x + (i % 3) * (bw + 8), y = Ri.y + 92 + Math.floor(i / 3) * 100, vald = o.fargVal === f.id;
+    g.fillStyle = INK; g.fillRect(x, y, bw, 84); g.fillStyle = vald ? '#f6d050' : KRAM; g.fillRect(x + 2, y + 2, bw - 4, 80);
+    g.fillStyle = R.kroppFarg(f.id); g.fillRect(x + 12, y + 10, bw - 24, 40);
+    txt(tr(f.namn), x + bw / 2, y + 66, { size: 13, bold: true, align: 'center', max: bw - 8 });
+    yta(x, y, bw, 84, () => { if(W.valjFarg(f.id)){ spela(f.id === o.onskar ? 'kop' : 'klick'); if(f.id === o.onskar) toast(tr(['Just what the customer wanted: +20%!', 'Precis vad kunden ville ha: +20 %!']), 'bock'); stang(); } }, 'farg_' + f.id); });
+};
 // brådskande beställning (rapporten s3)
 MODALER.bradska = () => {
   const o = S().order; if(!o.bradskaErbj) { stang(); return; }
@@ -887,6 +910,7 @@ function ritaGuide(){
 
 // ================= engångstips efter guiden (K14): pil, en rad om vad det är, var man får det, vad det används till =================
 const TIPS = {
+  farg: { nar: () => W.kanValjaFarg() && W.harStation('maleri') && !S().order.fargVal, ruta: () => { const p = R.PLATS.maleri; return { x: sx(p.x + 28) - 32, y: sy(p.y) - 44, w: 64, h: 52 }; }, text: () => tr(['Customers now want a colour. Tap the paint can above the paint shop and pick the colour on the sign: the right one pays 20% more.', 'Kunderna vill nu ha en färg. Tryck på färgburken över måleriet och välj färgen som står på skylten: rätt färg ger 20 % mer.']) },
   uppdragen: { nar: () => S().hus >= 1, ruta: () => navRuta(2), text: () => tr(['While you save up for the next build: here are my three missions for today. They give gold bolts!', 'Medan du sparar till nästa bygge: här är mina tre uppdrag för i dag. De ger guldbultar!']) },
   bultar: { nar: () => S().hus >= 4, ruta: () => bultRuta(), text: () => tr(['These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.', 'Det här är guldbultar. Du får dem av uppdragen, dagens gåva och nya nivåer. Använd dem till tidsrusningar, hjälmar eller för att betala resten när mynten inte räcker.']) },
   uppdrag: { nar: () => W.uppdragVantar(), ruta: () => navRuta(2), text: () => tr(['A mission is done! Missions give gold bolts. Collect them under Missions.', 'Ett uppdrag är klart! Uppdragen ger guldbultar. Hämta dem under Uppdrag.']) },
