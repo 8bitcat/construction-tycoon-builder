@@ -88,7 +88,7 @@ function oppna(m, data, flik){
   if(T.modal && T.modal !== m && AUTO.has(m) && AUTO.has(T.modal)){ T.ko.push({ m, data, flik }); return; }
   if(T.modal && T.modal !== m) T.ut = { m: T.modal, data: T.mdata, t: T.t };
   T.modal = m; T.mdata = data || null; T.scroll = 0; T.mT = T.t; if(flik) T.flik = flik;
-  T.paus = m === 'paus';
+  T.paus = m === 'paus'; if(T.paus) W.spara();
 }
 function koa(m, data){ if(!T.modal && guideKlar()) oppna(m, data); else T.ko.push({ m, data }); }
 function stang(){
@@ -123,7 +123,11 @@ W.nar((n, d) => {
   else if(n === 'niva'){ spela('fanfar'); konfetti(110); T.avtack = T.t; setTimeout(() => koa('niva', { niva: d }), 1200); h('niva_upp', { plats: 'niva' + d }); rate.gladStund('niva' + d, W.speldagar()); }
   else if(n === 'allaKlara'){ spela('fanfar'); konfetti(140); koa('allaKlara'); h('alla_klara'); }
   else if(n === 'saknar'){ if(d.bultar){ spela('oj'); toast(tr(['Not enough gold bolts.', 'Inte tillräckligt med guldbultar.']), 'bult'); oppna('butik', null, 'bultar'); h('butik_oppnad', { plats: 'saknar_bultar' }); } }
-  else if(n === 'byggt'){ spela('mont'); konfetti(30, sx(R.PLATS[d === 'betong' ? 'blandare' : d]?.x + 28 || Gm.HUSX), sy(R.PLATS[d === 'betong' ? 'blandare' : d]?.y + 10 || 100)); T.nytt[d] = T.t; h('station_byggd', { plats: d }); }
+  else if(n === 'byggt'){
+    const p = R.PLATS[d === 'betong' ? 'blandare' : d], px = p ? p.x + 28 : Gm.KRANX, py = p ? p.y + 30 : Gm.BAS - 4;
+    spela('mont'); konfetti(30, sx(px), sy(py - 20)); T.nytt[d] = T.t; h('station_byggd', { plats: d });
+    V.damm.push({ x: px - 10, y: py, t: V.t, stor: true }, { x: px + 10, y: py, t: V.t + 0.1, stor: true });
+  }
   else if(n === 'uppgraderat'){ spela('kop'); T.nytt[d] = T.t; }
   else if(n === 'anstallt'){ spela('kop'); }
   else if(n === 'uppdragKlart'){ toast(tr(['Mission complete! Collect the bolts from Uncle Tore.', 'Uppdraget är klart! Hämta bultarna hos farbror Tore.']), 'uppdrag'); }
@@ -270,6 +274,8 @@ function ritaHUD(){
   knapp(gx, y, gw, 52, '', () => oppna('gava'), { ikon: 'gava', farg: W.gavaIdag() ? 'gul' : 'natt', id: 'hudgava' });
   txt(tr(['Gift', 'Gåva']), gx + gw / 2, y + 44, { size: 10, bold: true, align: 'center', farg: W.gavaIdag() ? INK : KRAM, max: gw - 4 });
   if(W.gavaIdag() && guideKlar()) rit(R.prick(), gx + gw - 12, y - 4);
+  if(s.dag.svit >= 2){ const st = String(Math.min(99, s.dag.svit)), bw2 = jamn(bredd(st, 11, true) + 22); g.fillStyle = INK; g.fillRect(gx - 6, y - 6, bw2, 18); g.fillStyle = '#f08a3c'; g.fillRect(gx - 4, y - 4, bw2 - 4, 14);
+    rit(R.ikon('stjarna'), gx - 8, y - 13, 1); txt(st, gx + bw2 - 12, y + 3, { size: 11, bold: true, align: 'right', farg: KRAM }); }
   // tidsrusningen
   if(W.rusning()){ const kvar = (s.rusning - NU()) / 1000, ry = y + 58; rit(R.bricka(60, 14), 8, ry); rit(R.ikon('rusning'), 10, ry - 2);
     txt(tr(['Rush ×2 · {0}', 'Rusning ×2 · {0}'], W.tidText(kvar)), 44, ry + 14, { size: 12, bold: true, farg: '#fff0a0', max: 72 }); }
@@ -595,7 +601,7 @@ MODALER.mal = () => {
   for(let n = 1; n <= D.MAXNIVA; n++) radlista.push((x, y, w) => {
     const nya = nyttPaNiva(n).slice(0, 2).map(a => a[1]).join(', '), b = D.BYGGEN[n];
     const text = tr(['{0} floors', '{0} våningar'], b.van) + (nya ? ' · ' + nya : '');
-    rad(x, y, w, n < s.niva || s.allaKlara ? 'bock' : n === s.niva ? 'hus' : 'las', tr(['{0}. {1}', '{0}. {1}'], n, tr(b.namn)), b.typ === 'bro' ? nya : text, n === 10 && n > s.niva && guideKlar() ? shop.pris('mynthog') : null, () => { h('erbjudande_visat', { plats: 'mal_skyskrapa' }); kopIAP('mynthog', 'mal_skyskrapa'); }, { h: 64, markera: n === s.niva, farg: 'gul', kIkon: 'hog', kbw: 104, id: 'malhog' });
+    rad(x, y, w, n < s.niva || s.allaKlara ? 'bock' : n === s.niva ? 'hus' : 'las', tr(['{0}. {1}', '{0}. {1}'], n, tr(b.namn)), b.typ === 'bro' ? nya : text, n === 10 && n > s.niva && guideKlar() && s.sessioner >= 2 ? shop.pris('mynthog') : null, () => { h('erbjudande_visat', { plats: 'mal_skyskrapa' }); kopIAP('mynthog', 'mal_skyskrapa'); }, { h: 64, markera: n === s.niva, farg: 'gul', kIkon: 'hog', kbw: 104, id: 'malhog' });
   });
   lista(radlista, 70);
 };
@@ -769,6 +775,34 @@ function ritaGuide(){
   knapp(x + 12, ty + th - 52, hw, 44, ht, guideHoppa, { farg: 'natt', id: 'ghoppa', size: 13 });
 }
 
+// ================= engångstips efter guiden (K14): pil, en rad om vad det är, var man får det, vad det används till =================
+const TIPS = {
+  bultar: { nar: () => S().hus >= 4, ruta: () => bultRuta(), text: () => tr(['These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.', 'Det här är guldbultar. Du får dem av uppdragen, dagens gåva och nya nivåer. Använd dem till tidsrusningar, hjälmar eller för att betala resten när mynten inte räcker.']) },
+  uppdrag: { nar: () => W.uppdragVantar(), ruta: () => navRuta(2), text: () => tr(['A mission is done! Missions give gold bolts. Collect them under Missions.', 'Ett uppdrag är klart! Uppdragen ger guldbultar. Hämta dem under Uppdrag.']) },
+  kran: { nar: () => W.harStation('kran'), ruta: () => ({ x: sx(Gm.KRANX - 14), y: sy(Gm.KRANTOPP), w: 56, h: (Gm.BAS - Gm.KRANTOPP) * 2 }), text: () => tr(['Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.', 'Din tornkran! Väggarna till de övre våningarna läggs vid dess fot, och den lyfter dem på plats. Slut på att bära dem uppför stegen.']) },
+};
+function kollaTips(){
+  if(!guideKlar() || T.modal || T.ko.length) return;
+  const vis = S().visat;
+  for(const [id, t] of Object.entries(TIPS)) if(!vis['tips_' + id] && t.nar()){ vis['tips_' + id] = 1; W.spara(); oppna('tips', { id }); h('tips_' + id); return; }
+}
+MODALER.tips = () => {
+  const t = TIPS[T.mdata.id], r = t.ruta();
+  g.fillStyle = 'rgba(42,28,30,.6)';
+  g.fillRect(0, 0, Wd, r.y); g.fillRect(0, r.y + r.h, Wd, Hd - r.y - r.h); g.fillRect(0, r.y, r.x, r.h); g.fillRect(r.x + r.w, r.y, Wd - r.x - r.w, r.h);
+  const p = Math.abs(Math.sin(T.t * 4)); g.strokeStyle = `rgba(246,208,80,${0.6 + p * 0.4})`; g.lineWidth = 4; g.strokeRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+  yta(0, 0, Wd, Hd, () => {}, 'bakom');
+  const w = jamn(Math.min(Wd - 20, 372)), x = jamn((Wd - w) / 2), text = t.text();
+  const th = jamn(Math.max(120, 26 + rader(text, w - 92, 14).length * 18 + 62));
+  const ty = r.y + r.h / 2 > Hd / 2 ? jamn(TOPP + 6) : jamn(MALY - th - 10);
+  const px = r.x + r.w / 2 - 16;
+  if(ty > r.y) { g.save(); g.translate(px + 16, r.y + r.h + 40 + p * 8); g.scale(1, -1); rit(R.ikon('pil'), -16, -16); g.restore(); } else rit(R.ikon('pil'), px, r.y - 40 - p * 8);
+  rit(R.bubbla(w >> 1, th >> 1), x, ty);
+  rit(tore('idle', T.fi >> 1), x + 8, ty + 12);
+  txtBryt(text, x + 70, ty + 22, w - 88, { size: 14, rad: 18 });
+  knapp(x + w - 140, ty + th - 54, 128, 46, tr(['Got it', 'Uppfattat']), stang, { farg: 'gron', id: 'tipsok' });
+};
+
 // ================= erbjudanden =================
 function kollaStartpaket(){
   const s = S(); if(!guideKlar() || s.ager.bygglada || s.erbj.bygglada) return;
@@ -805,7 +839,7 @@ function loop(){
   const nu = performance.now(), dt = Math.min(0.1, (nu - sist) / 1000); sist = nu;
   T.t += dt; T.fi = Math.floor(T.t * 8);
   if(!T.paus) W.uppdatera(dt);
-  guideKoll(); nastaIKon();
+  guideKoll(); nastaIKon(); kollaTips();
   // räknarna räknar upp när mynten har landat (K17)
   for(const [k, v] of [['mynt', S().mynt], ['bultar', S().bultar], ['kassa', S().kassa]]){
     if(T.hall[k] && T.t < T.hall[k]) continue;
