@@ -251,5 +251,9 @@ export default {
   "Uncle Tore left a gift for you in the site office.": "Oom Tore heeft een cadeau voor je klaargezet in de bouwkeet.",
   "New customers are queuing for houses. Hire another worker?": "Nieuwe klanten staan in de rij voor huizen. Nog een bouwvakker aannemen?",
   "{0} has new orders. The customers are waiting for the builders!": "{0} heeft nieuwe bestellingen. De klanten wachten op de bouwers!",
-  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Maak samen met mij van een klein bouwbedrijfje de grootste bouwers van de stad in Construction Tycoon: Builder!"
+  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Maak samen met mij van een klein bouwbedrijfje de grootste bouwers van de stad in Construction Tycoon: Builder!",
+  "These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.": "Dit zijn gouden bouten. Je krijgt ze van opdrachten, het dagcadeau en nieuwe levels. Gebruik ze voor turbo's, helmen of om de rest te betalen als je munten tekortkomt.",
+  "A mission is done! Missions give gold bolts. Collect them under Missions.": "Een opdracht is klaar! Opdrachten geven gouden bouten. Haal ze op bij Opdrachten.",
+  "Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.": "Je torenkraan! De muren voor de bovenste verdiepingen gaan naar zijn voet, en hij tilt ze op hun plek. Niet meer de ladder op sjouwen.",
+  "Got it": "Begrepen",
 };

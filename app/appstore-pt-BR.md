@@ -45,7 +45,7 @@ Disponível em 15 idiomas.
 
 **Keywords** (max 100, commas without spaces)
 ```
-construção,construtora,obra,grua,casa,idle,simulador,cidade,pedreiro,concreto,prédio,empresa,pixel
+construção,construtora,obra,grua,casa,idle,simulador,cidade,pedreiro,concreto,prédio,pixel
 ```
 
 **Support URL**

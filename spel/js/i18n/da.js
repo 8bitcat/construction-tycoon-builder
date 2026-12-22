@@ -251,5 +251,9 @@ export default {
   "Uncle Tore left a gift for you in the site office.": "Onkel Tore har lagt en gave til dig i skurvognen.",
   "New customers are queuing for houses. Hire another worker?": "Nye kunder står i kø efter huse. Ansæt en arbejder mere?",
   "{0} has new orders. The customers are waiting for the builders!": "{0} har nye bestillinger. Kunderne venter på håndværkerne!",
-  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Byg et lille byggefirma op til byens største sammen med mig i Construction Tycoon: Builder!"
+  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Byg et lille byggefirma op til byens største sammen med mig i Construction Tycoon: Builder!",
+  "These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.": "Det her er guldbolte. Du får dem fra opgaver, dagens gave og nye niveauer. Brug dem til turbo, hjelme eller til at betale resten, når mønterne ikke rækker.",
+  "A mission is done! Missions give gold bolts. Collect them under Missions.": "En opgave er klaret! Opgaver giver guldbolte. Hent dem under Opgaver.",
+  "Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.": "Din tårnkran! Væggene til de øverste etager lægges ved dens fod, og den løfter dem på plads. Slut med at bære dem op ad stigen.",
+  "Got it": "Forstået",
 };

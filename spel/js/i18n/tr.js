@@ -251,5 +251,9 @@ export default {
   "Uncle Tore left a gift for you in the site office.": "Tore Amca şantiye ofisinde sana bir hediye bıraktı.",
   "New customers are queuing for houses. Hire another worker?": "Yeni müşteriler ev için sırada. Bir işçi daha tutalım mı?",
   "{0} has new orders. The customers are waiting for the builders!": "{0} yeni siparişler aldı. Müşteriler ustaları bekliyor!",
-  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Construction Tycoon: Builder'da benimle küçük bir inşaat firmasını şehrin en büyüğü yap!"
+  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Construction Tycoon: Builder'da benimle küçük bir inşaat firmasını şehrin en büyüğü yap!",
+  "These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.": "Bunlar altın cıvatalar. Görevlerden, günlük hediyeden ve yeni seviyelerden kazanırsın. Turbo mesai, kask almak ya da para yetmediğinde kalanı ödemek için kullan.",
+  "A mission is done! Missions give gold bolts. Collect them under Missions.": "Bir görev tamamlandı! Görevler altın cıvata verir. Görevler bölümünden al.",
+  "Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.": "Kule vincin hazır! Üst katların duvarları vincin dibine bırakılır, o da onları yerine kaldırır. Artık merdivenden taşımak yok.",
+  "Got it": "Anladım",
 };

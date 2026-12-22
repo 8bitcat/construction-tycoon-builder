@@ -251,5 +251,9 @@ export default {
   "Uncle Tore left a gift for you in the site office.": "Pak Cik Tore tinggalkan hadiah untuk kamu di pejabat tapak.",
   "New customers are queuing for houses. Hire another worker?": "Pelanggan baharu beratur untuk rumah. Ambil seorang lagi pekerja?",
   "{0} has new orders. The customers are waiting for the builders!": "{0} ada tempahan baharu. Pelanggan sedang menunggu tukang!",
-  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Besarkan syarikat binaan kecil menjadi kontraktor terbesar di bandar bersama saya dalam Construction Tycoon: Builder!"
+  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Besarkan syarikat binaan kecil menjadi kontraktor terbesar di bandar bersama saya dalam Construction Tycoon: Builder!",
+  "These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.": "Ini bolt emas. Anda dapat daripada misi, hadiah harian dan tahap baharu. Gunakan untuk turbo, helmet atau untuk membayar bakinya apabila syiling tidak cukup.",
+  "A mission is done! Missions give gold bolts. Collect them under Missions.": "Satu misi selesai! Misi memberi bolt emas. Ambil di bahagian Misi.",
+  "Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.": "Kren menara anda! Dinding tingkat atas diletakkan di kakinya, dan kren mengangkatnya ke tempatnya. Tiada lagi angkat naik tangga.",
+  "Got it": "Faham",
 };

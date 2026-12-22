@@ -251,22 +251,23 @@ function ritaHUD(){
   // ⏸ paus (K8) och nivån
   knapp(8, y, 44, 52, '', () => oppna('paus'), { ikon: 'pause', farg: 'natt', id: 'hudpaus' });
   txt(tr(['Pause', 'Paus']), 30, y + 44, { size: 10, bold: true, align: 'center', farg: KRAM, max: 42 });
-  const nb = 76, nx = 56, studsN = T.studs.niva && T.t - T.studs.niva < 0.3 ? -4 : 0;
+  const nb = Wd < 400 ? 66 : 76, nx = 56, studsN = T.studs.niva && T.t - T.studs.niva < 0.3 ? -4 : 0;
   rit(R.bricka(nb >> 1, 26), nx, y + studsN);
-  rit(R.ikon('stjarna'), nx + 4, y + 2 + studsN);
-  txt(tr(['Lv {0}', 'Nv {0}'], s.niva), nx + 40, y + 18 + studsN, { size: 15, bold: true, farg: '#fff0a0', max: nb - 42 });
+  rit(R.ikon('stjarna'), nx + 2, y + 2 + studsN);
+  const nt = tr(['Lv {0}', 'Nv {0}'], s.niva);
+  txt(nt, nx + 34, y + 18 + studsN, { size: passa(nt, nb - 38, 15, 9), bold: true, farg: '#fff0a0', max: nb - 36 });
   const m = W.aktuellaMal(); R.matare(g, nx + 6, y + 38, (nb - 12) >> 1, 4, m.length ? m.reduce((a, x) => { const [v, n] = W.malVarde(x); return a + Math.min(1, v / n); }, 0) / m.length : 1, 'gul');
   yta(nx, y, nb, 52, () => { spela('klick'); oppna('mal'); }, 'hudniva');
   // mynt och bultar (öppnar butiken, K22)
   const gw = 52, rest = Wd - 8 - nx - nb - 6 - gw - 6 - 6, mw = jamn(rest * 0.58), bw = jamn(rest - mw - 6);
   const mx = nx + nb + 6, sM = T.studs.mynt && T.t - T.studs.mynt < 0.25 ? -4 : 0;
-  rit(R.bricka(mw >> 1, 26), mx, y + sM); rit(R.ikon('mynt'), mx + 4, y + 10 + sM);
-  txt(fmt(T.vis.mynt), mx + 40, y + 26 + sM, { size: passa(fmt(T.vis.mynt), mw - 46, 17), bold: true, farg: KRAM, max: mw - 44 });
+  rit(R.bricka(mw >> 1, 26), mx, y + sM); rit(R.ikon('mynt'), mx + 2, y + 10 + sM);
+  txt(fmt(T.vis.mynt), mx + 36, y + 26 + sM, { size: passa(fmt(T.vis.mynt), mw - 40, 17, 9), bold: true, farg: KRAM, max: mw - 38 });
   T.hud.mynt = { x: mx, y, w: mw, h: hh };
   yta(mx, y, mw, 52, () => { spela('klick'); oppna('butik', null, 'bultar'); h('butik_oppnad', { plats: 'hud_mynt' }); }, 'hudmynt');
   const bx = mx + mw + 6, sB = T.studs.bultar && T.t - T.studs.bultar < 0.25 ? -4 : 0;
-  rit(R.bricka(bw >> 1, 26), bx, y + sB); rit(R.ikon('bult'), bx + 2, y + 10 + sB);
-  txt(fmt(T.vis.bultar), bx + 36, y + 26 + sB, { size: passa(fmt(T.vis.bultar), bw - 40, 17), bold: true, farg: KRAM, max: bw - 38 });
+  rit(R.bricka(bw >> 1, 26), bx, y + sB); rit(R.ikon('bult'), bx - 4, y + 10 + sB);
+  txt(fmt(T.vis.bultar), bx + 26, y + 26 + sB, { size: passa(fmt(T.vis.bultar), bw - 30, 17, 9), bold: true, farg: KRAM, max: bw - 28 });
   T.hud.bult = { x: bx, y, w: bw, h: hh };
   yta(bx, y, bw, 52, () => { spela('klick'); oppna('butik', null, 'bultar'); h('butik_oppnad', { plats: 'hud_bultar' }); }, 'hudbult');
   // dagens gåva

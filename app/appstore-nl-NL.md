@@ -45,7 +45,7 @@ Beschikbaar in 15 talen.
 
 **Keywords** (max 100, commas without spaces)
 ```
-bouwen,bouwbedrijf,kraan,huis,idle,simulator,stad,bouwvakker,beton,aannemer,bouwplaats,gezellig,pixel
+bouwen,bouwbedrijf,kraan,huis,idle,simulator,stad,bouwvakker,beton,aannemer,bouwplaats,pixel
 ```
 
 **Support URL**

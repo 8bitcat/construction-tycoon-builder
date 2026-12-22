@@ -251,5 +251,9 @@ export default {
   "Uncle Tore left a gift for you in the site office.": "Tore-setä jätti sinulle lahjan työmaakoppiin.",
   "New customers are queuing for houses. Hire another worker?": "Uudet asiakkaat jonottavat taloja. Palkkaatko toisen työntekijän?",
   "{0} has new orders. The customers are waiting for the builders!": "Uusia tilauksia: {0}. Asiakkaat odottavat rakentajia!",
-  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Kasvata pikku rakennusfirmasta kaupungin suurin kanssani pelissä Construction Tycoon: Builder!"
+  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Kasvata pikku rakennusfirmasta kaupungin suurin kanssani pelissä Construction Tycoon: Builder!",
+  "These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.": "Nämä ovat kultapultteja. Saat niitä tehtävistä, päivän lahjasta ja uusista tasoista. Käytä niitä aikaturboihin, kypäriin tai maksamaan loput, kun kolikot eivät riitä.",
+  "A mission is done! Missions give gold bolts. Collect them under Missions.": "Tehtävä on valmis! Tehtävät antavat kultapultteja. Nouda ne kohdasta Tehtävät.",
+  "Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.": "Torninosturisi! Yläkerrosten seinät tuodaan sen juurelle, ja se nostaa ne paikoilleen. Ei enää kantamista tikkaita ylös.",
+  "Got it": "Selvä",
 };

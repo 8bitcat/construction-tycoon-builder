@@ -251,5 +251,9 @@ export default {
   "Uncle Tore left a gift for you in the site office.": "Zio Tore ti ha lasciato un regalo nella baracca di cantiere.",
   "New customers are queuing for houses. Hire another worker?": "Nuovi clienti in coda per le case. Assumi un altro operaio?",
   "{0} has new orders. The customers are waiting for the builders!": "{0} ha nuovi ordini. I clienti aspettano i costruttori!",
-  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Trasforma con me una piccola impresa edile nei costruttori più grandi della città in Construction Tycoon: Builder!"
+  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Trasforma con me una piccola impresa edile nei costruttori più grandi della città in Construction Tycoon: Builder!",
+  "These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.": "Questi sono i bulloni d'oro. Li ottieni con le missioni, il regalo del giorno e i nuovi livelli. Usali per i turbo, i caschi o per pagare il resto quando le monete non bastano.",
+  "A mission is done! Missions give gold bolts. Collect them under Missions.": "Missione compiuta! Le missioni danno bulloni d'oro. Ritirali in Missioni.",
+  "Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.": "La tua gru a torre! I muri dei piani alti vanno ai suoi piedi e lei li solleva al loro posto. Basta portarli su per la scala.",
+  "Got it": "Capito",
 };

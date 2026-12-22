@@ -251,5 +251,9 @@ export default {
   "Uncle Tore left a gift for you in the site office.": "Wujek Tore zostawił ci prezent w biurze budowy.",
   "New customers are queuing for houses. Hire another worker?": "Nowi klienci czekają w kolejce po domy. Zatrudnisz kolejnego pracownika?",
   "{0} has new orders. The customers are waiting for the builders!": "{0}: nowe zamówienia. Klienci czekają na budowlańców!",
-  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Zmień małą firmę budowlaną w największą w mieście razem ze mną w Construction Tycoon: Builder!"
+  "Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!": "Zmień małą firmę budowlaną w największą w mieście razem ze mną w Construction Tycoon: Builder!",
+  "These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.": "To są złote śruby. Dostajesz je za misje, dzienny prezent i nowe poziomy. Wydawaj je na przyspieszenia, kaski albo na dopłatę, gdy brakuje monet.",
+  "A mission is done! Missions give gold bolts. Collect them under Missions.": "Misja wykonana! Misje dają złote śruby. Odbierz je w zakładce Misje.",
+  "Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.": "Twój żuraw wieżowy! Ściany wyższych pięter trafiają pod jego stopę, a on podnosi je na miejsce. Koniec z noszeniem ich po drabinie.",
+  "Got it": "Jasne",
 };
