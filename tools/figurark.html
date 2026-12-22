@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#caaa78"><canvas id="c" width="1300" height="1500"></canvas><script src="../spel/js/kit.js"></script>
+<script type="module">
+// Ark med figurer, saker och ikoner i ×5 (tools/arkbild.cjs tar bilden)
+import * as R from '../spel/js/rita.js'; import { arbetare, kund, tore, skottkarra } from '../spel/js/gubbar.js';
+const g = c.getContext('2d'); g.imageSmoothingEnabled = false; let x = 6, y = 6, rh = 0; const K = 4;
+const L = (b) => { const w = b.width * K, h = b.height * K; if(x + w > 1290){ x = 6; y += rh + 8; rh = 0; } g.drawImage(b, x, y, w, h); x += w + 8; rh = Math.max(rh, h); }, ny = () => { x = 6; y += rh + 8; rh = 0; };
+for(const d of [0, 1, 2, 3]) for(const f of [0, 1, 2, 3]) L(arbetare({ hud: d, hjalm: 'gul' }, d, 'gar', f)); ny();
+for(const p of ['sta', 'bar', 'jobb', 'jubel', 'kors']) for(const d of [0, 2]) L(arbetare({ hud: 1, hjalm: p === 'sta' ? 'diamant' : 'vit' }, d, p, 2)); for(let i = 0; i < 6; i++) L(kund(i, i % 4, i === 4 ? 'kors' : 'gar', i)); ny();
+for(const p of ['idle', 'wave', 'jubel']) L(tore(p, 2)); for(const s of ['plank', 'sten', 'burk', 'kabel', 'glas', 'vagg', 'tak', 'grund', 'farg', 'el', 'fonster']) L(R.sak(s)); L(skottkarra(2, 'sten')); L(skottkarra(3, 'grund')); ny();
+for(const n of R.ikonNamn()) L(R.ikon(n)); for(const h of Object.keys(R.HJALMFARG)) L(R.hjalmIkon(h)); ny(); for(let i = 0; i < 4; i++) L(R.damm(i)); for(let i = 0; i < 4; i++) L(R.gnista(i)); L(R.nyckel()); L(R.krok()); L(R.hissKorg(1)); L(R.betongbil(2, 1)); L(R.kassa(5, 1)); L(R.kassa(0, 0));
+window.KLAR = 1;
+</script>

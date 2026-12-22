@@ -36,9 +36,10 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
       Object.assign(s, { niva, hus: 40 + niva * 12, mynt: 18500 * niva * niva, bultar: 240, arb: Math.min(8, 2 + niva), sessioner: 30, notisFragad: true, hjalm: niva >= 9 ? 'guld' : 'gul' });
       s.st = { lager: 4, snickarbod: 4, blandare: 4, maleri: 3, kran: niva >= 3 ? 3 : 0, el: niva >= 4 ? 2 : 0, betong: niva >= 5 ? 2 : 0, glas: niva >= 6 ? 2 : 0, hiss: niva >= 7 ? 1 : 0 };
       s.yrke = { snickare: 2, betongare: 2, malare: 2, kranforare: niva >= 3 ? 2 : 0, elektriker: niva >= 4 ? 1 : 0, glasmastare: 0 };
-      for (const k of ['bultar', 'uppdrag', 'kran']) s.visat['tips_' + k] = 1;
+      for (const k of ['bultar', 'uppdrag', 'uppdragen', 'farg', 'kran']) s.visat['tips_' + k] = 1;
       s.dag.svit = 6; s.erbj.bygglada = 0;
-      W.ladda && 0; V.gubbar.length = 0; W.nyOrder();
+      V.vaderTest = { vinter: false, kvall: false, regn: false, sno: false, block: 1 };   // alltid sol på bilderna
+      V.gubbar.length = 0; W.nyOrder();
       for (let i = 0; i < 40000 && W.andel() < andel; i++) W.uppdatera(0.1);
       for (let i = 0; i < 25; i++) W.uppdatera(0.1);
       T.paus = false;
@@ -57,7 +58,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     await lage(6, 0.55); await stang(); await bild(1500);                                                   // 1 bygget mitt i spelet
     await lage(10, 0.62); await stang(); await bild(1500);                                                  // 2 skyskrapan
     await ev(() => window.SPEL.oppna('bygg')); await bild(600); await stang();                              // 3 byggmenyn
-    await ev(() => { const s = window.SPEL.S(); window.SPEL.W.uppdragIdag()[0].v = 99; window.SPEL.W.vecka().hus = 9; window.SPEL.oppna('uppdrag'); }); await bild(600); await stang();   // 4 uppdragen
+    await ev(() => { const s = window.SPEL.S(); const u = window.SPEL.W.uppdragIdag()[0]; u.v = u.n; window.SPEL.W.vecka().hus = 9; window.SPEL.oppna('uppdrag'); }); await bild(600); await stang();   // 4 uppdragen
     await ev(() => { window.SPEL.S().kassa = 184000; window.SPEL.oppna('valkommen', { borta: 30600, fick: 184000, miste: 0, tak: 28800 }); }); await bild(700);   // 5 välkommen tillbaka
     // rubrikremsan ovanför (K27)
     const rub = RUBRIK[lang] || RUBRIK.en;

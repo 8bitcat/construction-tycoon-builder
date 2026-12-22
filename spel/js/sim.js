@@ -159,7 +159,7 @@ function kanMontera(T){
 // alla platser ligger på en gång (L1, L2, L3); lodrätt byts gång vid X1 eller X2
 function vag(a, b){
   // arbetarna ställer sig bredvid varandra vid samma dörr, inte på samma punkt (rapporten a7)
-  if(a.utse) b = { x: b.x + ((a.id % 3) - 1) * 5, y: b.y };
+  if(a.utse) b = { x: b.x + ((a.id % 3) - 1) * 10, y: b.y };
   if(Math.abs(a.y - b.y) < 0.5) return [[b.x, b.y]];
   const v = [G.X1, G.X2].sort((p, q) => (Math.abs(a.x - p) + Math.abs(b.x - p)) - (Math.abs(a.x - q) + Math.abs(b.x - q)))[0];
   return [[v, a.y], [v, b.y], [b.x, b.y]];
