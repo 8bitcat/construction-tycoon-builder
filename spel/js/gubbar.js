@@ -1,6 +1,6 @@
 // Arbetslaget, kunderna och farbror Tore, ritade i kod med kit.js. Småfigurerna är 11×16 bildpunkter
 // (hjälm, ansikte, orange väst, blå byxor, kängor) med fyra riktningar: 0 mot oss, 1 bort, 2 vänster, 3 höger.
-// Poserna: 'sta' (andas), 'gar' (fyra steg), 'bar' (armarna uppe med en sak), 'jobb' (hammaren upp och ner), 'jubel'.
+// Poserna: 'sta' (andas), 'gar' (fyra steg), 'bar' (armarna uppe med en sak), 'jobb' (hammaren upp och ner), 'jubel', 'kors' (väntar).
 import { HJALMFARG, RF } from './rita.js';
 const A = window.ARK, PAL = A.PAL, VIT = PAL.vitt, GUL = PAL.gul, ROD = PAL.rod, TRA = PAL.tra, STEN = PAL.sten;
 const CACHE = new Map();
@@ -27,6 +27,7 @@ function figur(P, o, dir, pose, f){
   // armar
   const arm = o.arm || hud[1];
   if(pose === 'bar' || pose === 'jubel'){ R(1, y0 + 3, 1, 4, arm); R(9, y0 + 3, 1, 4, arm); P.px(X(1), y0 + 2, hud[0]); P.px(X(9), y0 + 2, hud[0]); }
+  else if(pose === 'kors'){ R(1, y0 + 6, 1, 2, arm); R(9, y0 + 6, 1, 2, arm); R(2, y0 + 7, 7, 1, arm); R(2, y0 + 8, 7, 1, hud[2]); }   // armarna i kors: kunden väntar
   else if(pose === 'jobb'){ const upp = (f & 2) ? 1 : 0; R(1, y0 + 7, 1, 3, arm); if(upp){ R(9, y0 + 3, 1, 4, arm); R(8, y0 + 1, 3, 2, STEN[2]); R(9, y0 + 3, 1, 1, TRA[2]); } else { R(9, y0 + 7, 1, 3, arm); R(9, y0 + 10, 2, 1, STEN[2]); } }
   else { const sv = pose === 'gar' ? [0, 1, 0, -1][f & 3] : 0; R(1, y0 + 7 + Math.max(0, sv), 1, 3, arm); R(9, y0 + 7 + Math.max(0, -sv), 1, 3, arm); }
   // huvud

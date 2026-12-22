@@ -150,7 +150,8 @@ function ritaGard(){
   const s = S(), fi = T.fi, o = s.order, b = W.bygget(o.niva);
   ritG(R.mark(s.niva), 0, 0);
   ritG(R.stad(s.hus, s.niva), 0, 0);
-  for(const m of T.moln){ m[0] += 0.02; if(m[0] > Gm.W + 10) m[0] = -40; ritG(R.moln(m[1] & 1), m[0], m[1]); }
+  for(const m of T.moln){ m[0] += 1.2 * (T.dt || 0);   // bildpunkter per sekund, lika fort på 60 och 120 Hz (rapporten a9)
+    if(m[0] > Gm.W + 10) m[0] = -40; ritG(R.moln(m[1] & 1), m[0], m[1]); }
   // huset (flyttar ut i staden när kunden har fått nycklarna)
   const hb = R.hus(b, W.husLage(o), fi >> 3), hx = Gm.HUSX - (hb.width >> 1), hy = Gm.BAS + 3 - hb.height;
   if(!o.klar && !V.utflytt){ const tx = sx(Gm.HUSX - (b.w >> 1) - 3), ty = sy(Gm.BAS - R.husHojd(b) - 1), tw = (b.w + 6) * 2, th = sy(Gm.BAS + 1) - ty;
@@ -171,6 +172,9 @@ function ritaGard(){
     ritG(R.krok(), kl.x - 3, kl.y);
     if(kl.bar) ritG(R.sak('vagg'), kl.x - 5, kl.y + 5);
   } else if(s.niva >= D.STATIONER.kran.niva - 1){ ritG(R.tomPlats(s.niva < D.STATIONER.kran.niva), TOMKRAN_X, Gm.BAS - 32); }
+  // delen som monteras glider i en båge från upplaget till sin plats och landar med damm (rapporten a2)
+  if(V.montera && V.montera.T !== 'vaggU' && V.montera.tot){ const m = V.montera, a = Math.min(1, 1 - Math.max(0, m.t) / m.tot), e = a * a * (3 - 2 * a), u = R.UPPLAG();
+    ritG(R.sak(m.T), u.x - 4 + (m.x - u.x) * e, u.y - 12 + (m.y - 4 - u.y + 12) * e - Math.sin(e * Math.PI) * 10); }
   // högarna: upplaget vid tomten och väggarna vid kranfoten
   const upp = R.UPPLAG(); let k = 0;
   for(const [T2, n] of Object.entries(V.upplag)) for(let i = 0; i < n && k < 8; i++, k++) ritG(R.sak(T2), upp.x - 4 + (k % 4) * 3, upp.y - 10 - (k >> 2) * 3);
@@ -203,7 +207,7 @@ function ritaGard(){
   // arbetslaget, sorterat uppifrån och ner
   const folk = V.gubbar.map(w => ({ w, y: w.y })).concat(V.kund ? [{ k: V.kund, y: V.kund.y }] : []).sort((a, c) => a.y - c.y);
   for(const f of folk){
-    if(f.k){ const k = f.k; ritG(kundBild(k.i, k.dir, k.lage === 'jubel' ? 'jubel' : 'gar', Math.floor(k.f)), k.x - 5, k.y - 16);
+    if(f.k){ const k = f.k; ritG(kundBild(k.i, k.dir, k.lage === 'jubel' ? 'jubel' : k.lage === 'vantar' ? 'kors' : 'gar', Math.floor(k.f)), k.x - 5, k.y - 16);
       if(k.lage === 'jubel'){ ritG(R.nyckel(), k.x - 4, k.y - 24 - Math.abs(Math.sin(T.t * 6)) * 3); } continue; }
     const w = f.w, pose = w.bar ? 'bar' : w.fas === 'lastar' ? 'bar' : w.gar ? 'gar' : 'sta';
     if(w.ny > 0){ continue; }
@@ -223,8 +227,11 @@ function ritaOrderSkylt(){
   const min = Math.max(TOPP + 2, W.harStation('kran') ? sy(Gm.BOM + 8) : 0), y = jamn(Math.max(min, sy(Gm.BAS - R.husHojd(b) - 3) - 40 - (o.dag ? 16 : 0)));
   rit(R.bricka(w >> 1, 19), x, y);
   const namn = tr(D.KUNDER[o.kund]) + ': ' + husNamn(o.niva);
-  txt(namn, x + 10, y + 12, { size: passa(namn, w - 60, 13, 10), bold: true, farg: o.dag ? '#fff0a0' : KRAM, max: w - 56 });
-  txt(Math.floor(W.andel() * 100) + ' %', x + w - 10, y + 12, { size: 13, bold: true, align: 'right', farg: '#fff0a0' });
+  const nmax = w - 26 - bredd(W.delar(o).n <= 40 ? tr(['{0}/{1} parts', '{0}/{1} delar'], W.delar(o).k, W.delar(o).n) : '100 %', 12, true);
+  txt(namn, x + 10, y + 12, { size: passa(namn, nmax, 13, 10), bold: true, farg: o.dag ? '#fff0a0' : KRAM, max: nmax });
+  // delarna räknas på skylten (rapporten m2): «2/4 delar», och för stora hus procent
+  const dl = W.delar(o), dt = dl.n <= 40 ? tr(['{0}/{1} parts', '{0}/{1} delar'], dl.k, dl.n) : Math.floor(W.andel() * 100) + ' %';
+  txt(dt, x + w - 10, y + 12, { size: 12, bold: true, align: 'right', farg: '#fff0a0' });
   R.matare(g, x + 8, y + 24, (w - 16) >> 1, 4, W.andel(), o.klar ? 'gul' : 'gron');
   if(o.dag) txt(tr(['Today\'s customer: double pay', 'Dagens kund: dubbel betalning']), x + w / 2, y + 44, { size: 11, bold: true, align: 'center', farg: '#fff0a0', kant: INK });
   yta(x, y, w, 38, () => { spela('klick'); oppna('order'); }, 'orderskylt');
@@ -873,7 +880,7 @@ cv.addEventListener('wheel', (e) => { if(T.modal) T.scroll = Math.max(0, Math.mi
 // ================= huvudloopen =================
 let sist = performance.now();
 function loop(){
-  const nu = performance.now(), dt = Math.min(0.1, (nu - sist) / 1000); sist = nu;
+  const nu = performance.now(), dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; T.dt = dt;
   T.t += dt; T.fi = Math.floor(T.t * 8);
   if(!T.paus) W.uppdatera(dt);
   guideKoll(); nastaIKon(); kollaTips();

@@ -285,32 +285,44 @@ function monterad(T, x, y){
   V.damm.push({ x, y, t: V.t }); pa('ljud', 'mont'); pa('del', { T, x, y });
   if(!S.forsta.mont){ S.forsta.mont = 1; pa('stat', 'forsta_del'); }
 }
+// var nästa del av typen T hamnar på huset (bildpunkter); delen glider dit från upplaget medan den monteras (rapporten a2)
+function delPlats(o, T){
+  const b = bygget(o.niva), lage = husLage(o), n = (o.gjort[T] | 0) + 1;
+  let x = G.HUSX, y = G.BAS - 2;
+  if(T === 'vagg' || T === 'vaggU'){ const i = T === 'vagg' ? n - 1 : b.vpv + n - 1, v = Math.floor(i / b.vpv), k = i % b.vpv; x = Math.round(G.HUSX - b.w / 2 + (k + 0.5) * b.w / b.vpv); y = G.BAS - 2 - (v + 0.5) * VAN_H; }
+  else if(T === 'tak') y = G.BAS - 2 - b.van * VAN_H - 4;
+  else if(T !== 'grund') y = G.BAS - 2 - (lage.vagg.length * VAN_H) / 2;
+  return [x, y];
+}
+// delar klara och totalt (skylten visar «2/4 delar», rapporten m2)
+export function delar(o = S.order){ const b = behov(o); let n = 0, k = 0; for(const T in b){ n += b[T]; k += Math.min(b[T], o.gjort[T] | 0); } return { k, n }; }
 function uppdateraMontering(dt){
-  const o = S.order; if(o.klar) return;
+  const o = S.order;
+  // ett klart hus väntar på sin kund (t.ex. när förra kunden fortfarande gick ut, eller efter en omstart)
+  if(o.klar){ if(!V.kund && !o.betald) kundKommer(o); return; }
   if(V.montera){
     V.montera.t -= dt; if(V.montera.t > 0) return;
-    const T = V.montera.T; V.montera = null; o.gjort[T] = (o.gjort[T] | 0) + 1;
-    const b = bygget(o.niva), lage = husLage(o);
-    let x = G.HUSX, y = G.BAS - 2;
-    if(T === 'vagg' || T === 'vaggU'){ const i = T === 'vagg' ? o.gjort.vagg - 1 : b.vpv + o.gjort.vaggU - 1, v = Math.floor(i / b.vpv), k = i % b.vpv; x = Math.round(G.HUSX - b.w / 2 + (k + 0.5) * b.w / b.vpv); y = G.BAS - 2 - (v + 0.5) * VAN_H; }
-    else if(T === 'tak') y = G.BAS - 2 - b.van * VAN_H - 4;
-    else if(T !== 'grund') y = G.BAS - 2 - (lage.vagg.length * VAN_H) / 2;
+    const { T, x, y } = V.montera; V.montera = null; o.gjort[T] = (o.gjort[T] | 0) + 1;
     monterad(T, x, y);
   }
   if(!V.montera) for(const T of ORDNING){
     if((V.upplag[T] | 0) > 0 && kanMontera(T)){
       V.upplag[T]--;
-      V.montera = { T, t: T === 'vaggU' ? 2.2 : 0.45 };   // utan kran bär arbetslaget upp väggen på stegen
+      const t = T === 'vaggU' ? 2.2 : 0.45, [x, y] = delPlats(o, T);   // utan kran bär arbetslaget upp väggen på stegen
+      V.montera = { T, t, tot: t, x, y };
       break;
     }
   }
-  // allt monterat: huset är klart
-  const bh = behov(o);
-  if(Object.keys(bh).every(T => (o.gjort[T] | 0) >= bh[T]) && !V.montera){
+  // allt monterat: huset är klart. Kunden har redan gått ut från gatan när de sista delarna monterades (rapporten m5/a11).
+  const bh = behov(o), kvarDelar = Object.keys(bh).reduce((n, T) => n + Math.max(0, bh[T] - (o.gjort[T] | 0)), 0);
+  if(!V.kund && kvarDelar <= 2) kundKommer(o);
+  if(kvarDelar === 0 && !V.montera){
     o.klar = true; o.klarT = NU(); pa('husKlart', o); pa('ljud', 'pling');
-    V.kund = { x: -8, y: G.GATA - 4, mal: [[G.X1, G.GATA - 4], [G.X1, G.L1], [UPPLAG().x - 16, G.L1]], lage: 'kommer', t: 0, i: o.kund, f: 0, dir: 3 };
+    if(!V.kund) kundKommer(o);
+    else if(V.kund.lage === 'vantar'){ V.kund.lage = 'jubel'; V.kund.t = 1.6; V.kund.dir = 0; betala(); }
   }
 }
+function kundKommer(o){ V.kund = { x: -8, y: G.GATA - 4, mal: [[G.X1, G.GATA - 4], [G.X1, G.L1], [UPPLAG().x - 16, G.L1]], lage: 'kommer', t: 0, i: o.kund, f: 0, dir: 3 }; }
 export function skyndaMontering(){ if(V.montera && V.montera.t > 0.1){ V.montera.t = Math.min(V.montera.t, 0.1); uppdragSteg('hammare'); pa('ljud', 'hammare'); return true; } return false; }
 
 // ================= kunden, betalningen och utflytten =================
@@ -322,7 +334,7 @@ function uppdateraKund(dt){
     if(m){ const dx = m[0] - k.x, dy = m[1] - k.y, d = Math.hypot(dx, dy), s = 40 * dt;
       if(Math.abs(dx) > Math.abs(dy)) k.dir = dx < 0 ? 2 : 3; else if(Math.abs(dy) > 0.3) k.dir = dy < 0 ? 1 : 0;
       if(d <= s){ k.x = m[0]; k.y = m[1]; k.mal.shift(); } else { k.x += dx / d * s; k.y += dy / d * s; } return; }
-    if(k.lage === 'kommer'){ k.lage = 'jubel'; k.t = 1.6; k.dir = 0; betala(); }
+    if(k.lage === 'kommer'){ k.dir = 0; if(S.order.klar){ k.lage = 'jubel'; k.t = 1.6; betala(); } else k.lage = 'vantar'; }
     else V.kund = null;
     return;
   }
