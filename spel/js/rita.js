@@ -509,6 +509,8 @@ export function matare(g, x, y, w, h, andel, farg = 'gron'){
   const f = Math.round((w - 2) * Math.max(0, Math.min(1, andel)));
   if(f > 0){ g.fillStyle = C(r[1]); g.fillRect(x + 2, y + 2, f * 2, (h - 2) * 2); g.fillStyle = C(r[0]); g.fillRect(x + 2, y + 2, f * 2, 2); }
 }
+// en liten stjärna (7×7) till brickan med dagar i rad på Gåva (rapporten u1)
+export const smaStjarna = () => bild('smastj', 7, 7, (P) => { P.rect(3, 0, 1, 2, GUL[0]); P.rect(0, 2, 7, 1, GUL[1]); P.rect(1, 3, 5, 1, GUL[1]); P.rect(2, 4, 3, 1, GUL[2]); P.px(1, 5, GUL[2]); P.px(5, 5, GUL[2]); P.px(0, 6, GUL[3]); P.px(6, 6, GUL[3]); P.rect(2, 2, 3, 2, GUL[0]); }, false);
 export const prick = () => bild('prick', 8, 8, (P) => { P.ellips(4, 4, 3, 3, ROD[1]); P.px(3, 3, ROD[0]); });
 
 // =====================================================================================

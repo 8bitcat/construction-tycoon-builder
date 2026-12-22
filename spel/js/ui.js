@@ -86,8 +86,9 @@ function konfetti(n = 60, x = Wd / 2, y = Hd * 0.35){ for(let i = 0; i < n; i++)
 const AUTO = new Set(['valkommen', 'gava', 'niva', 'erbj', 'notis', 'belon', 'allaKlara', 'uppdragKlar']);
 function oppna(m, data, flik){
   if(T.modal && T.modal !== m && AUTO.has(m) && AUTO.has(T.modal)){ T.ko.push({ m, data, flik }); return; }
-  if(T.modal && T.modal !== m) T.ut = { m: T.modal, data: T.mdata, t: T.t };
-  T.modal = m; T.mdata = data || null; T.scroll = 0; T.mT = T.t; if(flik) T.flik = flik;
+  const byte = T.modal && T.modal !== m;   // från en ruta till en annan: byt direkt, inga två texter i lager (rapporten a6)
+  if(byte) T.ut = null;
+  T.modal = m; T.mdata = data || null; T.scroll = 0; T.mT = T.t; T.mIn = byte ? T.t - 1 : T.t; if(flik) T.flik = flik;
   T.paus = m === 'paus'; if(T.paus) W.spara();
 }
 function koa(m, data){ if(!T.modal && guideKlar()) oppna(m, data); else T.ko.push({ m, data }); }
@@ -105,7 +106,7 @@ W.nar((n, d) => {
   else if(n === 'stat') h(d);
   else if(n === 'tom'){ T.skak['st_' + d] = T.t; if(guideKlar() && T.t - sistTom > 3){ sistTom = T.t; toast(tr(['This workshop is waiting for material. The crew brings it from the yard store.', 'Verkstaden väntar på material. Arbetslaget hämtar det i lagret.']), 'plank'); } }
   else if(n === 'del'){ for(let i = 0; i < 4; i++) T.konf.push({ x: sx(d.x), y: sy(d.y), vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 160, i: 1 + i, t: T.t, liten: true }); }
-  else if(n === 'tjana'){ if(d.x != null) flygTill('mynt', sx(d.x), sy(d.y), 1); }
+  else if(n === 'tjana'){ if(d.x != null && !T.modal && guideKlar()) flygTill('mynt', sx(d.x), sy(d.y), 1); }   // annars räknar räknaren bara upp (rapporten a5)
   else if(n === 'husKlart'){ konfetti(40, sx(Gm.HUSX), sy(Gm.BAS - 40)); spela('jubel'); }
   else if(n === 'betalt'){
     // mynten flyger från huset till kassan, stjärnorna till nivåbrickan
@@ -201,6 +202,15 @@ function ritaGard(){
   }
   // kassan
   ritG(R.kassa(Math.min(6, Math.ceil(Math.log10(S().kassa + 1))), fi >> 2), R.KASSA.x, R.KASSA.y);
+  // Platschefen när kassan har stått orörd i mer än en timme, en gång per dag (rapporten p5)
+  if(s.kassa > 0){ if(!s.kassaSedan) s.kassaSedan = NU(); } else s.kassaSedan = 0;
+  const lappDag = s.visat.chefLapp === W.dagId();
+  if(!W.platschef() && guideKlar() && s.kassa > 0 && s.kassaSedan && NU() - s.kassaSedan > 3600e3 && (!lappDag || T.chefLapp)){
+    if(!lappDag){ s.visat.chefLapp = W.dagId(); T.chefLapp = true; h('erbjudande_visat', { plats: 'kassalapp' }); W.spara(); }
+    const lt = tr(['The Site Manager empties it for you', 'Platschefen tömmer den åt dig']), lw = jamn(Math.min(Wd - 20, bredd(lt, 11, true) + 40)), lx = jamn(Math.min(Wd - lw - 8, sx(R.KASSA.x + 25) - lw / 2)), ly = sy(R.KASSA.y - 4) - 52;
+    rit(R.lapp(lw >> 1, 14), lx, ly); rit(R.ikon('platschef'), lx + 2, ly - 2); txt(lt, lx + 34, ly + 14, { size: 11, bold: true, max: lw - 38 });
+    yta(lx, ly, lw, 28, () => { spela('klick'); T.chefLapp = false; visaErbj('platschef', 'kassalapp'); }, 'chefslapp');
+  } else if(s.kassa <= 0) T.chefLapp = false;
   if(S().kassa > 0){ const p = Math.abs(Math.sin(T.t * 3)); txt('+' + fmt(T.vis.kassa), sx(R.KASSA.x + 25), sy(R.KASSA.y - 4) - p * 3, { size: 13, bold: true, align: 'center', farg: '#fff0a0', kant: INK }); }
   // betongbilen
   if(V.bil) ritG(R.betongbil(V.bil.dir, fi), V.bil.x - 16, V.bil.y - 15);
@@ -288,8 +298,10 @@ function ritaHUD(){
   knapp(gx, y, gw, 52, '', () => oppna('gava'), { ikon: 'gava', farg: W.gavaIdag() ? 'gul' : 'natt', id: 'hudgava' });
   txt(tr(['Gift', 'Gåva']), gx + gw / 2, y + 44, { size: 10, bold: true, align: 'center', farg: W.gavaIdag() ? INK : KRAM, max: gw - 4 });
   if(W.gavaIdag() && guideKlar()) rit(R.prick(), gx + gw - 12, y - 4);
-  if(s.dag.svit >= 2){ const st = String(Math.min(99, s.dag.svit)), bw2 = jamn(bredd(st, 11, true) + 22); g.fillStyle = INK; g.fillRect(gx - 6, y - 6, bw2, 18); g.fillStyle = '#f08a3c'; g.fillRect(gx - 4, y - 4, bw2 - 4, 14);
-    rit(R.ikon('stjarna'), gx - 8, y - 13, 1); txt(st, gx + bw2 - 12, y + 3, { size: 11, bold: true, align: 'right', farg: KRAM }); }
+  // dagar i rad: en bricka med en liten stjärna bredvid talet, inget ovanpå talet (rapporten u1)
+  if(s.dag.svit >= 2){ const st = String(Math.min(99, s.dag.svit)), tw = bredd(st, 12, true), bw2 = jamn(tw + 30), bx2 = gx - 6, by2 = y - 8;
+    g.fillStyle = INK; g.fillRect(bx2, by2, bw2, 20); g.fillStyle = '#f08a3c'; g.fillRect(bx2 + 2, by2 + 2, bw2 - 4, 16);
+    rit(R.smaStjarna(), bx2 + 4, by2 + 3); txt(st, bx2 + 22, by2 + 10, { size: 12, bold: true, farg: KRAM }); }
   // tidsrusningen
   if(W.rusning()){ const kvar = (s.rusning - NU()) / 1000, ry = y + 58; rit(R.bricka(60, 14), 8, ry); rit(R.ikon('rusning'), 10, ry - 2);
     txt(tr(['Rush ×2 · {0}', 'Rusning ×2 · {0}'], W.tidText(kvar)), 44, ry + 14, { size: 12, bold: true, farg: '#fff0a0', max: 72 }); }
@@ -676,8 +688,10 @@ MODALER.niva = () => {
   const nya = nyttPaNiva(n);
   for(const [ik, t] of [...nya.slice(0, 3), ['bult', '+20 ' + tr(['gold bolts', 'guldbultar'])]]){ rad(Ri.x, y, Ri.w, ik, t, '', null, null, { h: 48 }); y += 54; }
   const st = nya.find(x => x[2]);
-  if(st) knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Build it now', 'Bygg den nu']), () => { stang(); oppna('station', { id: st[2] }); }, { farg: 'gul', id: 'nivbygg', ikon: 'hammare' });
-  else knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), stang, { farg: 'gul', id: 'nivok' });
+  // Byggbolaget en gång vid nivå 5 och 8, efter att spelaren har gått vidare (rapporten p2)
+  const bb = () => { const x = S(); if((n === 5 || n === 8) && !x.ager.byggbolaget && !x.visat['bb' + n] && x.sessioner >= 2){ x.visat['bb' + n] = 1; W.spara(); setTimeout(() => visaErbj('byggbolaget', 'niva' + n), 2500); } };
+  if(st) knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Build it now', 'Bygg den nu']), () => { stang(); oppna('station', { id: st[2] }); bb(); }, { farg: 'gul', id: 'nivbygg', ikon: 'hammare' });
+  else knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), () => { stang(); bb(); }, { farg: 'gul', id: 'nivok' });
 };
 MODALER.allaKlara = () => {
   ruta(tr(['The city is built!', 'Staden är byggd!']), 400, { lasa: true });
@@ -722,7 +736,9 @@ MODALER.erbj = () => {
   rit(R.ikon(p.ikon), jamn(Ri.x + Ri.w / 2 - 16), Ri.y + 12);
   const rubrik = { bygglada: tr(['Your first houses are done! A box of tools for a growing firm.', 'Dina första hus är klara! En låda verktyg till en växande firma.']),
     guldkran: tr(['The walls are queuing under the crane! The Gold Crane lifts twice as fast.', 'Väggarna köar under kranen! Guldkranen lyfter dubbelt så fort.']),
-    platschef: tr(['Never lose income while you are away.', 'Förlora aldrig intäkter medan du är borta.']) }[k] || '';
+    platschef: tr(['Never lose income while you are away.', 'Förlora aldrig intäkter medan du är borta.']),
+    byggbolaget: (() => { const kost = W.aktuellaMal().filter(m => m.t === 'station' && !W.malKlart(m)).reduce((a, m) => a + (W.prisStation(m.id) || 0), 0);
+      return (kost ? tr(['The workshops for the next level cost about {0} coins. ', 'Verkstäderna till nästa nivå kostar ungefär {0} mynt. '], fmt(kost)) : '') + tr(['With the Big Builder Co. every house pays double, forever.', 'Med Byggbolaget betalar varje hus dubbelt, för alltid.']); })() }[k] || '';
   const hh = txtBryt(rubrik, Ri.x + 4, Ri.y + 66, Ri.w - 8, { size: 14, bold: true });
   txtBryt(tr(p.text), Ri.x + 4, Ri.y + 76 + hh, Ri.w - 8, { size: 13, farg: INK2 });
   if(k === 'bygglada' && s.erbj.bygglada){ const kvar = (s.erbj.bygglada + 72 * 3600e3 - NU()) / 1000; txt(tr(['Ends in {0}', 'Slutar om {0}'], W.tidText(kvar).replace(/ \d+ min$/, '')), Ri.x + Ri.w / 2, Ri.y + Ri.h - 72, { size: 12, align: 'center', farg: ROD }); }
@@ -914,7 +930,7 @@ function loop(){
   ritaHUD();
   // rutan som stängs tonas ut, den nya skalas in (K16)
   if(T.ut){ const a = (T.t - T.ut.t) / 0.15; if(a >= 1) T.ut = null; else { const f = KN.length; ritaModal(T.ut.m, T.ut.data, 1 - a, 1 - a * 0.04); KN.length = f; } }
-  if(T.modal){ const a = Math.min(1, (T.t - T.mT) / 0.18), e = 1 - Math.pow(1 - a, 3); KN = KN.filter(k => k.id && k.id.startsWith('nav') && false); ritaModal(T.modal, T.mdata, Math.min(1, a * 1.6), 0.9 + 0.1 * e); }
+  if(T.modal){ const a = Math.min(1, (T.t - (T.mIn ?? T.mT)) / 0.18), e = 1 - Math.pow(1 - a, 3); KN = KN.filter(k => k.id && k.id.startsWith('nav') && false); ritaModal(T.modal, T.mdata, Math.min(1, a * 1.6), 0.9 + 0.1 * e); }
   ritaGuide();
   // saker som flyger till räknarna, ovanpå allt (K17)
   T.flyg = T.flyg.filter(f => {
