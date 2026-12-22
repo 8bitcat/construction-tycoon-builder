@@ -18,21 +18,22 @@ const PUSH = () => plugin('PushNotifications');
 const NK = NYCKEL + '.notis';
 const N = (() => { const d = { fragad: false, av: false, token: '', timme: 18 }; try { Object.assign(d, JSON.parse(localStorage.getItem(NK) || '{}')); } catch { /* inget */ } return d; })();
 const minns = () => { try { localStorage.setItem(NK, JSON.stringify(N)); } catch { /* inget */ } };
-const ID = { kassa: 711, charter: 712, ko: 713, gava: 714, tre: 715, sju: 716 };
+const ID = { kassa: 711, dag: 712, ko: 713, gava: 714, tre: 715, sju: 716, hus: 717 };
 
 let lage = () => ({}), info = () => ({});
 const dagKl = (d, t, m = 0) => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(t, m, 0, 0); return x.getTime(); };
 const vaken = (ms) => { const x = new Date(ms); if(x.getHours() >= 21){ x.setDate(x.getDate() + 1); x.setHours(9, 0, 0, 0); } else if(x.getHours() < 8) x.setHours(9, 0, 0, 0); return x.getTime(); };
-// lage() → { kassaFull: ms|null, flygplats, belopp, stad }
+// lage() → { kassaFull: ms|null, husKlart: ms|null, hus: namn, firma: namn }
 export function planera(nu = Date.now()){
   const s = lage(), t = Math.min(20, Math.max(9, N.timme | 0)), ut = [];
-  if(s.kassaFull && s.kassaFull > nu + 30 * 60e3) ut.push({ id: ID.kassa, p: 0, t: s.kassaFull, text: T(['The jumbo jet to {0} has landed. Your coins are waiting at {1}!', 'Jumbojeten till {0} har landat. Mynten väntar på {1}!'], s.stad, s.flygplats) });
-  ut.push({ id: ID.charter, p: 1, t: dagKl(1, t, 5), text: T(['Today\'s charter plane is on its way with rare travellers. Is a gate free?', 'Dagens charterplan är på väg med sällsynta resenärer. Finns en ledig gate?']) });
-  ut.push({ id: ID.gava, p: 2, t: dagKl(2, t, 5), text: T(['A gift from the control tower is waiting for you.', 'En gåva från flygledartornet väntar på dig.']) });
+  if(s.husKlart && s.husKlart > nu + 5 * 60e3) ut.push({ id: ID.hus, p: 0, t: s.husKlart, text: T(['The {0} is finished! The customer is waiting for the keys.', '{0} är klar! Kunden väntar på nycklarna.'], s.hus) });
+  if(s.kassaFull && s.kassaFull > nu + 30 * 60e3) ut.push({ id: ID.kassa, p: 0, t: s.kassaFull, text: T(['The cash box is full. Collect your money before the crew takes a break.', 'Kassan är full. Hämta dina pengar innan arbetslaget tar rast.']) });
+  ut.push({ id: ID.dag, p: 1, t: dagKl(1, t, 5), text: T(['Today\'s customer pays double for a {0}. Can your crew build it?', 'Dagens kund betalar dubbelt för en {0}. Hinner arbetslaget bygga den?'], s.hus) });
+  ut.push({ id: ID.gava, p: 2, t: dagKl(2, t, 5), text: T(['Uncle Tore left a gift for you in the site office.', 'Farbror Tore har lagt en gåva åt dig i byggboden.']) });
   const serverSkoter = !!(N.token && !N.av);
   if(!serverSkoter){
-    ut.push({ id: ID.ko, p: 2, t: dagKl(3, t, 10), text: T(['The queue at security is growing. Open another lane?', 'Kön i säkerhetskontrollen växer. Öppna en kontroll till?']) });
-    ut.push({ id: ID.sju, p: 2, t: dagKl(7, t, 10), text: T(['New routes are waiting on the world map. Where will {0} fly next?', 'Nya rutter väntar på världskartan. Vart flyger {0} härnäst?'], s.flygplats) });
+    ut.push({ id: ID.ko, p: 2, t: dagKl(3, t, 10), text: T(['New customers are queuing for houses. Hire another worker?', 'Nya kunder står i kö för hus. Anställ en arbetare till?']) });
+    ut.push({ id: ID.sju, p: 2, t: dagKl(7, t, 10), text: T(['{0} has new orders. The customers are waiting for the builders!', '{0} har nya beställningar. Kunderna väntar på byggarna!'], s.firma) });
   }
   const perDag = {}, valda = [];
   for(const n of ut.sort((a, b) => a.p - b.p)){ n.t = vaken(n.t); const d = new Date(n.t).toDateString(); if((perDag[d] | 0) < 2){ perDag[d] = (perDag[d] | 0) + 1; valda.push(n); } }
@@ -42,7 +43,7 @@ async function farVisa(){ const l = LOK(); if(!l) return false; try { return (aw
 async function rensa(){ const l = LOK(); if(!l?.cancel) return; try { await l.cancel({ notifications: Object.values(ID).map(id => ({ id })) }); } catch { /* inget */ } }
 async function lagg(){
   const l = LOK(); if(!l?.schedule || N.av || !(await farVisa())) return;
-  try { await rensa(); const p = planera(); if(p.length) await l.schedule({ notifications: p.map(n => ({ id: n.id, title: 'Airport Tycoon', body: n.text, schedule: { at: new Date(n.t), allowWhileIdle: true } })) }); }
+  try { await rensa(); const p = planera(); if(p.length) await l.schedule({ notifications: p.map(n => ({ id: n.id, title: 'Construction Tycoon', body: n.text, schedule: { at: new Date(n.t), allowWhileIdle: true } })) }); }
   catch(e){ console.warn('notiser', e?.message || e); }
 }
 let rapporterat = '';

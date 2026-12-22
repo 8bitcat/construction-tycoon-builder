@@ -9,18 +9,18 @@ const NP = () => { try { return ios() ? window.Capacitor.Plugins?.NativePurchase
 const st = () => window.stats8 || null;
 
 export const PRODUKTER = {
-  helabolaget: { usd: '$24.99', kr: 249, once: true, ikon: 'krona', namn: ['The Whole Airline', 'Hela flygbolaget'],
-    text: ['First Class and Night Flights, all airline colours and 8,000 tickets.', 'Första klass och Nattflyg, alla flygbolagsfärger och 8 000 biljetter.'], marke: ['Everything', 'Allt'] },
-  forstaklass: { usd: '$4.99', kr: 49, once: true, ikon: 'stol', namn: ['First Class', 'Första klass'],
-    text: ['Double ticket income, forever.', 'Dubbla biljettintäkter, för alltid.'], marke: ['Most popular', 'Populärast'] },
-  nattflyg: { usd: '$5.99', kr: 59, once: true, ikon: 'mane', namn: ['Night Flights', 'Nattflyg'],
-    text: ['Flights keep earning for 24 hours while you are away, instead of 8.', 'Flygen tjänar i 24 timmar medan du är borta, i stället för 8.'] },
-  startpaket: { usd: '$1.99', kr: 19, once: true, ikon: 'plan', namn: ['Starter Pack', 'Startpaketet'],
-    text: ['An extra propeller plane, 500 tickets and the red airline colour.', 'Ett extra propellerplan, 500 biljetter och den röda flygbolagsfärgen.'], marke: ['72 h', '72 h'] },
-  biljettbunt: { usd: '$9.99', kr: 99, ikon: 'bunt', namn: ['Ticket Bundle', 'Biljettbunt'],
-    text: ['5,000 tickets to finish buildings and open routes faster.', '5 000 biljetter för att bygga klart och öppna rutter fortare.'], marke: ['Best value', 'Bäst värde'] },
-  biljettficka: { usd: '$0.99', kr: 10, ikon: 'biljett', namn: ['Ticket Pocket', 'Biljettficka'],
-    text: ['300 tickets.', '300 biljetter.'] },
+  byggbolaget: { usd: '$19.99', kr: 199, once: true, ikon: 'krona', namn: ['The Big Builder Co.', 'Byggbolaget'],
+    text: ['Gold Crane and Site Manager, double income forever, three unique helmets and 3,000 bolts.', 'Guldkranen och Platschefen, dubbla intäkter för alltid, tre unika hjälmar och 3 000 bultar.'], marke: ['Everything', 'Allt'] },
+  guldkran: { usd: '$4.99', kr: 49, once: true, ikon: 'guldkran', namn: ['Gold Crane', 'Guldkranen'],
+    text: ['The crane lifts twice as fast, forever.', 'Kranen lyfter dubbelt så fort, för alltid.'], marke: ['Most popular', 'Populärast'] },
+  platschef: { usd: '$5.99', kr: 59, once: true, ikon: 'platschef', namn: ['Site Manager', 'Platschefen'],
+    text: ['Empties the cash box by himself, and the crew keeps earning for 24 hours while you are away instead of 8.', 'Tömmer kassan själv, och arbetslaget tjänar i 24 timmar medan du är borta i stället för 8.'] },
+  bygglada: { usd: '$2.99', kr: 29, once: true, ikon: 'lada', namn: ['Builder\'s Box', 'Bygglådan'],
+    text: ['5,000 coins, one extra worker and the gold helmet.', '5 000 mynt, en extra arbetare och guldhjälmen.'], marke: ['72 h', '72 h'] },
+  mynthog: { usd: '$7.99', kr: 79, ikon: 'hog', namn: ['Coin Pile', 'Mynthögen'],
+    text: ['A big pile of coins (about three hours of building) and 3 time rushes.', 'En stor hög mynt (ungefär tre timmars bygge) och 3 tidsrusningar.'], marke: ['Best value', 'Bäst värde'] },
+  bultficka: { usd: '$0.99', kr: 10, ikon: 'bult', namn: ['Bolt Pouch', 'Bultpåsen'],
+    text: ['300 gold bolts.', '300 guldbultar.'] },
 };
 const FORLED = BUNDLE + '.';
 const LATSAS = Q.has('testkop');

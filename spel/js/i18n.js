@@ -1,4 +1,4 @@
-// Språket i flygplatsen. Varje text i koden skrivs som ett par: T(['English', 'Svenska'], ...arg).
+// Språket i byggspelet. Varje text i koden skrivs som ett par: T(['English', 'Svenska'], ...arg).
 // Övriga 13 språk: js/i18n/<kod>.js exporterar { "English": "översättning" }. Saknas en rad visas engelskan.
 // ?lang=xx väljer språk för prov och skärmbilder. Byte av språk sparas och laddar om sidan.
 import { NYCKEL } from './config.js';

@@ -1,4 +1,4 @@
-// Museum Tycoon – kompisar och dagens resultat mot construction.8bitcat.io (kontraktet: server/README.md).
+// Construction Tycoon – kompisar och dagens resultat mot construction.8bitcat.io (kontraktet: server/README.md).
 // Inga beroenden utöver fetch och localStorage (nycklar med prefixet «ctbuilder.»). Ritar ingenting.
 // Varje anrop har 4 s tidsgräns och kastar aldrig: utan nät blir svaret null eller { ok:false, fel:'nat' },
 // och spelet fungerar som vanligt.

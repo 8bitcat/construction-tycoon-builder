@@ -64,6 +64,6 @@ export function oppnaSpel(a){
   oppna(a.url || butiksLank(a.id));
 }
 export function dela(){
-  const text = T(['Build a tiny grass strip into a world airport with me in Construction Tycoon: Builder!', 'Bygg en liten gräsbana till en världsflygplats med mig i Construction Tycoon: Builder!']);
+  const text = T(['Grow a tiny building firm into the biggest builders in town with me in Construction Tycoon: Builder!', 'Bygg upp en liten byggfirma till stadens största byggbolag med mig i Construction Tycoon: Builder!']);
   return window.flerspel8 ? window.flerspel8.dela({ id: APP_STORE_ID, titel: APPNAMN, text }) : Promise.resolve('avbruten');
 }
