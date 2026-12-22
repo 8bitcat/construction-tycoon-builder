@@ -43,12 +43,12 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 const PFX = 'io.eightbitcat.constructiontycoonbuilder.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const PRODUKTER = [
-  { sku: PFX + 'biljettficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Ticket Pocket', '300 tickets'], sv: ['Biljettfickan', '300 biljetter'] } },
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Pack', 'Extra plane, 500 tickets, red colour'], sv: ['Startpaketet', 'Extra plan, 500 biljetter, röd färg'] } },
-  { sku: PFX + 'forstaklass', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['First Class', 'Double ticket income forever'], sv: ['Första klass', 'Dubbla biljettintäkter för alltid'] } },
-  { sku: PFX + 'nattflyg', typ: 'NON_CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Night Flights', 'Earn for 24 hours while away'], sv: ['Nattflyg', 'Tjäna i 24 timmar medan du är borta'] } },
-  { sku: PFX + 'biljettbunt', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ['Ticket Bundle', '5,000 tickets'], sv: ['Biljettbunten', '5 000 biljetter'] } },
-  { sku: PFX + 'helabolaget', typ: 'NON_CONSUMABLE', usd: 24.99, loc: { 'en-US': ['The Whole Airline', 'First Class, Night Flights and more'], sv: ['Hela flygbolaget', 'Första klass, Nattflyg med mera'] } },
+  { sku: PFX + 'bultficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Bolt Pouch', '300 gold bolts'], sv: ['Bultpåsen', '300 guldbultar'] } },
+  { sku: PFX + 'bygglada', typ: 'NON_CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Builder\'s Box', '5,000 coins, a worker, gold helmet'], sv: ['Bygglådan', '5 000 mynt, en arbetare, guldhjälm'] } },
+  { sku: PFX + 'guldkran', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Gold Crane', 'The crane lifts twice as fast'], sv: ['Guldkranen', 'Kranen lyfter dubbelt så fort'] } },
+  { sku: PFX + 'platschef', typ: 'NON_CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Site Manager', 'Earn for 24 hours while away'], sv: ['Platschefen', 'Tjäna i 24 timmar medan du är borta'] } },
+  { sku: PFX + 'mynthog', typ: 'CONSUMABLE', usd: 7.99, loc: { 'en-US': ['Coin Pile', 'A big pile of coins, 3 time rushes'], sv: ['Mynthögen', 'En stor hög mynt, 3 tidsrusningar'] } },
+  { sku: PFX + 'byggbolaget', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['The Big Builder Co.', 'Gold Crane, Site Manager and more'], sv: ['Byggbolaget', 'Guldkranen, Platschefen med mera'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');

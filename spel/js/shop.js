@@ -14,7 +14,7 @@ export const PRODUKTER = {
   guldkran: { usd: '$4.99', kr: 49, once: true, ikon: 'guldkran', namn: ['Gold Crane', 'Guldkranen'],
     text: ['The crane lifts twice as fast, forever.', 'Kranen lyfter dubbelt så fort, för alltid.'], marke: ['Most popular', 'Populärast'] },
   platschef: { usd: '$5.99', kr: 59, once: true, ikon: 'platschef', namn: ['Site Manager', 'Platschefen'],
-    text: ['Empties the cash box by himself, and the crew keeps earning for 24 hours while you are away instead of 8.', 'Tömmer kassan själv, och arbetslaget tjänar i 24 timmar medan du är borta i stället för 8.'] },
+    text: ['Empties the cash box on their own, and the crew keeps earning for 24 hours while you are away instead of 8.', 'Tömmer kassan själv, och arbetslaget tjänar i 24 timmar medan du är borta i stället för 8.'] },
   bygglada: { usd: '$2.99', kr: 29, once: true, ikon: 'lada', namn: ['Builder\'s Box', 'Bygglådan'],
     text: ['5,000 coins, one extra worker and the gold helmet.', '5 000 mynt, en extra arbetare och guldhjälmen.'], marke: ['72 h', '72 h'] },
   mynthog: { usd: '$7.99', kr: 79, ikon: 'hog', namn: ['Coin Pile', 'Mynthögen'],
