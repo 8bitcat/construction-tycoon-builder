@@ -71,6 +71,7 @@ export function orderPris(o = S.order){
   const b = bygget(o.niva);
   let m = b.pris * (1 + (o.med.farg && b.farg ? 0.25 : 0) + (o.med.el && b.el ? 0.3 : 0) + (o.med.fonster && b.fonster ? 0.35 : 0));
   if(o.dag) m *= 2;
+  if(o.bradska && (o.betald || o.klar ? o.bradska.ok : NU() <= o.bradska.slut)) m *= 3;   // brådskande beställning i tid (rapporten s3)
   if(dubbelt()) m *= 2;
   if(rusning()) m *= 2;
   return Math.round(m);
@@ -90,7 +91,10 @@ export function nyOrder(){
   const dag = S.guide.klar && S.dagKund !== idag;
   if(dag) S.dagKund = idag;
   S.kundNr = (S.kundNr | 0) + 1;
-  S.order = { niva: S.niva, id: b.id, kund: S.kundNr % D.KUNDER.length, dag, klar: false, betald: false,
+  // ibland står en kund vid grinden med en brådskande beställning: klar i tid ger ×3 (rapporten s3)
+  const bradskaErbj = S.guide.klar && S.niva >= 2 && !dag && (S.hus | 0) >= 5 && NU() - (S.bradskaSist || 0) > 8 * 60e3 && Math.random() < 0.35;
+  if(bradskaErbj) S.bradskaSist = NU();
+  S.order = { niva: S.niva, id: b.id, kund: S.kundNr % D.KUNDER.length, dag, klar: false, betald: false, start: NU(), bradskaErbj,
     med: { farg: harStation('maleri'), el: harStation('el'), fonster: harStation('glas') },
     gjort: { grund: 0, vagg: 0, vaggU: 0, tak: 0, farg: 0, el: 0, fonster: 0 } };
   V.upplag = {}; V.kranfot = 0; V.montera = null;
@@ -319,11 +323,15 @@ function uppdateraMontering(dt){
   const bh = behov(o), kvarDelar = Object.keys(bh).reduce((n, T) => n + Math.max(0, bh[T] - (o.gjort[T] | 0)), 0);
   if(!V.kund && kvarDelar <= 2) kundKommer(o);
   if(kvarDelar === 0 && !V.montera){
-    o.klar = true; o.klarT = NU(); pa('husKlart', o); pa('ljud', 'pling');
+    o.klar = true; o.klarT = NU(); if(o.bradska){ o.bradska.ok = o.klarT <= o.bradska.slut; pa('bradskaKlar', o.bradska.ok); } pa('husKlart', o); pa('ljud', 'pling');
     if(!V.kund) kundKommer(o);
     else if(V.kund.lage === 'vantar'){ V.kund.lage = 'jubel'; V.kund.t = 1.6; V.kund.dir = 0; betala(); }
   }
 }
+// brådskande: tiden är ungefär 80 % av hur lång tid ett hus brukar ta, så att det lönar sig att trycka på verkstäderna
+export const bradskaTid = () => Math.max(45, Math.min(900, Math.round((S.husTid || 120) * 0.8 / 10) * 10));
+export function antaBradska(){ const o = S.order; if(!o.bradskaErbj || o.klar) return false; o.bradskaErbj = false; const t = bradskaTid(); o.bradska = { slut: NU() + t * 1000, tid: t }; pa('stat', 'bradska_tagen'); spara(); return true; }
+export function avstaBradska(){ S.order.bradskaErbj = false; spara(); }
 function kundKommer(o){ V.kund = { x: -8, y: G.GATA - 4, mal: [[G.X1, G.GATA - 4], [G.X1, G.L1], [UPPLAG().x - 16, G.L1]], lage: 'kommer', t: 0, i: o.kund, f: 0, dir: 3 }; }
 export function skyndaMontering(){ if(V.montera && V.montera.t > 0.1){ V.montera.t = Math.min(V.montera.t, 0.1); uppdragSteg('hammare'); pa('ljud', 'hammare'); return true; } return false; }
 
@@ -345,6 +353,7 @@ function uppdateraKund(dt){
 function betala(){
   const o = S.order; if(o.betald) return; o.betald = true;
   const m = orderPris(o), stj = o.dag ? 2 : 1;
+  if(o.start){ const t = (NU() - o.start) / 1000; if(t > 5 && t < 3600) S.husTid = S.husTid ? S.husTid * 0.7 + t * 0.3 : t; }
   S.kassa += m; S.stj += stj; S.hus++; tjanatTakt(m);
   if(S.idag.d !== dagId()) S.idag = { d: dagId(), hus: 0 }; S.idag.hus++;
   if(S.vecka.nr !== veckaNr()) S.vecka = { nr: veckaNr(), hus: 0, tagna: 0 }; S.vecka.hus++;
