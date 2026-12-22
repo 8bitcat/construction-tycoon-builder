@@ -144,6 +144,7 @@ function flygTill(ikon, x, y, n, mal = 'mynt'){
 
 // ================= byggarbetsplatsen =================
 const PLATS_FOR = (id) => R.PLATS[id === 'betong' ? 'blandare' : id];
+const TOMKRAN_X = Gm.W - 58;   // den tomma kranplatsen inne på skärmen (rapporten u3)
 const VERK = ['lager', 'snickarbod', 'blandare', 'maleri', 'el', 'glas'];
 function ritaGard(){
   const s = S(), fi = T.fi, o = s.order, b = W.bygget(o.niva);
@@ -152,6 +153,10 @@ function ritaGard(){
   for(const m of T.moln){ m[0] += 0.02; if(m[0] > Gm.W + 10) m[0] = -40; ritG(R.moln(m[1] & 1), m[0], m[1]); }
   // huset (flyttar ut i staden när kunden har fått nycklarna)
   const hb = R.hus(b, W.husLage(o), fi >> 3), hx = Gm.HUSX - (hb.width >> 1), hy = Gm.BAS + 3 - hb.height;
+  if(!o.klar && !V.utflytt){ const tx = sx(Gm.HUSX - (b.w >> 1) - 3), ty = sy(Gm.BAS - R.husHojd(b) - 1), tw = (b.w + 6) * 2, th = sy(Gm.BAS + 1) - ty;
+    g.fillStyle = 'rgba(255,246,226,.32)'; g.fillRect(tx, ty, tw, th);
+    g.fillStyle = 'rgba(54,88,124,.75)'; for(let x = 0; x < tw; x += 8){ g.fillRect(tx + x, ty, 4, 2); } for(let y = 0; y < th; y += 8){ g.fillRect(tx, ty + y, 2, 4); g.fillRect(tx + tw - 2, ty + y, 2, 4); }
+    g.fillStyle = 'rgba(232,188,120,.9)'; g.fillRect(tx - 4, sy(Gm.BAS + 1), tw + 8, 4); }
   if(V.utflytt){ const a = Math.min(1, V.utflytt.t / 1.1); ritG(hb, hx, hy - a * a * 30, 1 - a); } else ritG(hb, hx, hy);
   // hissen
   if(W.harStation('hiss') && b.van > 1){ const hl = W.hissLage(), th = b.van * R.VAN_H + 6; ritG(R.hissTorn(th), R.HISSX(b.w) - 4, Gm.BAS - th);
@@ -165,7 +170,7 @@ function ritaGard(){
     R.kranLina(g, sx(kl.x) - 1, sy(Gm.BOM + 5), sy(kl.y));
     ritG(R.krok(), kl.x - 3, kl.y);
     if(kl.bar) ritG(R.sak('vagg'), kl.x - 5, kl.y + 5);
-  } else if(s.niva >= D.STATIONER.kran.niva - 1){ ritG(R.tomPlats(s.niva < D.STATIONER.kran.niva), Gm.KRANX - 28, Gm.BAS - 32); }
+  } else if(s.niva >= D.STATIONER.kran.niva - 1){ ritG(R.tomPlats(s.niva < D.STATIONER.kran.niva), TOMKRAN_X, Gm.BAS - 32); }
   // högarna: upplaget vid tomten och väggarna vid kranfoten
   const upp = R.UPPLAG(); let k = 0;
   for(const [T2, n] of Object.entries(V.upplag)) for(let i = 0; i < n && k < 8; i++, k++) ritG(R.sak(T2), upp.x - 4 + (k % 4) * 3, upp.y - 10 - (k >> 2) * 3);
@@ -214,7 +219,8 @@ function ritaGard(){
 }
 // skylten över tomten: vad som byggs, för vem och hur långt det har kommit
 function ritaOrderSkylt(){
-  const o = S().order, w = 172, x = jamn(sx(Gm.HUSX) - w / 2), y = jamn(Math.max(TOPP + 2, sy(Gm.HIMMEL + 2)));
+  const o = S().order, w = 172, x = jamn(sx(Gm.HUSX) - w / 2), b = W.bygget(o.niva);
+  const min = Math.max(TOPP + 2, W.harStation('kran') ? sy(Gm.BOM + 8) : 0), y = jamn(Math.max(min, sy(Gm.BAS - R.husHojd(b) - 3) - 40 - (o.dag ? 16 : 0)));
   rit(R.bricka(w >> 1, 19), x, y);
   const namn = tr(D.KUNDER[o.kund]) + ': ' + husNamn(o.niva);
   txt(namn, x + 10, y + 12, { size: passa(namn, w - 60, 13, 10), bold: true, farg: o.dag ? '#fff0a0' : KRAM, max: w - 56 });
@@ -233,7 +239,7 @@ function gardYtor(){
       else { spela('klick'); oppna('station', { id }); }
     }, 'st_' + id);
   }
-  if(!W.harStation('kran') && s.niva >= D.STATIONER.kran.niva) yta(sx(Gm.KRANX - 28), sy(Gm.BAS - 32), 112, 64, () => { spela('klick'); oppna('station', { id: 'kran' }); }, 'tomkran');
+  if(!W.harStation('kran') && s.niva >= D.STATIONER.kran.niva) yta(sx(TOMKRAN_X), sy(Gm.BAS - 32), 112, 64, () => { spela('klick'); oppna('station', { id: 'kran' }); }, 'tomkran');
   const b = W.bygget(s.order.niva), hh = R.husHojd(b);
   yta(sx(Gm.HUSX - b.w / 2 - 6), sy(Gm.BAS - hh - 4), (b.w + 12) * 2, (hh + 10) * 2, () => { if(!W.skyndaMontering()) { spela('knack'); } }, 'huset');
   yta(sx(R.KASSA.x - 2), sy(R.KASSA.y - 10), (R.KASSA.w + 4) * 2, (R.KASSA.h + 12) * 2, () => {
