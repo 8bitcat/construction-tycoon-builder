@@ -107,6 +107,14 @@ export const HJALMAR = [
   { id: 'svart', namn: ['Night black', 'Nattsvart'], kop: 'byggbolaget' },
   { id: 'rosa', namn: ['Candy pink', 'Godisrosa'], kop: 'byggbolaget' },
   { id: 'diamant', namn: ['Diamond', 'Diamant'], kop: 'byggbolaget' },
+  { id: 'vinter', namn: ['Winter helmet', 'Vinterhjälm'], handelse: 'vinterbygget' },
+];
+
+// ---------- händelser med start och slut (rapporten s7) ----------
+// Vinterbygget: tre dagar i januari (fre–sön), samtidigt som ett In-App Event i App Store. Tiden är telefonens.
+export const HANDELSER = [
+  { id: 'vinterbygget', start: '2027-01-15', dagar: 3, namn: ['Winter Build', 'Vinterbygget'], hjalm: 'vinter',
+    mal: [{ t: 'hus', n: 8, b: 20 }, { t: 'uppdrag', n: 3, b: 30 }, { t: 'hus', n: 25, b: 50, hjalm: 1 }] },
 ];
 
 // ---------- dagens gåva (sju dagar) ----------

@@ -629,7 +629,7 @@ export const ikon = (namn) => bild('ik_' + namn, 16, 16, IK[namn] || IK.info);
 export const ikonNamn = () => Object.keys(IK);
 export const hjalmIkon = (farg) => bild('hik_' + farg, 16, 16, (P) => hjalmForm(P, HJALMFARG[farg] || HJALMFARG.gul, 3));
 export const HJALMFARG = { gul: [GUL[0], GUL[1], GUL[2]], vit: [VIT[0], VIT[1], VIT[2]], rod: [ROD[0], ROD[1], ROD[2]], bla: [RF.bla[0], RF.bla[1], RF.bla[2]],
-  guld: [0xfff6c0, 0xf2c640, 0xc89420], svart: [0x6a5a58, 0x3a2e30, 0x2a2024], rosa: [0xffd0e4, 0xf490b8, 0xc85a8a], diamant: [0xe8fcff, 0x9ae6f4, 0x5ab4d0] };
+  guld: [0xfff6c0, 0xf2c640, 0xc89420], svart: [0x6a5a58, 0x3a2e30, 0x2a2024], rosa: [0xffd0e4, 0xf490b8, 0xc85a8a], diamant: [0xe8fcff, 0x9ae6f4, 0x5ab4d0], vinter: [0xfbfdff, 0xdfe9f2, 0xb8404a] };
 
 // =====================================================================================
 // appikonen (64×64, förstoras ×16 av tools/ikon.cjs): en gul tornkran över ett halvbyggt hus

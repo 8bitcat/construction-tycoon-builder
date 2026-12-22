@@ -394,7 +394,7 @@ function betala(){
   S.kassa += m; S.stj += stj; S.hus++; tjanatTakt(m);
   if(S.idag.d !== dagId()) S.idag = { d: dagId(), hus: 0 }; S.idag.hus++;
   if(S.vecka.nr !== veckaNr()) S.vecka = { nr: veckaNr(), hus: 0, tagna: 0 }; S.vecka.hus++;
-  uppdragSteg('hus');
+  uppdragSteg('hus'); handelseSteg('hus');
   pa('betalt', { m, stj, x: UPPLAG().x - 16, y: G.L1 - 14, dag: o.dag });
   if(!S.forsta.hus){ S.forsta.hus = 1; pa('stat', 'forsta_vinst'); }
   if(platschef()) setTimeout(() => tomKassa(true), 900);
@@ -481,7 +481,7 @@ export function uppdragSteg(t, n = 1){
 export const uppdragText = (u) => tr(D.UPPDRAG.find(x => x.t === u.t).text, fmt(u.n));
 export function taUppdrag(i){
   const u = uppdragIdag()[i]; if(!u || u.tagen || u.v < u.n) return false;
-  u.tagen = true; S.bultar += u.b;
+  u.tagen = true; S.bultar += u.b; handelseSteg('uppdrag');
   if(!S.uppdrag.bonus && S.uppdrag.lista.every(x => x.tagen)){ S.uppdrag.bonus = true; S.bultar += 25; pa('uppdragBonus'); }
   spara(); return true;
 }
@@ -491,6 +491,25 @@ export const hyraKlar = () => S.guide.klar && (S.hus | 0) >= 3 && S.hyraDag !== 
 export const hyra = () => Math.max(20, Math.round(Math.min((S.hus | 0) * bygget().pris * 0.03, Math.max(S.takt || 0, bygget().pris) * 15)));
 export function taHyra(){ if(!hyraKlar()) return 0; const m = hyra(); S.hyraDag = dagId(); S.mynt += m; pa('stat', 'hyra'); spara(); return m; }
 // veckobygget
+// ================= händelser (rapporten s7) =================
+export function handelse(t = NU()){
+  if(!S.guide?.klar) return null;
+  for(const h of D.HANDELSER){
+    const s0 = new Date(h.start + 'T00:00:00').getTime(), s1 = s0 + h.dagar * 864e5;
+    if(V.handelseTest === h.id) return { ...h, slut: V.handelseSlut || (V.handelseSlut = t + 2.2 * 864e5) };
+    if(t >= s0 && t < s1) return { ...h, slut: s1 };
+  }
+  return null;
+}
+export function handelseLage(){ const h = handelse(); if(!h) return null; if(S.handelse?.id !== h.id) S.handelse = { id: h.id, hus: 0, uppdrag: 0, tagna: [] }; return S.handelse; }
+function handelseSteg(t){ const l = handelseLage(); if(!l) return; l[t] = (l[t] | 0) + 1; for(const m of handelse().mal) if(m.t === t && l[t] === m.n) pa('handelseMal', m); }
+export const handelseVantar = () => { const h = handelse(), l = h && handelseLage(); return !!h && h.mal.some((m, i) => !l.tagna.includes(i) && (l[m.t] | 0) >= m.n); };
+export function taHandelseMal(i){
+  const h = handelse(), l = handelseLage(), m = h?.mal[i]; if(!m || l.tagna.includes(i) || (l[m.t] | 0) < m.n) return null;
+  l.tagna.push(i); S.bultar += m.b || 0;
+  if(m.hjalm && !S.hjalmar.includes(h.hjalm)){ S.hjalmar.push(h.hjalm); S.hjalm = h.hjalm; pa('stat', 'handelse_hjalm'); }
+  spara(); return m;
+}
 export function vecka(){ if(S.vecka.nr !== veckaNr()) S.vecka = { nr: veckaNr(), hus: 0, tagna: 0 }; return S.vecka; }
 export const veckobygget = () => D.VECKOBYGGEN[veckaNr() % D.VECKOBYGGEN.length];
 export const etappVantar = () => { const v = vecka(), e = D.ETAPPER[v.tagna]; return !!e && v.hus >= e.hus; };

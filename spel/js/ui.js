@@ -112,6 +112,7 @@ W.nar((n, d) => {
     if(d.perfekt){ spela('fanfar'); konfetti(30, sx(Gm.HUSX), sy(Gm.BOM + 20)); toast(tr(['Perfect lift! This house pays double.', 'Perfekt lyft! Huset betalar dubbelt.']), 'stjarna'); h('kran_perfekt'); }
     else if(d.av != null){ spela('oj'); toast(tr(['Almost! The crane driver straightens the wall.', 'Nästan! Kranföraren rättar till väggen.']), 'kran'); h('kran_miss', { av: Math.round(d.av) }); }
   }
+  else if(n === 'handelseMal'){ spela('gava'); toast(tr(['{0}: a goal is done! Collect the reward.', '{0}: ett mål är klart! Hämta belöningen.'], tr(W.handelse().namn)), 'stjarna'); }
   else if(n === 'husKlart'){ konfetti(40, sx(Gm.HUSX), sy(Gm.BAS - 40)); spela('jubel'); }
   else if(n === 'betalt'){
     // mynten flyger från huset till kassan, stjärnorna till nivåbrickan
@@ -159,6 +160,18 @@ function ritaVader(){
     if(W.harStation('maleri')){ const p = R.PLATS.maleri; for(let i = 0; i < 3; i++){ const a = (T.t * 1.2 + i / 3) % 1; g.fillStyle = `rgba(90,150,220,${1 - a})`; g.fillRect(sx(p.x + 18 + i * 10), sy(p.y - 8 + a * 8), 4, 6); } } }
   else { g.fillStyle = 'rgba(248,250,252,.9)';
     for(let i = 0; i < 50; i++){ const x = x0 + ((i * 61 + Math.sin(T.t + i) * 8 + T.t * 8) % w2 + w2) % w2, y = y0 + ((i * 89 + T.t * 50) % hh); g.fillRect(jamn(x), jamn(y), i % 3 ? 2 : 4, i % 3 ? 2 : 4); } }
+}
+// händelsen (rapporten s7): en skylt överst på gården med tiden kvar; den öppnar rutan med målen
+const tidKvar = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h2 = Math.floor(m / 60) % 24; return d ? tr(['{0} d {1} h', '{0} d {1} h'], d, h2) : tr(['{0} h {1} min', '{0} h {1} min'], h2, m % 60); };
+function ritaHandelse(){
+  const hd = W.handelse(); if(!hd) return;
+  const s = S(); if(!s.visat['h_' + hd.id] && !T.modal){ s.visat['h_' + hd.id] = 1; W.spara(); koa('handelse'); }
+  const namn = tr(hd.namn), tk = tidKvar(hd.slut - NU()), w = Math.max(bredd(namn, 13, true), bredd(tk, 11)) + 48, x = sx(4), y = Math.max(TOPP + 6, sy(2)), vant = W.handelseVantar();
+  g.fillStyle = INK; g.fillRect(x, y, w, 38); g.fillStyle = '#84aed0'; g.fillRect(x, y + 36, w, 2);
+  rit(R.hjalmIkon(hd.hjalm), x + 4, y + 3);
+  txt(namn, x + 40, y + 12, { size: 13, bold: true, farg: KRAM }); txt(tk, x + 40, y + 28, { size: 11, farg: '#d2e8f6' });
+  if(vant){ const p = Math.abs(Math.sin(T.t * 4)); g.fillStyle = ROD; g.fillRect(x + w - 10, y - 4 - p * 3, 12, 12); }
+  yta(x, y, w, 38, () => { spela('klick'); oppna('handelse'); }, 'handelse');
 }
 // ================= byggarbetsplatsen =================
 const PLATS_FOR = (id) => R.PLATS[id === 'betong' ? 'blandare' : id];
@@ -626,6 +639,7 @@ MODALER.butik = () => {
       txt(tr(hj.namn), x + 76, y + 24, { size: 14, bold: true, max: w - 190 });
       if(vald) txt(tr(['The crew wears it', 'Arbetslaget bär den']), x + 76, y + 46, { size: 12, farg: GRON, max: w - 190 });
       if(har && !vald) knapp(x + w - 102, y + 12, 96, 44, tr(['Wear', 'Ta på']), () => { s.hjalm = hj.id; W.spara(); spela('kop'); }, { farg: 'gron', id: 'hv' + hj.id, size: 14 });
+      else if(!har && hj.handelse){ const hd = D.HANDELSER.find(x => x.id === hj.handelse); knapp(x + w - 102, y + 12, 96, 44, tr(hd.namn), () => { if(W.handelse()?.id === hd.id) oppna('handelse'); else toast(tr(['Win it in the {0} event in January.', 'Vinn den i {0} i januari.'], tr(hd.namn)), 'hjalm'); }, { farg: 'natt', id: 'hh' + hj.id, size: 11 }); }
       else if(!har && hj.kop) knapp(x + w - 102, y + 12, 96, 44, tr(shop.PRODUKTER[hj.kop].namn), () => { T.flik = 'kop'; if(hj.kop === 'bygglada' && !s.erbj.bygglada) s.erbj.bygglada = NU(); }, { farg: 'gul', id: 'hk' + hj.id, size: 11 });
       else if(!har) knapp(x + w - 102, y + 12, 96, 44, String(hj.bultar), () => { if(s.bultar < hj.bultar){ spela('oj'); toast(tr(['Not enough gold bolts.', 'Inte tillräckligt med guldbultar.']), 'bult'); return; } s.bultar -= hj.bultar; s.hjalmar.push(hj.id); s.hjalm = hj.id; spela('kop'); W.spara(); }, { farg: 'bla', ikon: 'bult', id: 'hb' + hj.id, size: 14 });
     });
@@ -768,6 +782,24 @@ MODALER.stad = () => {
   knapp(Ri.x, Ri.y + Ri.h - 114, Ri.w, 52, tr(['Share my town', 'Dela min stad']), () => { spela('klick'); delaStad(); }, { farg: 'bla', id: 'delastad' });
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, kan ? tr(['Collect the rent: +{0}', 'Hämta hyran: +{0}'], fmt(W.hyra())) : tr(['Rent collected today', 'Hyran är hämtad i dag']), () => {
     const m = W.taHyra(); if(!m) return; spela('kassa'); flygTill('mynt', Wd / 2, Ri.y + Ri.h - 30, 8); h('hyra', { m }); stang(); }, { farg: kan ? 'gul' : 'gra', av: !kan, ikon: 'mynt', id: 'hyra', varfor: () => toast(tr(['Come back tomorrow for more rent.', 'Kom tillbaka i morgon för mer hyra.']), 'klocka') });
+};
+// händelsens ruta med målen (rapporten s7)
+MODALER.handelse = () => {
+  const hd = W.handelse(); if(!hd){ stang(); return; }
+  const l = W.handelseLage(), namn = tr(hd.namn);
+  ruta(namn, 410);
+  const Ri = MR.inre;
+  rit(tore('jubel', T.fi >> 1), Ri.x + 4, Ri.y + 2);
+  txtBryt(tr(['Three days with goals of their own. Reach all of them and the crew gets the Winter helmet! Ends in {0}.', 'Tre dagar med egna mål. Klara alla så får arbetslaget Vinterhjälmen! Slutar om {0}.'], tidKvar(hd.slut - NU())), Ri.x + 60, Ri.y + 10, Ri.w - 64, { size: 13 });
+  let y = Ri.y + 96;
+  hd.mal.forEach((m, i) => {
+    const v = Math.min(m.n, l[m.t] | 0), klar = v >= m.n, tagen = l.tagna.includes(i);
+    const titel = m.t === 'hus' ? tr(['Build {0} houses', 'Bygg {0} hus'], m.n) : tr(['Collect {0} missions', 'Hämta {0} uppdrag'], m.n);
+    const pris = (m.hjalm ? tr(['Winter helmet', 'Vinterhjälm']) + ' + ' : '') + m.b + ' ' + tr(['gold bolts', 'guldbultar']);
+    if(tagen) rad(Ri.x, y, Ri.w, 'bock', titel, tr(['Collected', 'Hämtat']), null, null, { h: 76 });
+    else rad(Ri.x, y, Ri.w, m.hjalm ? R.hjalmIkon(hd.hjalm) : klar ? 'stjarna' : 'uppdrag', titel, `${fmt(v)} / ${fmt(m.n)} · ${pris}`, tr(['Collect', 'Hämta']), () => { const r = W.taHandelseMal(i); if(!r) return; spela('gava'); flygTill('bult', Ri.x + Ri.w - 50, y + 30, 4, 'bultar'); if(r.hjalm){ konfetti(80); toast(tr(['The crew wears the Winter helmet!', 'Arbetslaget bär Vinterhjälmen!']), 'hjalm'); } }, { av: !klar, varfor: () => toast(tr(['Not done yet.', 'Inte klart än.']), 'uppdrag'), farg: 'gul', id: 'hm' + i, kbw: 96, markera: klar, h: 76 });
+    y += 84;
+  });
 };
 // «Dela min stad» (rapporten s9): ett vykort med staden, veckans jättebygge och det största huset spelaren bygger
 let STADSKORT = null;
@@ -1061,6 +1093,7 @@ function loop(){
   ritaGard();
   ritaVader();
   gardYtor();
+  ritaHandelse();
   ritaBotten();
   // himlen ovanför gården och HUD:en ligger överst
   g.fillStyle = INK; g.fillRect(0, 0, Wd, TOPP - 2);
