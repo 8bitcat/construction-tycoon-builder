@@ -1,6 +1,6 @@
 // Construction Tycoon: Builder köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // heroes-tycoon/asc/asc-iap.mjs 2026-12-20. Köpen = spelets butik (spel/js/shop.js PRODUKTER), betalplanen i KONCEPT.md
-// och grundreglerna G1–G7: ett köp ≤ $0.99 (Biljettfickan) och ett ≥ $19.99 (Hela flygbolaget), inga slumplådor. Nyckelfilen läses bara här för att signera anropen –
+// och grundreglerna G1–G7: ett köp ≤ $0.99 (Bultpåsen) och ett ≥ $19.99 (Byggbolaget), inga slumplådor. Nyckelfilen läses bara här för att signera anropen –
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
 //   node asc/asc-iap.mjs allt             skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
@@ -16,7 +16,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850600156';   // Construction Tycoon: Builder
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1206×2622 (tools/storebilder.cjs iap)
-const REVIEW = 'Open the game, tap "Shop" in the bottom bar. Tab "Offers": The Whole Airline, First Class, Night Flights (and the Starter Pack when it is offered). Tab "Tickets": Ticket Pocket and Ticket Bundle. Each purchase is delivered at once (tickets at the top, the extra red plane lands on the runway, First Class shows x2 under the level). The non-consumables come back with "Restore purchases" (in the Shop and in the menu at the top right). Nothing has to be bought: coins come from flights and tickets from goals, missions and the daily gift.';
+const REVIEW = 'Open the game, tap "Shop" in the bottom bar. Tab "Offers": The Big Builder Co., Gold Crane, Site Manager and Coin Pile (and the Builder\'s Box when it is offered, from the third session). Tab "Bolts": Bolt Pouch and Coin Pile. Each purchase is delivered at once: coins and gold bolts land in the counters at the top, the Gold Crane turns the crane gold and makes it lift twice as fast, the Site Manager empties the cash box by itself and the Builder\'s Box adds a worker and the gold helmet. The one-time purchases come back with "Restore purchases" (in the Shop and in the pause menu). Nothing has to be bought: coins come from finished houses and gold bolts from missions, levels and the daily gift.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
