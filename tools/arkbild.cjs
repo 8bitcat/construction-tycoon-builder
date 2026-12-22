@@ -1,0 +1,5 @@
+// Tar en bild av tools/figurark.html och appikonen: node tools/arkbild.cjs → tools/out/figurark.png
+const fs = require('fs'), path = require('path'), http = require('http'), PW = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright'), ROT = path.join(__dirname, '..');
+const srv = http.createServer((q, s) => { const f = path.join(ROT, q.url.split('?')[0]); if(!fs.existsSync(f)){ s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); fs.createReadStream(f).pipe(s); }).listen(0, async () => {
+  const b = await PW.chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 1300, height: 1500 } }); p.on('pageerror', e => console.log(e.stack));
+  await p.goto(`http://127.0.0.1:${srv.address().port}/tools/figurark.html`); await p.waitForFunction(() => window.KLAR, null, { timeout: 15000 }); await p.screenshot({ path: path.join(__dirname, 'out', 'figurark.png') }); await b.close(); process.exit(0); });
