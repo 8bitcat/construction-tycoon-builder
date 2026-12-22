@@ -61,7 +61,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     await ev(() => { window.SPEL.S().kassa = 184000; window.SPEL.oppna('valkommen', { borta: 30600, fick: 184000, miste: 0, tak: 28800 }); }); await bild(700);   // 5 välkommen tillbaka
     // rubrikremsan ovanför (K27)
     const rub = RUBRIK[lang] || RUBRIK.en;
-    execFileSync('python', [path.join(__dirname, 'storerubrik.py'), tmp, lang, mapp, path.join(SPEL, 'fonts', 'PixelifySans.ttf'), JSON.stringify(rub)], { stdio: 'inherit' });
+    execFileSync('python', [path.join(__dirname, 'storerubrik.py'), tmp, lang, mapp, path.join(SPEL, 'fonts', 'PixBygg-700.ttf'), JSON.stringify(rub)], { stdio: 'inherit' });
     console.log(`✓ ${lang}: ${n} bilder`);
     await pg.close();
   }

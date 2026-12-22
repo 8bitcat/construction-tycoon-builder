@@ -880,7 +880,7 @@ function loop(){
 // ================= start =================
 export async function start(){
   storlek(); window.addEventListener('resize', storlek);
-  try { await Promise.race([document.fonts.load('16px "Pix"'), new Promise(r => setTimeout(r, 1500))]); } catch { /* typsnittet kommer senare */ }
+  try { await Promise.race([Promise.all(['400 16px "Pix"', '700 16px "Pix"'].map(f => document.fonts.load(f, 'Ab0123456789$%'))), new Promise(r => setTimeout(r, 1500))]); } catch { /* typsnittet kommer senare */ }
   const ny = W.ladda(), s = S();
   s.sessioner = (s.sessioner || 0) + 1;
   const idag = W.dagId(); if(!s.dagar.includes(idag)){ s.dagar.push(idag); s.dagar = s.dagar.slice(-60); }
