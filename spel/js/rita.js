@@ -129,6 +129,42 @@ function bod(P, w, h, takfarg, vagg){
 function oppning(P, x, y, w, h){ P.rect(x, y, w, h, 0x3a2a22); P.rect(x, y, w, 1, 0x2a1c1e); P.rect(x + 1, y + h - 2, w - 2, 2, 0x5a4232); }
 function skylt(P, x, y, w, ikonfn){ P.rect(x, y, w, 7, RF.plywood[1]); P.rect(x, y, w, 1, RF.plywood[0]); P.rect(x, y + 6, w, 1, RF.plywood[3]); if(ikonfn) ikonfn(P, x, y); }
 const BYGGD = {
+  // tornkranen i sin ruta (rapporten u4): fackverkstorn, bom åt vänster, krok med en väggskiva, betongfot. Guld med Guldkranen.
+  kran(P, fi, guld){
+    const r = guld ? [0xfff0a0, 0xf6d050, 0xd8a030] : [GUL[1], GUL[2], GUL[3]];
+    P.skugga(36, 34, 14, 2, 0.3);
+    P.rect(28, 30, 18, 4, RF.betong[1]); P.rect(28, 30, 18, 1, RF.betong[0]); P.rect(28, 33, 18, 1, RF.betong[3]);
+    P.rect(33, 9, 1, 21, r[1]); P.rect(40, 9, 1, 21, r[2]);
+    for(let y = 10; y < 29; y += 6){ P.linje(33, y, 40, y + 5, r[1]); P.linje(40, y, 33, y + 5, r[2]); P.rect(33, y, 8, 1, r[0]); }
+    // bommen åt vänster och motvikten åt höger
+    P.rect(4, 4, 49, 1, r[0]); P.rect(4, 7, 49, 1, r[2]);
+    for(let x = 4; x < 51; x += 4){ P.linje(x, 4, x + 3, 7, r[1]); }
+    P.rect(44, 6, 8, 4, RF.betong[2]); P.rect(44, 6, 8, 1, RF.betong[1]);
+    P.rect(36, 0, 2, 4, r[2]); P.linje(37, 0, 8, 4, STEN[3]); P.linje(37, 0, 50, 4, STEN[3]);
+    // hytten
+    P.rect(31, 7, 9, 5, r[1]); P.rect(31, 7, 9, 1, r[0]); P.rect(33, 8, 4, 2, RF.glas[1]);
+    // vagn, lina och krok med en vägg som gungar lite
+    const sv = (fi >> 1) & 1;
+    P.rect(10, 8, 6, 2, RF.skiffer[1]); P.rect(12, 10, 1, 10 + sv, RF.skiffer[2]);
+    P.rect(10, 20 + sv, 5, 2, r[2]);
+    P.rect(5, 22 + sv, 15, 8, TRA[1]); P.rect(5, 22 + sv, 15, 1, TRA[0]); P.rect(5, 29 + sv, 15, 1, TRA[2]);
+    P.rect(9, 24 + sv, 4, 4, RF.glas[1]); P.rect(9, 24 + sv, 4, 1, RF.glas[0]);
+  },
+  // bygghissen i sin ruta: mast, orange korg med plank och en våningsmarkering
+  hiss(P, fi){
+    P.skugga(28, 34, 18, 2, 0.3);
+    P.rect(14, 30, 28, 4, RF.betong[1]); P.rect(14, 30, 28, 1, RF.betong[0]); P.rect(14, 33, 28, 1, RF.betong[3]);
+    P.rect(24, 2, 1, 28, STEN[1]); P.rect(31, 2, 1, 28, STEN[3]);
+    for(let y = 3; y < 29; y += 5){ P.linje(24, y, 31, y + 4, STEN[2]); P.rect(24, y, 8, 1, STEN[0]); }
+    P.rect(22, 0, 12, 2, RF.skiffer[1]); P.rect(22, 0, 12, 1, RF.skiffer[0]);
+    // korgen åker upp och ner
+    const ky = 6 + ((fi >> 1) & 3) * 4;
+    P.rect(33, ky, 16, 9, RF.orange[1]); P.rect(33, ky, 16, 1, RF.orange[0]); P.rect(34, ky + 2, 14, 6, RF.orange[2]);
+    P.rect(35, ky - 3, 12, 3, TRA[1]); P.rect(35, ky - 3, 12, 1, TRA[0]);
+    for(let x = 34; x < 49; x += 3) P.px(x, ky + 1, RF.orange[3]);
+    // våningsplattor bredvid
+    for(const y of [10, 20]){ P.rect(8, y, 15, 2, RF.betong[2]); P.rect(8, y, 15, 1, RF.betong[1]); }
+  },
   lager(P, fi){
     // öppet förråd med pallar: plank, sten, burkar, kabel och glas
     P.rect(2, 4, 52, 3, RF.skiffer[1]); P.rect(2, 4, 52, 1, RF.skiffer[0]);
@@ -207,8 +243,8 @@ const BYGGD = {
     skylt(P, 20, 7, 16, (Q, x, y) => { Q.rect(x + 4, y + 1, 8, 5, RF.glas[1]); Q.rect(x + 7, y + 1, 1, 5, VIT[0]); });
   },
 };
-export const station = (id, niva, fi = 0) => bild(`st_${id}_${Math.min(niva, 6)}_${fi & 7}`, 56, 38, (P) => {
-  (BYGGD[id] || BYGGD.lager)(P, fi & 7);
+export const station = (id, niva, fi = 0, guld = false) => bild(`st_${id}_${Math.min(niva, 6)}_${fi & 7}${guld ? 'g' : ''}`, 56, 38, (P) => {
+  (BYGGD[id] || BYGGD.lager)(P, fi & 7, guld);
   // nivån syns som stjärnor på taket/skylten (max 5)
   for(let i = 1; i < Math.min(niva, 6); i++){ const x = 4 + (i - 1) * 4; P.rect(x, 1, 3, 3, GUL[1]); P.px(x + 1, 1, GUL[0]); }
 });

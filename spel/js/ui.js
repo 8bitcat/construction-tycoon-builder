@@ -380,21 +380,38 @@ function stationRad(id){
     if(s.niva < st.niva) return rad(x, y, w, 'las', tr(st.namn), tr(['Opens at level {0}: {1}. Finish houses to get there.', 'Öppnas på nivå {0}: {1}. Bygg klart hus för att komma dit.'], st.niva, tr(D.BYGGEN[st.niva].namn)), tr(['Goals', 'Mål']), () => oppna('mal'), { farg: 'natt', id: 'bl' + id });
     if(lv >= D.STATION_MAX || p == null) return rad(x, y, w, 'bock', titel, tr(['Fully upgraded.', 'Fullt utbyggd.']), null, null);
     const kort = s.mynt < p;
-    const k = rad(x, y, w, st.ikon, titel, kort ? saknasText(p) : tr(st.text), fmt(p), () => { if(W.byggStation(id)){ if(!guideKlar()) guideTryck('bygg_' + id); } }, { kIkon: 'mynt', id: 'bygg_' + id, markera: malet, av: kort, alltid: false, varfor: () => visaSaknar(p, 'bygg_' + id, titel) });
+    const k = rad(x, y, w, st.ikon, titel, kort ? saknasText(p) : tr(st.text), fmt(p), () => { const ny = !lv; if(W.byggStation(id)){ if(!guideKlar()) guideTryck('bygg_' + id); else if(ny) visaPaGarden(id); } }, { kIkon: 'mynt', id: 'bygg_' + id, markera: malet, av: kort, alltid: false, varfor: () => visaSaknar(p, 'bygg_' + id, titel) });
     if(!guideKlar() && id === T.guideStation) T.guideMal = k;
   };
 }
+// en ny verkstad: rutan stängs och kameran glider dit, så att dammet och konfettin syns (rapporten m6/a3)
+function visaPaGarden(id){
+  const p = R.PLATS[id === 'betong' ? 'blandare' : id], yb = p ? p.y + 19 : Gm.BAS - 40;
+  stang(); T.camMal = Math.max(0, Math.min(T.maxCam, yb - (BOTT - TOPP) / 4));
+}
+// låsta rader fälls ihop till en rad (rapporten u6)
+function lastaRad(namn, niva){
+  return (x, y, w) => rad(x, y, w, 'las', tr(['{0} more to unlock', '{0} till att låsa upp'], namn.length), tr(['{0}. Next one opens at level {1}.', '{0}. Nästa öppnas på nivå {1}.'], namn.join(', '), niva), tr(['Goals', 'Mål']), () => oppna('mal'), { farg: 'natt', id: 'lasta' });
+}
+// Bygg: målet för nästa nivå överst, sedan det som går att bygga, och de låsta ihop (rapporten u6)
 MODALER.bygg = () => {
   ruta(tr(['Build', 'Bygg']), Hd);
-  const ordning = Object.keys(D.STATIONER).sort((a, b) => D.STATIONER[a].niva - D.STATIONER[b].niva);
-  lista(ordning.map(stationRad));
+  const s = S(), ids = Object.keys(D.STATIONER).sort((a, b) => D.STATIONER[a].niva - D.STATIONER[b].niva);
+  const malet = (id) => W.aktuellaMal().some(m => m.t === 'station' && m.id === id && !W.malKlart(m)), last = (id) => s.niva < D.STATIONER[id].niva;
+  const ordning = [...ids.filter(id => !last(id) && malet(id)), ...ids.filter(id => !last(id) && !malet(id))], lasta = ids.filter(last);
+  const rl = [];
+  for(const id of ordning){ rl.push(stationRad(id)); if(id === 'kran' && W.harStation('kran') && !W.guldkran()) rl.push(iapRad('guldkran', 'bygg')); }
+  if(lasta.length) rl.push(lastaRad(lasta.map(id => tr(D.STATIONER[id].namn)), D.STATIONER[lasta[0]].niva));
+  lista(rl);
 };
 MODALER.station = () => {
   const id = T.mdata.id, st = D.STATIONER[id];
-  ruta(tr(st.namn), 360);
+  const gk = id === 'kran' && W.harStation('kran') && !W.guldkran();
+  ruta(tr(st.namn), gk ? 444 : 360);
   const Ri = MR.inre;
-  rit(R.station(id, Math.max(1, S().st[id] | 0), T.fi), jamn(Ri.x + Ri.w / 2 - 56), Ri.y + 4);
+  rit(R.station(id, Math.max(1, S().st[id] | 0), T.fi, id === 'kran' && W.guldkran()), jamn(Ri.x + Ri.w / 2 - 56), Ri.y + 4);
   txtBryt(tr(st.text), Ri.x + 4, Ri.y + 96, Ri.w - 8, { size: 13 });
+  if(gk){ if(!T.mdata.gkSett){ T.mdata.gkSett = 1; h('erbjudande_visat', { plats: 'kranruta' }); } iapRad('guldkran', 'kranruta')(Ri.x, Ri.y + Ri.h - 164, Ri.w); }
   stationRad(id)(Ri.x, Ri.y + Ri.h - 80, Ri.w);
 };
 // ---------- Personal ----------
@@ -407,14 +424,17 @@ MODALER.personal = () => {
     const kort = s.mynt < p, k = rad(x, y, w, 'arbetare', titel, kort ? saknasText(p) : tr(['One more pair of hands: more material on the move at once.', 'Ett par händer till: mer material i rörelse samtidigt.']), fmt(p), () => { if(W.anstall() && !guideKlar()) guideTryck('anstall'); }, { kIkon: 'mynt', id: 'anstall', av: kort, varfor: () => visaSaknar(p, 'anstall', tr(['A new worker', 'En ny arbetare'])), markera: W.aktuellaMal().some(m => m.t === 'arb' && !W.malKlart(m)) });
     T.guideAnstall = k;
   });
-  for(const [id, y_] of Object.entries(D.YRKEN)) radlista.push((x, y, w) => {
-    const lv = s.yrke[id] | 0, p = W.prisYrke(id), titel = lv ? tr(['{0} · level {1}', '{0} · nivå {1}'], tr(y_.namn), lv) : tr(y_.namn);
-    if(s.niva < y_.niva) return rad(x, y, w, 'las', tr(y_.namn), tr(['Opens at level {0}.', 'Öppnas på nivå {0}.'], y_.niva), null, null);
+  // målet först, sedan det som går, och yrkena som öppnas senare ihop till en rad (rapporten u6)
+  const yMal = (id) => W.aktuellaMal().some(m => m.t === 'yrke' && m.id === id && !W.malKlart(m)), yLast = (id) => s.niva < D.YRKEN[id].niva;
+  const yIds = Object.keys(D.YRKEN), yLasta = yIds.filter(yLast);
+  for(const id of [...yIds.filter(i => !yLast(i) && yMal(i)), ...yIds.filter(i => !yLast(i) && !yMal(i))]) radlista.push((x, y, w) => {
+    const y_ = D.YRKEN[id], lv = s.yrke[id] | 0, p = W.prisYrke(id), titel = lv ? tr(['{0} · level {1}', '{0} · nivå {1}'], tr(y_.namn), lv) : tr(y_.namn);
     if(!W.harStation(y_.station)) return rad(x, y, w, 'las', tr(y_.namn), tr(['Needs: {0}', 'Kräver: {0}'], tr(D.STATIONER[y_.station].namn)), tr(['Build', 'Bygg']), () => oppna('station', { id: y_.station }), { farg: 'natt', id: 'yl' + id });
     if(p == null) return rad(x, y, w, 'bock', titel, tr(['Top level.', 'Högsta nivån.']), null, null);
     const kort = s.mynt < p;
     rad(x, y, w, y_.ikon, titel, kort ? saknasText(p) : tr(y_.text), fmt(p), () => W.yrkeUpp(id), { kIkon: 'mynt', id: 'yrke' + id, av: kort, varfor: () => visaSaknar(p, 'yrke' + id, titel), markera: W.aktuellaMal().some(m => m.t === 'yrke' && m.id === id && !W.malKlart(m)) });
   });
+  if(yLasta.length) radlista.push(lastaRad(yLasta.map(id => tr(D.YRKEN[id].namn)), Math.min(...yLasta.map(id => D.YRKEN[id].niva))));
   lista(radlista);
 };
 // ---------- för lite mynt (K22): vad som fattas, gratisvägen och köpet ----------
@@ -482,10 +502,10 @@ async function kopIAP(k, plats){
   else if(r === 'fel') toast(tr(['The purchase did not go through. Please try again.', 'Köpet gick inte igenom. Försök igen.']), 'info');
 }
 async function aterstallKop(){ const n = await shop.aterstall(); toast(n === 'web' ? tr(['Purchases work in the app on your iPhone.', 'Köpen fungerar i appen på din iPhone.']) : n === 'fel' ? tr(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : tr(['{0} purchases restored.', '{0} köp återställda.'], n), 'aterstall'); }
-function iapRad(k){
+function iapRad(k, plats = 'butik'){
   return (x, y, w) => {
     const s = S(), p = shop.PRODUKTER[k], ag = p.once && s.ager[k];
-    rad(x, y, w, p.ikon, tr(p.namn), tr(p.text), ag ? '' : shop.pris(k), () => kopIAP(k, 'butik'), { kIkon: ag ? 'bock' : null, farg: ag ? 'gra' : 'gul', av: ag, id: 'iap' + k, h: 76, kbw: 96 });
+    rad(x, y, w, p.ikon, tr(p.namn), tr(p.text), ag ? '' : shop.pris(k), () => kopIAP(k, plats), { kIkon: ag ? 'bock' : null, farg: ag ? 'gra' : 'gul', av: ag, id: 'iap' + k, h: 76, kbw: 96 });
     if(p.marke && !ag){ const mt = k === 'bygglada' && s.erbj.bygglada ? tr(['{0} left', '{0} kvar'], W.tidText((s.erbj.bygglada + 72 * 3600e3 - NU()) / 1000).replace(/ \d+ min$/, '')) : tr(p.marke), mw = jamn(Math.min(110, bredd(mt, 11, true) + 14)), mx = x + w - 8 - mw;
       g.fillStyle = INK; g.fillRect(mx - 2, y + 2, mw + 4, 18); g.fillStyle = k === 'guldkran' ? '#e8604c' : k === 'byggbolaget' ? '#4f7fa8' : '#f08a3c'; g.fillRect(mx, y + 4, mw, 14);
       txt(mt, mx + mw / 2, y + 11, { size: 11, bold: true, farg: KRAM, align: 'center', max: mw - 4 }); }
@@ -824,7 +844,7 @@ function kollaStartpaket(){
 let ptr = null, musik = false;
 function ner(x, y){
   vakna(); if(!musik){ musik = true; spelaMusik('bygge'); }
-  ptr = { x0: x, y0: y, cam: T.cam, sc: T.scroll, drag: false };
+  T.camMal = null; ptr = { x0: x, y0: y, cam: T.cam, sc: T.scroll, drag: false };
   const k = hitta(x, y); T.tryck = k ? { id: k.id, inne: true } : null;
 }
 function flytta(x, y){
@@ -857,6 +877,7 @@ function loop(){
     const d = v - T.vis[k]; T.vis[k] = Math.abs(d) < 1 ? v : T.vis[k] + d * Math.min(1, dt * 7);
   }
   if(!guideKlar()) T.cam += (T.maxCam - T.cam) * Math.min(1, dt * 4);
+  else if(T.camMal != null){ T.cam += (T.camMal - T.cam) * Math.min(1, dt * 5); if(Math.abs(T.camMal - T.cam) < 0.5){ T.cam = T.camMal; T.camMal = null; } }
   KN = [];
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
   g.fillStyle = INK; g.fillRect(0, 0, Wd, Hd);
