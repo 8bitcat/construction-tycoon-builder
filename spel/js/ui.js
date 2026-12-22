@@ -107,6 +107,11 @@ W.nar((n, d) => {
   else if(n === 'tom'){ T.skak['st_' + d] = T.t; if(guideKlar() && T.t - sistTom > 3){ sistTom = T.t; toast(tr(['This workshop is waiting for material. The crew brings it from the yard store.', 'Verkstaden väntar på material. Arbetslaget hämtar det i lagret.']), 'plank'); } }
   else if(n === 'del'){ for(let i = 0; i < 4; i++) T.konf.push({ x: sx(d.x), y: sy(d.y), vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 160, i: 1 + i, t: T.t, liten: true }); }
   else if(n === 'tjana'){ if(d.x != null && !T.modal && guideKlar()) flygTill('mynt', sx(d.x), sy(d.y), 1); }   // annars räknar räknaren bara upp (rapporten a5)
+  else if(n === 'kranStyr'){ T.camMal = 0; T.krokT = T.t; spela('klick'); }
+  else if(n === 'kranSlapp'){
+    if(d.perfekt){ spela('fanfar'); konfetti(30, sx(Gm.HUSX), sy(Gm.BOM + 20)); toast(tr(['Perfect lift! This house pays double.', 'Perfekt lyft! Huset betalar dubbelt.']), 'stjarna'); h('kran_perfekt'); }
+    else if(d.av != null){ spela('oj'); toast(tr(['Almost! The crane driver straightens the wall.', 'Nästan! Kranföraren rättar till väggen.']), 'kran'); h('kran_miss', { av: Math.round(d.av) }); }
+  }
   else if(n === 'husKlart'){ konfetti(40, sx(Gm.HUSX), sy(Gm.BAS - 40)); spela('jubel'); }
   else if(n === 'betalt'){
     // mynten flyger från huset till kassan, stjärnorna till nivåbrickan
@@ -156,7 +161,7 @@ function ritaGard(){
   // staden: varje hus går att trycka på, och en gång om dagen guppar ett mynt över ett av dem (rapporten s5)
   if(guideKlar()){ const n = Math.min(40, s.hus);
     for(let i = 0; i < n; i++){ const sh = R.stadHus(i); yta(sx(sh.x), sy(sh.botten - sh.h), Math.max(24, sh.w * 2), sh.h * 2, () => { spela('klick'); oppna('stad', { i }); }, 'stad' + i); }
-    if(W.hyraKlar() && n){ const sh = R.stadHus(n - 1), p = Math.abs(Math.sin(T.t * 3)); rit(R.ikon('mynt'), sx(sh.x + sh.w / 2) - 16, sy(sh.botten - sh.h) - 34 - p * 6); } }
+    if(W.hyraKlar() && n && !V.kranStyr){ const sh = R.stadHus(n - 1), p = Math.abs(Math.sin(T.t * 3)); rit(R.ikon('mynt'), sx(sh.x + sh.w / 2) - 16, sy(sh.botten - sh.h) - 34 - p * 6); } }
   // veckans jättebygge vid horisonten, en etapp per hämtad etapp (rapporten s2/m10)
   if(guideKlar()){ const v = W.vecka(); ritG(R.jatte(W.veckobygget().id, Math.min(5, v.tagna)), JATTE_X, Gm.BAS - 4 - R.JATTE.h); }
   for(const m of T.moln){ m[0] += 1.2 * (T.dt || 0);   // bildpunkter per sekund, lika fort på 60 och 120 Hz (rapporten a9)
@@ -178,8 +183,20 @@ function ritaGard(){
     ritG(R.kranBom(guld), 0, Gm.BOM - 6);
     ritG(R.kranVagn(), kl.x - 4, Gm.BOM + 2);
     R.kranLina(g, sx(kl.x) - 1, sy(Gm.BOM + 5), sy(kl.y));
-    ritG(R.krok(), kl.x - 3, kl.y);
-    if(kl.bar) ritG(R.sak('vagg'), kl.x - 5, kl.y + 5);
+    // spelaren styr kroken (rapporten s1): väggen svajar efter fingret, målet blinkar på huset
+    const sv = kl.styr ? (T.svaj = (T.svaj || 0) * 0.85 + ((T.krokFore ?? kl.x) - kl.x) * 0.5, T.krokFore = kl.x, Math.max(-4, Math.min(4, T.svaj))) : (T.svaj = 0, T.krokFore = null, 0);
+    if(kl.styr && V.kran){ const [mx, my] = W.vaggPlats(V.kran.mal), bw2 = Math.round(b.w / b.vpv), on = (T.fi >> 3) & 1, nara = Math.abs(kl.x - mx) <= 2;
+      g.fillStyle = nara ? 'rgba(120,220,90,.55)' : on ? 'rgba(246,208,80,.6)' : 'rgba(246,208,80,.25)';
+      g.fillRect(sx(mx - bw2 / 2), sy(my - R.VAN_H / 2), bw2 * 2, R.VAN_H * 2);
+      g.fillStyle = nara ? '#4c8a36' : '#c8642a'; const ox = sx(mx - bw2 / 2), oy = sy(my - R.VAN_H / 2), ow = bw2 * 2, oh = R.VAN_H * 2;
+      g.fillRect(ox, oy, ow, 2); g.fillRect(ox, oy + oh - 2, ow, 2); g.fillRect(ox, oy, 2, oh); g.fillRect(ox + ow - 2, oy, 2, oh);
+      g.fillStyle = 'rgba(42,28,30,.5)'; for(let yy = sy(kl.y + 14); yy < sy(my - R.VAN_H / 2); yy += 8) g.fillRect(sx(kl.x) - 1, yy, 2, 4);
+      const tt = tr(['Drag the hook to the yellow spot and let go!', 'Dra kroken till den gula platsen och släpp!']), tw = bredd(tt, 13, true) + 20, tx = Math.max(6, Math.min(Wd - tw - 6, sx(Gm.HUSX) - tw / 2)), ty = sy(Gm.BOM - 22);
+      g.fillStyle = INK; g.fillRect(jamn(tx), ty, jamn(tw), 26); g.fillStyle = '#f6d050'; g.fillRect(jamn(tx), ty + 24, jamn(tw), 2);
+      txt(tt, tx + tw / 2, ty + 12, { size: 13, bold: true, align: 'center', farg: KRAM });
+      if(!V.kranStyr.rord){ const p = (T.t * 0.8) % 1; rit(R.ikon('hand'), sx(kl.x + (mx - kl.x) * p) - 8, sy(kl.y) + 20); } }
+    ritG(R.krok(), kl.x - 3 + sv * 0.4, kl.y);
+    if(kl.bar) ritG(R.sak('vagg'), kl.x - 5 + sv, kl.y + 5);
   } else if(s.niva >= D.STATIONER.kran.niva - 1){ ritG(R.tomPlats(s.niva < D.STATIONER.kran.niva), TOMKRAN_X, Gm.BAS - 32); }
   // delen som monteras glider i en båge från upplaget till sin plats och landar med damm (rapporten a2)
   if(V.montera && V.montera.T !== 'vaggU' && V.montera.tot){ const m = V.montera, a = Math.min(1, 1 - Math.max(0, m.t) / m.tot), e = a * a * (3 - 2 * a), u = R.UPPLAG();
@@ -261,7 +278,8 @@ function ritaOrderSkylt(){
   txt(dt, x + w - 10, y + 12, { size: 12, bold: true, align: 'right', farg: '#fff0a0' });
   R.matare(g, x + 8, y + 24, (w - 16) >> 1, 4, W.andel(), o.klar ? 'gul' : 'gron');
   if(o.dag) txt(tr(['Today\'s customer: double pay', 'Dagens kund: dubbel betalning']), x + w / 2, y + 44, { size: 11, bold: true, align: 'center', farg: '#fff0a0', kant: INK });
-  if(o.onskar && !o.klar && !o.dag && !o.bradska){ const fn = tr(D.FARGVAL.find(f => f.id === o.onskar).namn), ft = o.fargVal === o.onskar ? tr(['Right colour: {0}', 'Rätt färg: {0}'], fn) : tr(['Wants it {0}', 'Vill ha det {0}'], fn), fw = bredd(ft, 11, true);
+  if(o.perfekt && !o.dag && !o.bradska) txt(tr(['Perfect lift: double pay', 'Perfekt lyft: dubbel betalning']), x + w / 2, y + 44, { size: 11, bold: true, align: 'center', farg: '#fff0a0', kant: INK });
+  else if(o.onskar && !o.klar && !o.dag && !o.bradska){ const fn = tr(D.FARGVAL.find(f => f.id === o.onskar).namn), ft = o.fargVal === o.onskar ? tr(['Right colour: {0}', 'Rätt färg: {0}'], fn) : tr(['Wants it {0}', 'Vill ha det {0}'], fn), fw = bredd(ft, 11, true);
     g.fillStyle = INK; g.fillRect(jamn(x + w / 2 - fw / 2 - 14), y + 37, 14, 14); g.fillStyle = R.kroppFarg(o.onskar); g.fillRect(jamn(x + w / 2 - fw / 2 - 12), y + 39, 10, 10);
     txt(ft, x + w / 2 + 4, y + 44, { size: 11, bold: true, align: 'center', farg: '#fff0a0', kant: INK }); }
   if(o.bradska && !o.klar){ const kvar = Math.max(0, Math.ceil((o.bradska.slut - NU()) / 1000)), mm = Math.floor(kvar / 60), ss = String(kvar % 60).padStart(2, '0');
@@ -981,16 +999,21 @@ let ptr = null, musik = false;
 function ner(x, y){
   vakna(); if(!musik){ musik = true; spelaMusik('bygge'); }
   T.camMal = null; ptr = { x0: x, y0: y, cam: T.cam, sc: T.scroll, drag: false };
+  // kranen styrs med fingret var som helst på gården ovanför gångarna (rapporten s1)
+  if(V.kranStyr && !T.modal && y > TOPP && y < sy(Gm.L1 + 10) && !(hitta(x, y)?.id || '').startsWith('hud')){ ptr.kran = true; W.styrKrok(x / 2 - OX); return; }
   const k = hitta(x, y); T.tryck = k ? { id: k.id, inne: true } : null;
 }
 function flytta(x, y){
   if(!ptr) return;
+  if(ptr.kran){ W.styrKrok(x / 2 - OX); return; }
   if(Math.abs(y - ptr.y0) > 10 || Math.abs(x - ptr.x0) > 10){ ptr.drag = true; if(T.tryck) T.tryck.inne = false; }
   if(ptr.drag){ if(T.modal) T.scroll = Math.max(0, Math.min(T.smax || 0, ptr.sc - (y - ptr.y0)));
     else if(guideKlar()) T.cam = Math.max(0, Math.min(T.maxCam, ptr.cam - (y - ptr.y0) / 2)); }
 }
 function upp(x, y){
-  const p = ptr; ptr = null; T.tryck = null; if(!p || p.drag) return;
+  const p = ptr; ptr = null; T.tryck = null;
+  if(p?.kran){ if(V.kranStyr) W.slappKrok(x / 2 - OX); return; }
+  if(!p || p.drag) return;
   const k = hitta(x, y); if(k){ try { k.fn(); } catch(e){ console.error(e); } }
 }
 function hitta(x, y){ for(let i = KN.length - 1; i >= 0; i--){ const k = KN[i]; if(x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) return k; } return null; }
@@ -1014,6 +1037,7 @@ function loop(){
   }
   if(!guideKlar()) T.cam += (T.maxCam - T.cam) * Math.min(1, dt * 4);
   else if(T.camMal != null){ T.cam += (T.camMal - T.cam) * Math.min(1, dt * 5); if(Math.abs(T.camMal - T.cam) < 0.5){ T.cam = T.camMal; T.camMal = null; } }
+  if(V.kranStyr && (T.modal || !guideKlar())) V.kranStyr.t = Math.max(0, V.kranStyr.t - dt);   // kranen väntar medan en ruta är öppen (rapporten s1)
   KN = [];
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
   g.fillStyle = INK; g.fillRect(0, 0, Wd, Hd);

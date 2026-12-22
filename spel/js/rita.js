@@ -566,6 +566,11 @@ function hjalmForm(P, c, y0 = 4){
   P.rect(7, y0, 2, 6, c[0]); P.rect(1, y0 + 6, 14, 2, c[2]); P.rect(1, y0 + 6, 14, 1, c[1]);
 }
 const IK = {
+  // pekande hand (kranen med fingret, rapporten s1)
+  hand(P){ const l = 0xf6d2aa, m = 0xe8b488, d = 0xc88a64;
+    P.rect(6, 1, 3, 8, l); P.rect(8, 1, 1, 8, m); P.rect(6, 1, 3, 1, 0xfbe4c8);
+    P.rect(4, 7, 9, 7, l); P.rect(4, 13, 9, 1, d); P.rect(12, 7, 1, 7, m); P.rect(2, 8, 2, 3, l); P.rect(2, 10, 2, 1, m);
+    for(const x of [9, 11]) P.px(x, 7, m); P.rect(5, 14, 7, 1, m); },
   mynt(P){ P.ellips(8, 8, 6, 6, GUL[2]); P.ellips(7, 7, 5, 5, GUL[1]); P.rect(5, 6, 5, 1, GUL[3]); P.rect(5, 9, 5, 1, GUL[3]); P.rect(6, 4, 1, 7, GUL[3]); P.px(4, 5, GUL[0]); P.px(5, 4, GUL[0]); },
   bult(P){ P.rect(5, 2, 7, 4, GUL[1]); P.rect(5, 2, 7, 1, GUL[0]); P.rect(11, 3, 1, 3, GUL[3]); P.rect(7, 6, 3, 9, GUL[2]); P.rect(7, 6, 1, 9, GUL[0]); for(let y = 7; y < 15; y += 2) P.rect(7, y, 3, 1, GUL[3]); },
   stjarna(P){ stjarnaForm(P, GUL[0], GUL[1]); },

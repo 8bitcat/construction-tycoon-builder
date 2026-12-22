@@ -41,7 +41,7 @@ export function spara(){ S.sist = NU(); try { localStorage.setItem(LAGER, JSON.s
 export function nollstall(){ S = ny(); nyOrder(); spara(); }
 
 // ================= körtiden =================
-export const V = { t: 0, gubbar: [], verk: {}, upplag: {}, kranfot: 0, kran: null, hiss: null, bil: null, kund: null, montera: null,
+export const V = { t: 0, gubbar: [], verk: {}, upplag: {}, kranfot: 0, kran: null, hiss: null, bil: null, kund: null, montera: null, kranStyr: null,
   flyt: [], damm: [], flyg: [], tjanat: [], taktT: 0, start: NU(), sparT: 0, kranKoT: 0, utflytt: null, guideVantar: true, nyttT: 0 };
 function verk(id){ return V.verk[id] || (V.verk[id] = { ko: [], t: 0, pagar: null, ut: [], res: 0, knack: 0 }); }
 
@@ -72,6 +72,7 @@ export function orderPris(o = S.order){
   let m = b.pris * (1 + (o.med.farg && b.farg ? 0.25 : 0) + (o.med.el && b.el ? 0.3 : 0) + (o.med.fonster && b.fonster ? 0.35 : 0));
   if(o.dag) m *= 2;
   if(o.onskar && o.fargVal === o.onskar) m *= 1.2;
+  if(o.perfekt) m *= 2;   // perfekt lyft med kranen (rapporten s1)
   if(o.bradska && (o.betald || o.klar ? o.bradska.ok : NU() <= o.bradska.slut)) m *= 3;   // brådskande beställning i tid (rapporten s3)
   if(dubbelt()) m *= 2;
   if(rusning()) m *= 2;
@@ -96,7 +97,9 @@ export function nyOrder(){
   const bradskaErbj = S.guide.klar && S.niva >= 2 && !dag && (S.hus | 0) >= 5 && NU() - (S.bradskaSist || 0) > 8 * 60e3 && Math.random() < 0.35;
   if(bradskaErbj) S.bradskaSist = NU();
   const onskar = harStation('maleri') && b.farg && S.guide.klar ? D.FARGVAL[Math.floor(Math.random() * D.FARGVAL.length)].id : null;
-  S.order = { niva: S.niva, id: b.id, kund: S.kundNr % D.KUNDER.length, dag, klar: false, betald: false, start: NU(), bradskaErbj, onskar, fargVal: null,
+  // ibland får spelaren styra kranen själv vid första övre väggen (rapporten s1)
+  const kranSpel = S.guide.klar && harStation('kran') && b.van > 1 && Math.random() < (S.visat?.kranSpel ? 0.35 : 1);
+  S.order = { niva: S.niva, id: b.id, kund: S.kundNr % D.KUNDER.length, dag, klar: false, betald: false, start: NU(), bradskaErbj, onskar, fargVal: null, kranSpel,
     med: { farg: harStation('maleri'), el: harStation('el'), fonster: harStation('glas') },
     gjort: { grund: 0, vagg: 0, vaggU: 0, tak: 0, farg: 0, el: 0, fonster: 0 } };
   V.upplag = {}; V.kranfot = 0; V.montera = null;
@@ -265,20 +268,40 @@ function uppdateraLyft(dt){
       if(kunde && index < behov().vaggU){ V.kranfot--; L.last = true; L.p = 0; L.tid = tid(typ) * (typ === 'hiss' ? 1.4 : 1); L.mal = index; pa('ljud', typ === 'kran' ? 'kran' : 'hiss'); }
       continue;
     }
+    if(L.styr){ const k = V.kranStyr; if(!k){ L.styr = false; L.p = 0.6; } else { k.t += dt; if(k.t > 20) slappKrok(null); } continue; }
+    const fore = L.p;
     L.p += dt / L.tid;
-    if(L.p >= 1){ L.last = false; L.p = 0; S.order.gjort.vaggU++; const [x, y] = vaggPlats(L.mal); monterad('vaggU', x, y); uppdragSteg('lyft'); }
+    // kranen stannar högt upp med väggen och spelaren drar kroken till rätt plats (rapporten s1)
+    if(typ === 'kran' && fore < 0.2 && L.p >= 0.2 && S.order.kranSpel && !S.order.kranGjort){ S.order.kranGjort = true; L.styr = true; L.p = 0.2;
+      V.kranStyr = { x: KRANFOT().x, mal: vaggPlats(L.mal)[0], t: 0, rord: false }; pa('kranStyr'); continue; }
+    if(L.p >= 1){ L.last = false; L.p = 0; L.fran = null; S.order.gjort.vaggU++; const [x, y] = vaggPlats(L.mal); monterad('vaggU', x, y); uppdragSteg('lyft'); }
   }
   // Guldkranen erbjuds när väggarna köar under kranen
   if(V.kranfot >= 3 && harStation('kran') && !guldkran()){ V.kranKoT += dt; if(V.kranKoT > 6){ V.kranKoT = -60; pa('kranKo'); } } else if(V.kranKoT > 0) V.kranKoT = 0;
+}
+// spelaren styr kroken: x i bildpunkter (rapporten s1)
+export function styrKrok(x){ const k = V.kranStyr; if(!k) return; const b = bygget(S.order.niva); k.x = Math.max(G.HUSX - b.w / 2 - 20, Math.min(KRANFOT().x, x)); k.rord = true; }
+// släpp kroken: inom 2 bildpunkter = perfekt lyft, dubbel betalning för huset. null = kranföraren tar över
+export function slappKrok(x){
+  const k = V.kranStyr, L = V.kran; if(!k || !L) return null;
+  if(x != null) styrKrok(x);
+  const av = x == null ? null : Math.abs(k.x - k.mal), perfekt = av != null && av <= 2;
+  if(perfekt) S.order.perfekt = true;
+  V.kranStyr = null; L.styr = false; L.p = 0.6; L.fran = k.x;
+  pa('kranSlapp', { perfekt, av });
+  if(perfekt){ uppdragSteg('perfekt'); if(!S.forsta.perfekt){ S.forsta.perfekt = 1; pa('stat', 'forsta_perfekt'); } }
+  S.visat.kranSpel = 1; spara();
+  return perfekt;
 }
 // kranens läge just nu: vagnens x, krokens y och om den bär (för ritningen)
 export function kranLage(){
   const L = V.kran, fot = KRANFOT().x, topp = G.BOM + 8;
   if(!L || !L.last) return { x: fot, y: topp + 10, bar: false };
+  if(V.kranStyr) return { x: V.kranStyr.x, y: topp, bar: true, styr: true };
   const [mx, my] = vaggPlats(L.mal), p = L.p, botten = G.L1 - 10;
   if(p < 0.2) return { x: fot, y: topp + (botten - topp) * Math.sin(p / 0.2 * Math.PI), bar: p > 0.1 };
   if(p < 0.6){ const a = (p - 0.2) / 0.4; return { x: fot + (mx - fot) * a, y: topp, bar: true }; }
-  if(p < 0.85){ const a = (p - 0.6) / 0.25; return { x: mx, y: topp + (my - 6 - topp) * a, bar: true }; }
+  if(p < 0.85){ const a = (p - 0.6) / 0.25, x = L.fran != null ? L.fran + (mx - L.fran) * Math.min(1, a * 2.5) : mx; return { x, y: topp + (my - 6 - topp) * a, bar: true }; }
   const a = (p - 0.85) / 0.15; return { x: mx + (fot - mx) * a, y: my - 6 - (my - 6 - topp) * a, bar: false };
 }
 export function hissLage(){
