@@ -5,6 +5,7 @@ Nyast överst.
 
 ## 2026-12-22
 
+- **Apprapporten är klar** (fem flikar, 44 förslag, 42 som självuppdatering): https://kingensdator.taildec823.ts.net/rapport/construction-tycoon-builder/. Största fynden: 1) Pixelify Sans gör 2, 3 och 5 till 8, 8 och S i alla tal. 2) Mynthögen i «För lite mynt» syns en bildruta (`T.sagtSaknar` sätts i ritfunktionen). 3) Rutan för Tornkranen och Bygghissen ritar lagrets bild. 4) Guiden ber spelaren trycka på den tomma snickarboden, och Tore «bjuder» med spelarens egna 23 mynt. 5) Husets delar poppar fram utan att röra sig. Ingen kod ändrades.
 - **Inskick:** 1.0 (1) skickades till App Review 22 dec (inskick 4d669a8d) med alla sex köp i samma inskick, och släpps efter godkännande. Bygget var VALID, inskickskollen gav 0 fel och 1 varning (2.3.8: namnet syns inte i tornets App Store-läge än, eftersom appen inte är ute). Skärmbilder finns bara i 6,9 tum (APP_IPHONE_67), och Apple skalar dem till de mindre storlekarna.
 
 ### Spelet
