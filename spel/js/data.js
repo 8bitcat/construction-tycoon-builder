@@ -119,7 +119,7 @@ export const UPPDRAG = [
   { t: 'hammare', n: 30, b: 10, text: ['Tap the workshops {0} times', 'Tryck på verkstäderna {0} gånger'] },
   { t: 'kassa', n: 3, b: 15, text: ['Empty the cash box {0} times', 'Töm kassan {0} gånger'] },
   { t: 'bygg', n: 2, b: 20, text: ['Upgrade or hire {0} times', 'Uppgradera eller anställ {0} gånger'] },
-  { t: 'lyft', n: 10, b: 15, text: ['Lift {0} walls with the crane', 'Lyft {0} väggar med kranen'], niva: 3 },
+  { t: 'lyft', n: 10, b: 15, text: ['Lift {0} walls with the crane', 'Lyft {0} väggar med kranen'], niva: 3, station: 'kran' },
 ];
 
 // ---------- veckobygget: ett jättebygge i fem etapper, en etapp per antal hus i veckan ----------

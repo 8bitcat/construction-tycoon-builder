@@ -103,7 +103,7 @@ let sistTom = 0;
 W.nar((n, d) => {
   if(n === 'ljud') spela(d);
   else if(n === 'stat') h(d);
-  else if(n === 'tom'){ T.skak['st_' + d] = T.t; if(T.t - sistTom > 3){ sistTom = T.t; toast(tr(['This workshop is waiting for material. The crew brings it from the yard store.', 'Verkstaden väntar på material. Arbetslaget hämtar det i lagret.']), 'plank'); } }
+  else if(n === 'tom'){ T.skak['st_' + d] = T.t; if(guideKlar() && T.t - sistTom > 3){ sistTom = T.t; toast(tr(['This workshop is waiting for material. The crew brings it from the yard store.', 'Verkstaden väntar på material. Arbetslaget hämtar det i lagret.']), 'plank'); } }
   else if(n === 'del'){ for(let i = 0; i < 4; i++) T.konf.push({ x: sx(d.x), y: sy(d.y), vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 160, i: 1 + i, t: T.t, liten: true }); }
   else if(n === 'tjana'){ if(d.x != null) flygTill('mynt', sx(d.x), sy(d.y), 1); }
   else if(n === 'husKlart'){ konfetti(40, sx(Gm.HUSX), sy(Gm.BAS - 40)); spela('jubel'); }
@@ -380,7 +380,7 @@ function stationRad(id){
     if(s.niva < st.niva) return rad(x, y, w, 'las', tr(st.namn), tr(['Opens at level {0}: {1}. Finish houses to get there.', 'Öppnas på nivå {0}: {1}. Bygg klart hus för att komma dit.'], st.niva, tr(D.BYGGEN[st.niva].namn)), tr(['Goals', 'Mål']), () => oppna('mal'), { farg: 'natt', id: 'bl' + id });
     if(lv >= D.STATION_MAX || p == null) return rad(x, y, w, 'bock', titel, tr(['Fully upgraded.', 'Fullt utbyggd.']), null, null);
     const kort = s.mynt < p;
-    const k = rad(x, y, w, st.ikon, titel, kort ? saknasText(p) : tr(st.text), fmt(p), () => { if(W.byggStation(id)){ if(!guideKlar()) guideTryck('bygg_' + id); } }, { kIkon: 'mynt', id: 'bygg_' + id, markera: malet, av: kort, alltid: false, varfor: () => visaSaknar(p, 'bygg_' + id) });
+    const k = rad(x, y, w, st.ikon, titel, kort ? saknasText(p) : tr(st.text), fmt(p), () => { if(W.byggStation(id)){ if(!guideKlar()) guideTryck('bygg_' + id); } }, { kIkon: 'mynt', id: 'bygg_' + id, markera: malet, av: kort, alltid: false, varfor: () => visaSaknar(p, 'bygg_' + id, titel) });
     if(!guideKlar() && id === T.guideStation) T.guideMal = k;
   };
 }
@@ -404,7 +404,7 @@ MODALER.personal = () => {
   radlista.push((x, y, w) => {
     const p = W.prisArbetare(), titel = tr(['Workers: {0} of {1}', 'Arbetare: {0} av {1}'], s.arb, D.ARBETARE.max);
     if(p == null) return rad(x, y, w, 'arbetare', titel, tr(['The crew is complete.', 'Arbetslaget är fullt.']), null, null);
-    const kort = s.mynt < p, k = rad(x, y, w, 'arbetare', titel, kort ? saknasText(p) : tr(['One more pair of hands: more material on the move at once.', 'Ett par händer till: mer material i rörelse samtidigt.']), fmt(p), () => { if(W.anstall() && !guideKlar()) guideTryck('anstall'); }, { kIkon: 'mynt', id: 'anstall', av: kort, varfor: () => visaSaknar(p, 'anstall'), markera: W.aktuellaMal().some(m => m.t === 'arb' && !W.malKlart(m)) });
+    const kort = s.mynt < p, k = rad(x, y, w, 'arbetare', titel, kort ? saknasText(p) : tr(['One more pair of hands: more material on the move at once.', 'Ett par händer till: mer material i rörelse samtidigt.']), fmt(p), () => { if(W.anstall() && !guideKlar()) guideTryck('anstall'); }, { kIkon: 'mynt', id: 'anstall', av: kort, varfor: () => visaSaknar(p, 'anstall', tr(['A new worker', 'En ny arbetare'])), markera: W.aktuellaMal().some(m => m.t === 'arb' && !W.malKlart(m)) });
     T.guideAnstall = k;
   });
   for(const [id, y_] of Object.entries(D.YRKEN)) radlista.push((x, y, w) => {
@@ -413,29 +413,35 @@ MODALER.personal = () => {
     if(!W.harStation(y_.station)) return rad(x, y, w, 'las', tr(y_.namn), tr(['Needs: {0}', 'Kräver: {0}'], tr(D.STATIONER[y_.station].namn)), tr(['Build', 'Bygg']), () => oppna('station', { id: y_.station }), { farg: 'natt', id: 'yl' + id });
     if(p == null) return rad(x, y, w, 'bock', titel, tr(['Top level.', 'Högsta nivån.']), null, null);
     const kort = s.mynt < p;
-    rad(x, y, w, y_.ikon, titel, kort ? saknasText(p) : tr(y_.text), fmt(p), () => W.yrkeUpp(id), { kIkon: 'mynt', id: 'yrke' + id, av: kort, varfor: () => visaSaknar(p, 'yrke' + id), markera: W.aktuellaMal().some(m => m.t === 'yrke' && m.id === id && !W.malKlart(m)) });
+    rad(x, y, w, y_.ikon, titel, kort ? saknasText(p) : tr(y_.text), fmt(p), () => W.yrkeUpp(id), { kIkon: 'mynt', id: 'yrke' + id, av: kort, varfor: () => visaSaknar(p, 'yrke' + id, titel), markera: W.aktuellaMal().some(m => m.t === 'yrke' && m.id === id && !W.malKlart(m)) });
   });
   lista(radlista);
 };
 // ---------- för lite mynt (K22): vad som fattas, gratisvägen och köpet ----------
-function visaSaknar(p, plats){
+function visaSaknar(p, plats, vad){
   h('pengar_racker_inte', { plats });
-  oppna('saknar', { p, plats, tillbaka: T.modal, tbData: T.mdata });
+  // Mynthögen visas högst en gång per speltillfälle; valet görs när rutan öppnas så att knappen står kvar (rapporten u2/p1)
+  const s = S(), visaKop = guideKlar() && !T.sagtSaknar && s.sessioner >= 2;
+  if(visaKop){ T.sagtSaknar = true; h('erbjudande_visat', { plats: 'saknar' }); }
+  oppna('saknar', { p, plats, vad, visaKop, tillbaka: T.modal, tbData: T.mdata });
 }
 MODALER.saknar = () => {
   const d = T.mdata, s = S(), fattas = Math.max(0, d.p - s.mynt), bultar = W.bultarFor(d.p);
-  const visaKop = guideKlar() && !T.sagtSaknar && s.sessioner >= 2;
-  ruta(tr(['Not enough coins', 'För lite mynt']), visaKop ? 470 : 400);
+  const visaRus = guideKlar() && !W.rusning();
+  ruta(tr(['Not enough coins', 'För lite mynt']), 410 + (visaRus ? 54 : 0) + (d.visaKop ? 70 : 0));
   const Ri = MR.inre;
   rit(R.ikon('mynt'), Ri.x + 4, Ri.y + 6);
-  txtBryt(saknasText(d.p), Ri.x + 44, Ri.y + 14, Ri.w - 48, { size: 15, bold: true });
-  txtBryt(tr(['Finished houses pay into the cash box. More workers and faster workshops build faster.', 'Färdiga hus betalar in i kassan. Fler arbetare och snabbare verkstäder bygger fortare.']), Ri.x + 4, Ri.y + 54, Ri.w - 8, { size: 12, farg: INK2 });
-  let y = Ri.y + 112;
+  if(d.vad) txt(d.vad, Ri.x + 44, Ri.y + 12, { size: 15, bold: true, max: Ri.w - 48 });
+  txtBryt(saknasText(d.p), Ri.x + 44, Ri.y + (d.vad ? 34 : 14), Ri.w - 48, d.vad ? { size: 13, farg: INK2 } : { size: 15, bold: true });
+  txtBryt(tr(['Finished houses pay into the cash box. More workers and faster workshops build faster.', 'Färdiga hus betalar in i kassan. Fler arbetare och snabbare verkstäder bygger fortare.']), Ri.x + 4, Ri.y + 74, Ri.w - 8, { size: 12, farg: INK2 });
+  let y = Ri.y + 122;
   if(s.kassa > 0){ knapp(Ri.x, y, Ri.w, 46, tr(['Empty the cash box: +{0}', 'Töm kassan: +{0}'], fmt(s.kassa)), () => { W.tomKassa(); tillbaka(d); }, { farg: 'gron', ikon: 'kassa', id: 'skassa' }); y += 54; }
   knapp(Ri.x, y, Ri.w, 46, tr(['Pay the rest with {0} bolts', 'Betala resten med {0} bultar'], bultar), () => { if(W.betalaMedBultar(d.p)){ spela('kop'); tillbaka(d); } else { oppna('butik', null, 'bultar'); h('butik_oppnad', { plats: 'saknar' }); } }, { farg: 'bla', ikon: 'bult', id: 'sbult' }); y += 54;
+  // tidsrusningen där mynten fattas (rapporten p4): bultar, eller en sparad rusning
+  if(visaRus){ const har = s.rusningar > 0;
+    knapp(Ri.x, y, Ri.w, 46, har ? tr(['Start a time rush ({0} left)', 'Starta en tidsrusning ({0} kvar)'], s.rusningar) : tr(['Time rush: 30 bolts', 'Tidsrusning: 30 bultar']), () => { if(W.startaRusning(har)){ spela('kop'); h('rusning', { plats: 'saknar' }); tillbaka(d); } }, { farg: 'bla', ikon: 'rusning', id: 'srus' }); y += 54; }
   knapp(Ri.x, y, Ri.w, 46, tr(['Wait and keep building', 'Vänta och bygg vidare']), () => tillbaka(d), { farg: 'natt', id: 'svanta' }); y += 54;
-  if(visaKop){ T.sagtSaknar = true; h('erbjudande_visat', { plats: 'saknar' });
-    knapp(Ri.x, y, Ri.w, 46, tr(shop.PRODUKTER.mynthog.namn) + '  ' + shop.pris('mynthog'), () => kopIAP('mynthog', 'saknar'), { farg: 'gul', ikon: 'hog', id: 'shog' }); }
+  if(d.visaKop) knapp(Ri.x, y, Ri.w, 46, tr(shop.PRODUKTER.mynthog.namn) + '  ' + shop.pris('mynthog'), () => kopIAP('mynthog', 'saknar'), { farg: 'gul', ikon: 'hog', id: 'shog' });
   else if(fattas > 0) txt(tr(['Missing {0} coins', 'Saknas {0} mynt'], fmt(fattas)), Ri.x + Ri.w / 2, y + 20, { size: 12, align: 'center', farg: INK2 });
 };
 const tillbaka = (d) => { if(d.tillbaka) oppna(d.tillbaka, d.tbData); else stang(); };
@@ -447,6 +453,9 @@ MODALER.uppdrag = () => {
   W.uppdragIdag().forEach((u, i) => radlista.push((x, y, w) => {
     const klar = u.v >= u.n;
     if(u.tagen) return rad(x, y, w, 'bock', W.uppdragText(u), tr(['Collected', 'Hämtat']), null, null);
+    // ett uppdrag som kräver en station som inte finns än pekar dit (rapporten u5)
+    const krav = D.UPPDRAG.find(z => z.t === u.t)?.station;
+    if(krav && !W.harStation(krav)) return rad(x, y, w, 'las', W.uppdragText(u), tr(['Needs: {0}', 'Kräver: {0}'], tr(D.STATIONER[krav].namn)), tr(['Go there', 'Gå dit']), () => oppna('station', { id: krav }), { farg: 'natt', id: 'upp' + i, kbw: 96 });
     rad(x, y, w, klar ? 'stjarna' : 'uppdrag', W.uppdragText(u), `${fmt(u.v)} / ${fmt(u.n)}`, '+' + u.b, () => { if(W.taUppdrag(i)){ spela('gava'); flygTill('bult', x + w - 50, y + 30, 4, 'bultar'); } }, { av: !klar, varfor: () => toast(tr(['Not done yet.', 'Inte klart än.']), 'uppdrag'), farg: 'gul', kIkon: 'bult', id: 'upp' + i, kbw: 96, markera: klar });
   }));
   radlista.push((x, y, w) => txt(s.uppdrag.bonus ? tr(['Bonus collected: +25 bolts', 'Bonusen hämtad: +25 bultar']) : tr(['All three: +25 bolts', 'Alla tre: +25 bultar']), x + w / 2, y + 30, { size: 13, bold: true, align: 'center', farg: s.uppdrag.bonus ? GRON : INK2 }));
@@ -704,7 +713,7 @@ MODALER.notis = () => {
 const STEG = 8;
 function guideNasta(){
   const s = S(); s.guide.steg++; h('guide_steg_' + s.guide.steg);
-  if(s.guide.steg === 5){ const p = W.prisArbetare() || 0; if(s.mynt < p) s.mynt = p; }
+  if(s.guide.steg === 5){ const p = W.prisArbetare() || 0; s.mynt += p; T.vis.mynt = s.mynt; } // Tore bjuder: hans mynt, inte spelarens (rapporten m3)
   if(s.guide.steg === 6 && T.modal === 'personal') stang();
   if(s.guide.steg >= STEG) avslutaGuide();
   W.spara();
@@ -720,7 +729,7 @@ function guideHoppa(){ V.guideVantar = false; avslutaGuide(); }
 function guideTryck(id){
   const st = S().guide.steg;
   const ratt = { 1: 'st_lager', 2: 'st_snickarbod', 4: 'navpersonal', 5: 'anstall', 7: 'kassa' }[st];
-  if(!ratt) return;
+  if(!ratt || (st === 2 && !W.verkLage('snickarbod').pagar)) return;
   if(id === ratt){ if(st !== 5) guideNasta(); else guideNasta(); }
   else { T.skak.guide = T.t; }
 }
@@ -729,6 +738,7 @@ function guideInfo(){
   const s = S(), st = s.guide.steg;
   if(st === 0) return { text: tr(['Welcome to {0}! I am Uncle Tore. My firm is yours now: one worker, a wheelbarrow and an empty plot. Let us become the biggest builders in town!', 'Välkommen till {0}! Jag är farbror Tore. Min firma är din nu: en arbetare, en skottkärra och en tom tomt. Nu blir vi stadens största byggbolag!'], firma()), nasta: true };
   if(st === 1) return { r: gardRuta(R.PLATS.lager.x, R.PLATS.lager.y, 56, 38), id: 'st_lager', text: tr(['{0} wants a garden shed. Tap the yard store and your worker fetches the first material!', '{0} vill ha en friggebod. Tryck på lagret så hämtar arbetaren det första materialet!'], tr(D.KUNDER[s.order.kund])) };
+  if(st === 2 && !W.verkLage('snickarbod').pagar) return { text: tr(['Your worker carries the planks to the carpentry shed. Wait until they arrive…', 'Arbetaren bär plankorna till snickarboden. Vänta tills de är framme …']), vanta: true, nere: true };
   if(st === 2) return { r: gardRuta(R.PLATS.snickarbod.x, R.PLATS.snickarbod.y, 56, 38), id: 'st_snickarbod', text: tr(['Planks go to the carpentry shed, stones to the cement mixer. Tap the carpentry shed to hammer faster!', 'Plank går till snickarboden, sten till blandaren. Tryck på snickarboden så hamrar den fortare!']) };
   if(st === 3) return { text: tr(['Watch the shed grow part by part: foundation, walls, roof. Tap a workshop to speed it up.', 'Titta hur boden växer del för del: grund, väggar, tak. Tryck på en verkstad så går det fortare.']), vanta: true, nere: true };
   if(st === 4) return { r: navRuta(1), id: 'navpersonal', text: tr(['The shed is done and the money is in the cash box. More hands build faster: tap Crew.', 'Boden är klar och pengarna ligger i kassan. Fler händer bygger fortare: tryck på Personal.']) };

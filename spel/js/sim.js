@@ -404,7 +404,7 @@ export function uppdragIdag(){
   const d = dagId();
   if(S.uppdrag.dag !== d){
     let fro = 0; for(const c of d) fro = (fro * 31 + c.charCodeAt(0)) | 0;
-    const pool = D.UPPDRAG.filter(u => !u.niva || S.niva >= u.niva), lista = [];
+    const pool = D.UPPDRAG.filter(u => (!u.niva || S.niva >= u.niva) && (!u.station || harStation(u.station))), lista = [];
     for(let i = 0; i < 3 && pool.length; i++){
       const u = pool.splice(Math.abs(fro + i * 7919) % pool.length, 1)[0];
       const skala = u.t === 'bygg' || u.t === 'kassa' ? 1 : 1 + (S.niva - 1) * 0.2;
