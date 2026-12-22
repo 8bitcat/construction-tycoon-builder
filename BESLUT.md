@@ -100,3 +100,4 @@ Nyast överst.
 | K25 röda prickar | ✓ Gåva, Bygg, Personal, Uppdrag, Butik |
 | K26 notis och betyg | ✓ egen ruta efter guiden («kl. 18 …»), betyg i glada ögonblick |
 | K27 App Store-bilderna | ✓ rubrik på varje bild |
+- **TestFlight 1.0 (3)** (22 dec): hela rapporten utom p6/p7. Bygget är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Versionen i granskning (bygge 1) rördes inte.
