@@ -620,14 +620,24 @@ MODALER.gava = () => {
     rit(R.ikon(k.stor ? 'gava' : k.sallsynt ? 'lada' : k.b && !k.m ? 'bult' : 'mynt'), x + kw / 2 - 16 + sk, y + 24);
     txt(v.m ? fmt(v.m) : '+' + v.b, x + kw / 2 + sk, y + 72, { size: 13, bold: true, align: 'center', farg: fg, max: kw - 6 });
     if(klar) rit(R.ikon('bock'), x + kw - 30, y + 2);
+    if(nu && T.mdata && !T.mdata.res){ T.mdata.kx = x + kw / 2; T.mdata.ky = y + kh / 2; }
   });
+  // gåvan öppnas (rapporten m9/a10): locket flyger av och vinsten står stort i en sekund innan den flyger till räknaren
+  const res = T.mdata?.res;
+  if(res){ const a = T.t - T.mdata.visT, kx = T.mdata.kx, ky = T.mdata.ky;
+    if(a < 0.7){ g.save(); g.translate(kx + a * 60, ky - 30 - a * 160 + a * a * 120); g.rotate(a * 5); g.fillStyle = '#c23e3a'; g.fillRect(-30, -8, 60, 16); g.fillStyle = '#f6d050'; g.fillRect(-4, -8, 8, 16); g.fillStyle = '#2a1c1e'; g.fillRect(-30, 6, 60, 2); g.restore(); }
+    const ut = tr(res.m ? ['+{0} coins', '+{0} mynt'] : ['+{0} bolts', '+{0} bultar'], fmt(res.m || res.b)), sz = Math.min(30, 16 + a * 40);
+    txt(ut, Math.max(Ri.x + 90, Math.min(Ri.x + Ri.w - 90, kx)), ky + 8 - Math.min(1, a * 3) * 24, { size: sz, bold: true, align: 'center', farg: '#fff0a0', kant: INK });
+    if(res.m && res.b) txt(tr(['+{0} bolts', '+{0} bultar'], res.b), Math.max(Ri.x + 90, Math.min(Ri.x + Ri.w - 90, kx)), ky + 40 - Math.min(1, a * 3) * 24, { size: 18, bold: true, align: 'center', farg: '#a8c8ec', kant: INK });
+  }
   txt(tr(['Days in a row: {0}  ·  +{1}% bonus', 'Dagar i rad: {0}  ·  +{1} % bonus'], s.dag.svit, Math.min(100, Math.max(0, s.dag.svit - 1) * 10)), Ri.x + Ri.w / 2, Ri.y + 228, { size: 13, align: 'center', farg: INK2 });
   txtBryt(tr(['A missed day never takes away what you have. Only the bonus starts over.', 'En missad dag tar aldrig bort det du har. Bara bonusen börjar om.']), Ri.x + 6, Ri.y + 252, Ri.w - 12, { size: 12, farg: INK2 });
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, kan ? tr(['Open the gift', 'Öppna gåvan']) : tr(['Come back tomorrow', 'Kom tillbaka i morgon']), () => {
     if(oppnas) return;
     T.mdata = { oppnas: T.t }; MODALER.gava.data = T.mdata; spela('knack');
-    setTimeout(() => { const r = W.taGava(); if(!r) return; spela('gava'); konfetti(60); h('dagens_gava', { plats: 'dag' + r.dag });
-      if(r.m) flygTill('mynt', Wd / 2, Hd / 2, 8); if(r.b) flygTill('bult', Wd / 2, Hd / 2, 5, 'bultar'); stang(); }, 650);
+    setTimeout(() => { const r = W.taGava(); if(!r) return; spela('gava'); konfetti(60, T.mdata.kx, T.mdata.ky); h('dagens_gava', { plats: 'dag' + r.dag });
+      T.mdata.res = r; T.mdata.visT = T.t;
+      setTimeout(() => { const kx = T.mdata?.kx ?? Wd / 2, ky = (T.mdata?.ky ?? Hd / 2) - 60; if(r.m) flygTill('mynt', kx, ky, 8); if(r.b) flygTill('bult', kx, ky, 5, 'bultar'); if(T.modal === 'gava') stang(); }, 1100); }, 650);
   }, { farg: kan ? 'gul' : 'gra', av: !kan, id: 'tagava', ikon: 'gava', varfor: () => toast(tr(['Come back tomorrow for the next gift.', 'Kom tillbaka i morgon för nästa gåva.']), 'klocka') });
 };
 // ---------- målen och vägen genom de tio byggena ----------
@@ -821,6 +831,7 @@ function ritaGuide(){
 
 // ================= engångstips efter guiden (K14): pil, en rad om vad det är, var man får det, vad det används till =================
 const TIPS = {
+  uppdragen: { nar: () => S().hus >= 1, ruta: () => navRuta(2), text: () => tr(['While you save up for the next build: here are my three missions for today. They give gold bolts!', 'Medan du sparar till nästa bygge: här är mina tre uppdrag för i dag. De ger guldbultar!']) },
   bultar: { nar: () => S().hus >= 4, ruta: () => bultRuta(), text: () => tr(['These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.', 'Det här är guldbultar. Du får dem av uppdragen, dagens gåva och nya nivåer. Använd dem till tidsrusningar, hjälmar eller för att betala resten när mynten inte räcker.']) },
   uppdrag: { nar: () => W.uppdragVantar(), ruta: () => navRuta(2), text: () => tr(['A mission is done! Missions give gold bolts. Collect them under Missions.', 'Ett uppdrag är klart! Uppdragen ger guldbultar. Hämta dem under Uppdrag.']) },
   kran: { nar: () => W.harStation('kran'), ruta: () => ({ x: sx(Gm.KRANX - 14), y: sy(Gm.KRANTOPP), w: 56, h: (Gm.BAS - Gm.KRANTOPP) * 2 }), text: () => tr(['Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.', 'Din tornkran! Väggarna till de övre våningarna läggs vid dess fot, och den lyfter dem på plats. Slut på att bära dem uppför stegen.']) },
@@ -844,7 +855,8 @@ MODALER.tips = () => {
   rit(R.bubbla(w >> 1, th >> 1), x, ty);
   rit(tore('idle', T.fi >> 1), x + 8, ty + 12);
   txtBryt(text, x + 70, ty + 22, w - 88, { size: 14, rad: 18 });
-  knapp(x + w - 140, ty + th - 54, 128, 46, tr(['Got it', 'Uppfattat']), stang, { farg: 'gron', id: 'tipsok' });
+  if(T.mdata.id === 'uppdragen') knapp(x + w - 164, ty + th - 54, 152, 46, tr(['Show missions', 'Visa uppdragen']), () => { stang(); oppna('uppdrag'); }, { farg: 'gron', id: 'tipsok' });
+  else knapp(x + w - 140, ty + th - 54, 128, 46, tr(['Got it', 'Uppfattat']), stang, { farg: 'gron', id: 'tipsok' });
 };
 
 // ================= erbjudanden =================
