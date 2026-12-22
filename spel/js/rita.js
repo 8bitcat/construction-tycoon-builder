@@ -111,6 +111,43 @@ export function stad(antal, niva){
     }
   }, false);
 }
+// veckans jättebygge vid horisonten (rapporten s2/m10): växer en etapp i taget (0–5), blekt som staden men lite
+// mörkare, med en liten kran medan det byggs. 60×48 bildpunkter, nederkanten på horisonten.
+export const JATTE = { w: 60, h: 48 };
+export function jatte(id, n){
+  return bild(`jatte_${id}_${n}`, JATTE.w, JATTE.h, (P) => {
+    const B = JATTE.h - 1, l = 0xc8dae6, m = 0x94b0c4, d = 0x7894aa, s = 0x6a8298, vatten = 0x8cc0dc;
+    const torn = (x, top) => { P.rect(x, top, 4, B - top, m); P.rect(x, top, 1, B - top, l); P.rect(x + 3, top, 1, B - top, d); };
+    if(id === 'bron'){
+      P.rect(0, B - 3, 60, 3, vatten); P.rect(0, B - 3, 60, 1, 0xb4d8ea);
+      if(n >= 1){ P.rect(12, B - 6, 6, 4, d); P.rect(42, B - 6, 6, 4, d); }
+      if(n >= 2){ const t = n >= 3 ? B - 40 : B - 22; torn(13, t); torn(43, t); }
+      if(n >= 4){ P.rect(0, B - 16, 60, 3, m); P.rect(0, B - 16, 60, 1, l); P.rect(0, B - 14, 60, 1, d); }
+      if(n >= 5){ for(let x = 0; x <= 30; x++){ const y = B - 40 + Math.round(((x - 15) * (x - 15)) / 9.4); if(y < B - 16) { P.px(x, y, s); P.px(x + 30, y, s); } }
+        for(let x = 3; x < 60; x += 4) if(Math.abs(x - 15) > 2 && Math.abs(x - 45) > 2) P.rect(x, B - 16 - Math.max(0, 24 - Math.round(((x % 30 - 15) ** 2) / 9.4)), 1, Math.max(0, 24 - Math.round(((x % 30 - 15) ** 2) / 9.4)), 0xa8c0d0); }
+    } else if(id === 'arenan'){
+      const rad = Math.min(n, 5);
+      for(let r = 0; r < rad; r++){ const y = B - 4 - r * 6, inset = r * 3; P.rect(4 + inset, y - 5, 52 - inset * 2, 6, r & 1 ? m : l); P.rect(4 + inset, y - 5, 52 - inset * 2, 1, 0xdbe8f0);
+        for(let x = 7 + inset; x < 54 - inset; x += 4) P.rect(x, y - 3, 2, 2, d); }
+      if(n >= 5){ P.rect(10, B - 34, 40, 3, d); P.linje(10, B - 34, 30, B - 40, s); P.linje(50, B - 34, 30, B - 40, s); for(const x of [8, 52]) P.rect(x, B - 42, 1, 12, s); }
+    } else if(id === 'tornet'){
+      const top = [B, B - 10, B - 20, B - 30, B - 36, B - 36][n];
+      if(n >= 1){ P.rect(24, B - 3, 12, 3, d); }
+      if(n >= 1) { P.rect(27, top, 6, B - top, m); P.rect(27, top, 2, B - top, l); P.rect(32, top, 1, B - top, d); }
+      if(n >= 4){ P.ellips(30, B - 37, 7, 3, m); P.rect(23, B - 37, 15, 1, l); P.rect(24, B - 35, 13, 1, d); for(let x = 25; x < 36; x += 2) P.px(x, B - 36, 0xe4f0f6); }
+      if(n >= 5){ P.rect(29, B - 47, 2, 8, s); P.px(30, B - 47, 0xe08a60); }
+    } else {
+      // dammen: en vägg mellan två berg som växer, vatten bakom när den är klar
+      P.linje(0, B - 30, 12, B, s); for(let y = B - 30; y <= B; y++) P.rect(0, y, Math.round((y - (B - 30)) * 12 / 30), 1, d);
+      P.linje(59, B - 30, 47, B, s); for(let y = B - 30; y <= B; y++){ const w = Math.round((y - (B - 30)) * 12 / 30); P.rect(60 - w, y, w, 1, d); }
+      const h = [0, 6, 12, 18, 24, 28][n];
+      if(n >= 5) P.rect(8, B - 30, 44, 4, vatten);
+      if(h){ for(let y = B - h; y < B; y++){ const in_ = Math.round((y - (B - 30)) * 12 / 30); P.rect(in_, y, 60 - in_ * 2, 1, (y & 3) ? m : l); } P.rect(4, B - h, 52, 1, 0xdbe8f0); }
+    }
+    // en liten byggkran tills bygget är klart
+    if(n < 5){ const kx = id === 'tornet' ? 40 : 52, kt = B - 44; P.rect(kx, kt, 1, B - kt, 0xd8b060); P.rect(kx - 14, kt, 20, 1, 0xd8b060); P.rect(kx - 10, kt + 1, 1, 8, 0x8a7a68); P.rect(kx - 11, kt + 9, 3, 2, 0xb88a7c); }
+  }, false);
+}
 export const moln = (i) => bild('moln' + i, 30, 12, (P) => { P.ellips(9, 7, 7, 4, VIT[0]); P.ellips(18, 5, 8, 5, VIT[0]); P.ellips(24, 8, 5, 3, VIT[1]); P.rect(3, 10, 24, 1, VIT[2]); }, false);
 
 // =====================================================================================

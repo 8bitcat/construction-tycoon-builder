@@ -145,12 +145,15 @@ function flygTill(ikon, x, y, n, mal = 'mynt'){
 
 // ================= byggarbetsplatsen =================
 const PLATS_FOR = (id) => R.PLATS[id === 'betong' ? 'blandare' : id];
-const TOMKRAN_X = Gm.W - 58;   // den tomma kranplatsen inne på skärmen (rapporten u3)
+const TOMKRAN_X = Gm.W - 58;
+const JATTE_X = 118;          // jättebygget vid horisonten, till höger om tomten   // den tomma kranplatsen inne på skärmen (rapporten u3)
 const VERK = ['lager', 'snickarbod', 'blandare', 'maleri', 'el', 'glas'];
 function ritaGard(){
   const s = S(), fi = T.fi, o = s.order, b = W.bygget(o.niva);
   ritG(R.mark(s.niva), 0, 0);
   ritG(R.stad(s.hus, s.niva), 0, 0);
+  // veckans jättebygge vid horisonten, en etapp per hämtad etapp (rapporten s2/m10)
+  if(guideKlar()){ const v = W.vecka(); ritG(R.jatte(W.veckobygget().id, Math.min(5, v.tagna)), JATTE_X, Gm.BAS - 4 - R.JATTE.h); }
   for(const m of T.moln){ m[0] += 1.2 * (T.dt || 0);   // bildpunkter per sekund, lika fort på 60 och 120 Hz (rapporten a9)
     if(m[0] > Gm.W + 10) m[0] = -40; ritG(R.moln(m[1] & 1), m[0], m[1]); }
   // huset (flyttar ut i staden när kunden har fått nycklarna)
@@ -249,6 +252,7 @@ function ritaOrderSkylt(){
 // tryckytorna på gården (läggs först, så att HUD och rutor ligger ovanpå)
 function gardYtor(){
   const s = S();
+  if(guideKlar()) yta(sx(JATTE_X), sy(Gm.BAS - 4 - R.JATTE.h), R.JATTE.w * 2, R.JATTE.h * 2, () => { spela('klick'); oppna('uppdrag'); T.scroll = 9999; }, 'jatte');
   for(const id of VERK){
     const p = R.PLATS[id], eg = id === 'blandare' && W.harStation('betong') ? 'betong' : id, finns = id === 'lager' || (s.st[eg] | 0) > 0;
     yta(sx(p.x), sy(p.y), p.w * 2, p.h * 2, () => {
