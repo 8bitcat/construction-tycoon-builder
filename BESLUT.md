@@ -5,6 +5,8 @@ Nyast överst.
 
 ## 2026-12-22
 
+- **Inskick:** 1.0 (1) skickades till App Review 22 dec (inskick 4d669a8d) med alla sex köp i samma inskick, och släpps efter godkännande. Bygget var VALID, inskickskollen gav 0 fel och 1 varning (2.3.8: namnet syns inte i tornets App Store-läge än, eftersom appen inte är ute). Skärmbilder finns bara i 6,9 tum (APP_IPHONE_67), och Apple skalar dem till de mindre storlekarna.
+
 ### Spelet
 - **Kartan:** byggarbetsplatsen i ett stående snitt. Tomten med huset och tornkranen ligger överst, under den två rader verkstäder (lager, snickarbod, blandare/betongstation; måleri, elverkstad, glasverkstad) med plankgångar mellan, och längst ner gatan med byggkontoret (kassan). Staden vid horisonten fylls med ett litet hus för varje färdigt bygge.
 - **Flödet** följer konceptet: lager → verkstad → upplaget vid tomten eller kranfoten → huset monteras del för del (grund, väggar per våning, fönster, el, färg, tak). Utan kran bärs de övre väggarna uppför stegen (långsamt). Betongbilen kommer på nivå 5 och bygghissen på nivå 7.
