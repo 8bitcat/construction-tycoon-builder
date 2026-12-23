@@ -113,4 +113,4 @@ Nyast överst.
 ## Släppet 23 dec
 - **Självuppdatering 1.0.1** innehåller bara grafiken och rättningarna. Rekommenderat val: s1–s9 är nytt innehåll och går via granskningen, så paketet byggdes från en egen gren utan den koden.
 - **Nästa appversion heter 1.1** och inte 1.0.1, eftersom den har mycket nytt innehåll och 1.0.1 redan är självuppdateringens nummer.
-- Apples timkvot tog slut kl. 10:25 när 13 av 15 språk hade fått bilder. Resten togs nästa timme.
+- Apples timkvot tog slut kl. 10:25 när 13 av 15 språk hade fått bilder. Resten togs nästa timme. 1.1 (5) skickades in 11:07 (inskick a94c83ab). Alla 15 språk har rätt bilder (md5-kontroll), och Kina är avstängt.

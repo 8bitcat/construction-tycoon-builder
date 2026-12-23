@@ -4,7 +4,7 @@ App: Apple-id 6850600156, bundle `io.eightbitcat.constructiontycoonbuilder`, rep
 
 ## Läget nu
 - **1.0 är ute** (godkänd 23 dec). Självuppdatering **1.0.1** är publicerad 23 dec: den nya grafiken och rättningarna, utan det nya innehållet. Den byggdes från grenen `slapp-1.0.1`.
-- **1.1 (bygge 5)** är byggd från main: VALID, IN_BETA_TESTING, Carl INSTALLED. Ny ikon, nya App Store-bilder och allt nytt innehåll (s1–s9), med nyhetstexter på 15 språk. Inskickets läge: `node asc/asc-app.mjs inskick`. Loggar: `tools/foto/inskick-1.1.log` och `inskick-1.1b.log`.
+- **1.1 (bygge 5) väntar på App Review**: inskick a94c83ab-8bd9-4432-9cf8-1fa93d5bf61e, skickat 23 dec 11:07, AFTER_APPROVAL. Rör inte inskicket. Byggd från main: VALID, IN_BETA_TESTING, Carl INSTALLED. Ny ikon, nya App Store-bilder och allt nytt innehåll (s1–s9), med nyhetstexter på 15 språk. Inskickets läge: `node asc/asc-app.mjs inskick`. Loggar: `tools/foto/inskick-1.1.log` och `inskick-1.1b.log`.
 - **Släpp ingen självuppdatering från main förrän 1.1 är godkänd.** Nytt innehåll går via granskningen. Behövs en rättning innan dess: bygg den från `slapp-1.0.1`. Nästa självuppdatering från main heter 1.1.1.
 - **Tornsidan för omritningen:** https://kingensdator.taildec823.ts.net/rapport/construction-tycoon-builder-omritning/
 - App Store-bilderna byts när 1.1 går ut, så siffrorna före och efter det datumet går inte att jämföra rakt av.
