@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Semuanya digambar ulang: lokasi proyek, rumah, bengkel, derek, para pekerja, dan menu.
+
+• Tiga kota baru setelah level 10, dan setiap pindah menaikkan bayaranmu untuk selamanya
+• Kendalikan kait derek dengan jari: angkatan sempurna dibayar dua kali lipat
+• Pesanan mendesak yang membayar tiga kali lipat
+• Pelanggan memilih warna rumahnya
+• Ketuk rumah di kota dan ambil uang sewa sekali sehari
+• Hujan, salju, dan cahaya senja
+• Bagikan kartu pos kotamu
+
+Huruf dan angka lebih mudah dibaca, dan beberapa bug kecil sudah diperbaiki.
+```

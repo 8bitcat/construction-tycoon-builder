@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Her şey yeniden çizildi: şantiye, evler, atölyeler, vinç, ekip ve menüler.
+
+• 10. seviyeden sonra üç yeni şehir; her taşınma kazancını kalıcı olarak artırır
+• Vincin kancasını parmağınla yönlendir: kusursuz kaldırma iki kat öder
+• Üç kat ödeyen acil siparişler
+• Müşteriler evlerinin rengini seçer
+• Şehirdeki bir eve dokun ve günde bir kez kirayı topla
+• Yağmur, kar ve akşam ışığı
+• Şehrinin kartpostalını paylaş
+
+Harfler ve rakamlar daha kolay okunuyor, birkaç küçük hata da düzeltildi.
+```

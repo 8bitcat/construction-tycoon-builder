@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Alles ist neu gezeichnet: die Baustelle, die Häuser, die Werkstätten, der Kran, das Team und die Menüs.
+
+• Drei neue Städte nach Level 10, und jeder Umzug erhöht deinen Lohn dauerhaft
+• Steuere den Kranhaken mit dem Finger: Ein perfekter Hub zahlt doppelt
+• Eilaufträge, die das Dreifache zahlen
+• Kunden wünschen sich eine Farbe für ihr Haus
+• Tippe auf ein Haus in der Stadt und kassiere einmal am Tag die Miete
+• Regen, Schnee und Abendlicht
+• Teile eine Postkarte deiner Stadt
+
+Buchstaben und Zahlen sind besser lesbar, und mehrere kleine Fehler sind behoben.
+```

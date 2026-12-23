@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Tout a été redessiné : le chantier, les maisons, les ateliers, la grue, l'équipe et les menus.
+
+• Trois nouvelles villes après le niveau 10, et chaque déménagement augmente vos gains pour toujours
+• Guidez le crochet de la grue du doigt : un levage parfait paie double
+• Des commandes urgentes payées trois fois plus
+• Les clients choisissent la couleur de leur maison
+• Touchez une maison en ville et encaissez le loyer une fois par jour
+• Pluie, neige et lumière du soir
+• Partagez une carte postale de votre ville
+
+Les lettres et les chiffres sont plus lisibles, et plusieurs petits bugs sont corrigés.
+```

@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Alles is opnieuw getekend: de bouwplaats, de huizen, de werkplaatsen, de kraan, de ploeg en de menu's.
+
+• Drie nieuwe steden na level 10, en elke verhuizing verhoogt je inkomsten voorgoed
+• Stuur de kraanhaak met je vinger: een perfecte lift betaalt dubbel
+• Spoedopdrachten die drie keer zoveel betalen
+• Klanten kiezen een kleur voor hun huis
+• Tik op een huis in de stad en int één keer per dag de huur
+• Regen, sneeuw en avondlicht
+• Deel een ansichtkaart van je stad
+
+Letters en cijfers zijn beter leesbaar en verschillende kleine fouten zijn opgelost.
+```

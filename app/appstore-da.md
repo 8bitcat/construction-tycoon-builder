@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Alt er tegnet om: byggepladsen, husene, værkstederne, kranen, holdet og menuerne.
+
+• Tre nye byer efter niveau 10, og hver flytning hæver betalingen for altid
+• Styr kranens krog med fingeren: et perfekt løft giver dobbelt betaling
+• Hasteordrer, der betaler tre gange så meget
+• Kunderne vælger farve til deres hus
+• Tryk på et hus i byen og hent huslejen én gang om dagen
+• Regn, sne og aftenlys
+• Del et postkort med din by
+
+Bogstaver og tal er lettere at læse, og flere små fejl er rettet.
+```

@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Semuanya dilukis semula: tapak bina, rumah, bengkel, kren, pasukan dan menu.
+
+• Tiga bandar baharu selepas tahap 10, dan setiap perpindahan menaikkan bayaran anda selamanya
+• Kawal cangkuk kren dengan jari: angkatan sempurna dibayar dua kali ganda
+• Tempahan segera yang membayar tiga kali ganda
+• Pelanggan memilih warna rumah mereka
+• Ketik rumah di bandar dan kutip sewa sekali sehari
+• Hujan, salji dan cahaya senja
+• Kongsi poskad bandar anda
+
+Huruf dan nombor lebih mudah dibaca, dan beberapa pepijat kecil telah dibaiki.
+```

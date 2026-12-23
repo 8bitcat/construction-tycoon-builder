@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Wszystko zostało narysowane od nowa: plac budowy, domy, warsztaty, żuraw, ekipa i menu.
+
+• Trzy nowe miasta po poziomie 10, a każda przeprowadzka na stałe zwiększa zarobki
+• Steruj hakiem żurawia palcem: idealne podniesienie płaci podwójnie
+• Pilne zlecenia, które płacą trzy razy więcej
+• Klienci wybierają kolor domu
+• Dotknij domu w mieście i odbieraj czynsz raz dziennie
+• Deszcz, śnieg i wieczorne światło
+• Udostępnij pocztówkę ze swojego miasta
+
+Litery i cyfry są czytelniejsze, a kilka drobnych błędów zostało naprawionych.
+```

@@ -57,3 +57,18 @@ https://8bitcat.github.io/construction-tycoon-builder/spel/support.html
 ```
 https://8bitcat.github.io/construction-tycoon-builder/
 ```
+
+**What's New** (1.1)
+```
+Kaikki on piirretty uudelleen: työmaa, talot, verstaat, nosturi, työporukka ja valikot.
+
+• Kolme uutta kaupunkia tason 10 jälkeen, ja jokainen muutto nostaa palkkiota pysyvästi
+• Ohjaa nosturin koukkua sormella: täydellinen nosto maksaa tuplasti
+• Kiireisiä tilauksia, jotka maksavat kolminkertaisesti
+• Asiakkaat valitsevat talonsa värin
+• Napauta taloa kaupungissa ja kerää vuokra kerran päivässä
+• Sadetta, lunta ja iltavaloa
+• Jaa postikortti kaupungistasi
+
+Kirjaimet ja numerot on helpompi lukea, ja useita pieniä virheitä on korjattu.
+```
