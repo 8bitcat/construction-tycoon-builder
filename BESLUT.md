@@ -109,3 +109,8 @@ Nyast överst.
 - Rekommenderat val: ny ikon och nya App Store-bilder går i 1.0.1 direkt efter godkännandet, eftersom 1.0 granskas nu.
 - Likhetskollen: 14 % mot Airport Tycoon och högst 5 % mot de andra (gränsen är 30 %). Kör den mot `spel/`, i rotmappen hittar den inga filer.
 - `tools/koprov.cjs` och `tools/taktprov.cjs` är rester från Airport Tycoon och går inte att köra här. Guideprovet, balansen och i18n-koll används i stället.
+
+## Släppet 23 dec
+- **Självuppdatering 1.0.1** innehåller bara grafiken och rättningarna. Rekommenderat val: s1–s9 är nytt innehåll och går via granskningen, så paketet byggdes från en egen gren utan den koden.
+- **Nästa appversion heter 1.1** och inte 1.0.1, eftersom den har mycket nytt innehåll och 1.0.1 redan är självuppdateringens nummer.
+- Apples timkvot tog slut kl. 10:25 när 13 av 15 språk hade fått bilder. Resten togs nästa timme.
