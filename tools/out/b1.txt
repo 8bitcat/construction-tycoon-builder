@@ -1,0 +1,12 @@
+första 5 husen (s): 52, 110, 142, 181, 212
+nivå 2: 1.8 min · 2 hus · 61 mynt · 2 arb · {"lager":1,"snickarbod":1,"blandare":1,"maleri":0,"kran":0,"el":0,"betong":0,"glas":0,"hiss":0}
+nivå 3: 4.9 min · 7 hus · 186 mynt · 2 arb · {"lager":2,"snickarbod":2,"blandare":1,"maleri":1,"kran":0,"el":0,"betong":0,"glas":0,"hiss":0}
+nivå 4: 9.7 min · 13 hus · 598 mynt · 3 arb · {"lager":2,"snickarbod":2,"blandare":2,"maleri":1,"kran":1,"el":0,"betong":0,"glas":0,"hiss":0}
+nivå 5: 30 min · 34 hus · 283 mynt · 3 arb · {"lager":3,"snickarbod":3,"blandare":3,"maleri":2,"kran":2,"el":1,"betong":0,"glas":0,"hiss":0}
+nivå 6: 68.8 min · 70 hus · 103 mynt · 5 arb · {"lager":4,"snickarbod":4,"blandare":4,"maleri":3,"kran":2,"el":1,"betong":1,"glas":0,"hiss":0}
+nivå 7: 90.8 min · 96 hus · 2183 mynt · 5 arb · {"lager":4,"snickarbod":4,"blandare":4,"maleri":3,"kran":3,"el":2,"betong":1,"glas":1,"hiss":0}
+nivå 8: 172 min · 181 hus · 5123 mynt · 6 arb · {"lager":5,"snickarbod":5,"blandare":5,"maleri":4,"kran":3,"el":3,"betong":2,"glas":1,"hiss":1}
+nivå 9: 390.6 min · 386 hus · 23913 mynt · 7 arb · {"lager":5,"snickarbod":5,"blandare":5,"maleri":5,"kran":4,"el":3,"betong":3,"glas":3,"hiss":2}
+nivå 10: 504.4 min · 625 hus · 7088 mynt · 7 arb · {"lager":6,"snickarbod":6,"blandare":6,"maleri":5,"kran":5,"el":4,"betong":3,"glas":3,"hiss":3}
+slut: {"min":569.4,"niva":10,"hus":676,"mynt":21288,"bultar":200,"arb":8,"st":{"lager":6,"snickarbod":6,"blandare":6,"maleri":5,"kran":5,"el":4,"betong":3,"glas":3,"hiss":3},"yrke":{"snickare":4,"beto
+inga fel

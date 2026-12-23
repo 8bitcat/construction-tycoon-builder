@@ -17,7 +17,7 @@ const Gm = R.G, Q = new URLSearchParams(location.search);
 const NU = W.NU, S = () => W.S, V = W.V, fmt = W.fmt;
 const st8 = () => window.stats8 || null;
 const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ingen statistik */ } };
-const INK = '#2a1c1e', INK2 = '#6a5040', ROD = '#c23e3a', GRON = '#4c8a36', KRAM = '#fff6e2';
+const INK = '#2a1c1e', INK2 = '#5c4030', ROD = '#c23e3a', GRON = '#4c8a36', KRAM = '#fff6e2';
 const firma = () => tr(['Tore & Co Builders', 'Tores Bygg & Co']);
 const husNamn = (n = S().order?.niva || S().niva) => tr(D.BYGGEN[n].namn);
 
@@ -25,7 +25,7 @@ const husNamn = (n = S().order?.niva || S().niva) => tr(D.BYGGEN[n].namn);
 let Wd = 390, Hd = 844, DPR = 2, ST = 47, SB = 34, OX = 0, Y0 = 120, TOPP = 110, BOTT = 700, NAVY = 760, MALY = 716;
 const T = { t: 0, fi: 0, cam: 0, maxCam: 0, modal: null, mdata: null, mT: 0, ut: null, ko: [], scroll: 0, smax: 0, flik: 'kop', toast: null,
   konf: [], flyg: [], studs: {}, vis: { mynt: 0, bultar: 0, kassa: 0 }, hall: {}, skak: {}, nytt: {}, tryck: null, guideMal: null,
-  paus: false, sessionStart: NU(), sagtSaknar: false, avtack: 0, moln: [[10, 6], [110, 14]] };
+  paus: false, sessionStart: NU(), sagtSaknar: false, avtack: 0, moln: [[10, 12], [112, 47], [58, 77]] };
 const saDiv = document.createElement('div');
 saDiv.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden';
 document.body.appendChild(saDiv);
@@ -93,7 +93,7 @@ function oppna(m, data, flik){
 }
 function koa(m, data){ if(!T.modal && guideKlar()) oppna(m, data); else T.ko.push({ m, data }); }
 function stang(){
-  if(!T.modal) return;
+  if(!T.modal || T.tonarUt) return;   // en ruta som tonar ut får inte stänga nästa ruta
   T.ut = { m: T.modal, data: T.mdata, t: T.t }; T.modal = null; T.mdata = null; T.scroll = 0; T.paus = false;
 }
 function nastaIKon(){ if(T.modal || !T.ko.length || !guideKlar()) return; const n = T.ko.shift(); oppna(n.m, n.data, n.flik); }
@@ -161,25 +161,25 @@ function ritaGard(){
     g.fillStyle = 'rgba(232,188,120,.9)'; g.fillRect(tx - 4, sy(Gm.BAS + 1), tw + 8, 4); }
   if(V.utflytt){ const a = Math.min(1, V.utflytt.t / 1.1); ritG(hb, hx, hy - a * a * 30, 1 - a); } else ritG(hb, hx, hy);
   // hissen
-  if(W.harStation('hiss') && b.van > 1){ const hl = W.hissLage(), th = b.van * R.VAN_H + 6; ritG(R.hissTorn(th), R.HISSX(b.w) - 4, Gm.BAS - th);
-    if(hl){ ritG(R.hissKorg(hl.bar), hl.x - 5, hl.y - 8); } }
+  if(W.harStation('hiss') && b.van > 1){ const hl = W.hissLage(), th = b.van * R.VAN_H + 6; ritG(R.hissTorn(th), R.HISSX(b.w) - 5, Gm.BAS - th);
+    if(hl){ ritG(R.hissKorg(hl.bar), hl.x - 7, hl.y - 11); } }
   // kranen
   if(W.harStation('kran')){
     const kl = W.kranLage(), guld = W.guldkran();
     ritG(R.kranTorn(guld), Gm.KRANX - 11, Gm.KRANTOPP);
     ritG(R.kranBom(guld), 0, Gm.BOM - 6);
-    ritG(R.kranVagn(), kl.x - 4, Gm.BOM + 2);
-    R.kranLina(g, sx(kl.x) - 1, sy(Gm.BOM + 5), sy(kl.y));
-    ritG(R.krok(), kl.x - 3, kl.y);
-    if(kl.bar) ritG(R.sak('vagg'), kl.x - 5, kl.y + 5);
-  } else if(s.niva >= D.STATIONER.kran.niva - 1){ ritG(R.tomPlats(s.niva < D.STATIONER.kran.niva), TOMKRAN_X, Gm.BAS - 32); }
+    ritG(R.kranVagn(), kl.x - 5, Gm.BOM + 3);
+    R.kranLina(g, sx(kl.x) - 1, sy(Gm.BOM + 8), sy(kl.y + 1));
+    ritG(R.krok(), kl.x - 4, kl.y);
+    if(kl.bar) ritG(R.sak('vagg'), kl.x - 6, kl.y + 7);
+  } else if(s.niva >= D.STATIONER.kran.niva - 1){ ritG(R.tomPlats(s.niva < D.STATIONER.kran.niva), TOMKRAN_X, Gm.BAS - 37); }
   // delen som monteras glider i en båge från upplaget till sin plats och landar med damm (rapporten a2)
   if(V.montera && V.montera.T !== 'vaggU' && V.montera.tot){ const m = V.montera, a = Math.min(1, 1 - Math.max(0, m.t) / m.tot), e = a * a * (3 - 2 * a), u = R.UPPLAG();
-    ritG(R.sak(m.T), u.x - 4 + (m.x - u.x) * e, u.y - 12 + (m.y - 4 - u.y + 12) * e - Math.sin(e * Math.PI) * 10); }
+    ritG(R.sak(m.T), u.x - 5 + (m.x - u.x) * e, u.y - 13 + (m.y - 4 - u.y + 12) * e - Math.sin(e * Math.PI) * 10); }
   // högarna: upplaget vid tomten och väggarna vid kranfoten
   const upp = R.UPPLAG(); let k = 0;
-  for(const [T2, n] of Object.entries(V.upplag)) for(let i = 0; i < n && k < 8; i++, k++) ritG(R.sak(T2), upp.x - 4 + (k % 4) * 3, upp.y - 10 - (k >> 2) * 3);
-  for(let i = 0; i < Math.min(6, V.kranfot); i++) ritG(R.sak('vagg'), R.KRANFOT().x - 5 + (i & 1) * 2, R.KRANFOT().y - 10 - i * 2);
+  for(const [T2, n] of Object.entries(V.upplag)) for(let i = 0; i < n && k < 8; i++, k++) ritG(R.sak(T2), upp.x - 6 + (k % 4) * 4, upp.y - 11 - (k >> 2) * 3);
+  for(let i = 0; i < Math.min(6, V.kranfot); i++) ritG(R.sak('vagg'), R.KRANFOT().x - 6 + (i & 1) * 2, R.KRANFOT().y - 11 - i * 2);
   // stationerna
   for(const id of VERK){
     const p = R.PLATS[id], eg = id === 'blandare' && W.harStation('betong') ? 'betong' : id, lv = s.st[eg] | 0;
@@ -187,44 +187,44 @@ function ritaGard(){
     if(lv > 0 || id === 'lager'){
       const v = W.verkLage(eg), jobbar = !!v.pagar, nyss = T.nytt[eg] && T.t - T.nytt[eg] < 0.4 ? 1 - (T.t - T.nytt[eg]) / 0.4 : 0;
       const bild = R.station(eg, Math.max(1, lv), jobbar ? fi : 0);
-      if(nyss){ const sk = 1 - nyss * 0.3; g.save(); g.translate(sx(p.x + 28), sy(p.y + 38)); g.scale(sk, sk); rit(bild, -56, -76); g.restore(); }
-      else ritG(bild, p.x + skak, p.y);
-      if(v.knack > 0) for(let i = 0; i < 3; i++) ritG(R.gnista(i + fi), p.x + 22 + i * 6, p.y + 14 - i * 2);
+      if(nyss){ const sk = 1 - nyss * 0.3; g.save(); g.translate(sx(p.x + 28), sy(p.y + 38)); g.scale(sk, sk); rit(bild, -56, -R.STH * 2); g.restore(); }
+      else ritG(bild, p.x + skak, p.y + 38 - R.STH);
+      if(v.knack > 0) for(let i = 0; i < 3; i++) ritG(R.gnista(i + fi), p.x + 21 + i * 6, p.y + 13 - i * 2);
       // mätaren för delen som görs, och de färdiga delarna i en hög vid dörren
-      if(jobbar && v.tot){ R.matare(g, sx(p.x + 14), sy(p.y - 2), 28, 3, 1 - v.t / v.tot, 'gul'); }
-      v.ut.forEach((T2, i) => { if(i < 4) ritG(R.sak(T2), p.x + 38 + (i & 1) * 4, p.y + 28 - (i >> 1) * 4); });
-      if(v.ko.length) for(let i = 0; i < Math.min(3, v.ko.length); i++) ritG(R.sak(D.DELAR[v.ko[i]].ra), p.x + 4 + i * 3, p.y + 29);
+      if(jobbar && v.tot){ R.matare(g, sx(p.x + 14), sy(p.y - 8), 28, 4, 1 - v.t / v.tot, 'gul'); }
+      v.ut.forEach((T2, i) => { if(i < 4) ritG(R.sak(T2), p.x + 37 + (i & 1) * 5, p.y + 27 - (i >> 1) * 4); });
+      if(v.ko.length) for(let i = 0; i < Math.min(3, v.ko.length); i++) ritG(R.sak(D.DELAR[v.ko[i]].ra), p.x + 3 + i * 4, p.y + 28);
     } else {
       const las = s.niva < D.STATIONER[id].niva;
-      if(s.niva >= D.STATIONER[id].niva - 1) ritG(R.tomPlats(las), p.x, p.y);
-      else { ritG(R.tomPlats(true), p.x, p.y, 0.55); }
+      if(s.niva >= D.STATIONER[id].niva - 1) ritG(R.tomPlats(las), p.x, p.y + 38 - R.STH);
+      else { ritG(R.tomPlats(true), p.x, p.y + 38 - R.STH, 0.55); }
     }
   }
   // kassan
-  ritG(R.kassa(Math.min(6, Math.ceil(Math.log10(S().kassa + 1))), fi >> 2), R.KASSA.x, R.KASSA.y);
+  ritG(R.kassa(Math.min(6, Math.ceil(Math.log10(S().kassa + 1))), fi >> 2), R.KASSA.x, R.KASSA.y - 6);
   // Platschefen när kassan har stått orörd i mer än en timme, en gång per dag (rapporten p5)
   if(s.kassa > 0){ if(!s.kassaSedan) s.kassaSedan = NU(); } else s.kassaSedan = 0;
   const lappDag = s.visat.chefLapp === W.dagId();
   if(!W.platschef() && guideKlar() && s.kassa > 0 && s.kassaSedan && NU() - s.kassaSedan > 3600e3 && (!lappDag || T.chefLapp)){
     if(!lappDag){ s.visat.chefLapp = W.dagId(); T.chefLapp = true; h('erbjudande_visat', { plats: 'kassalapp' }); W.spara(); }
-    const lt = tr(['The Site Manager empties it for you', 'Platschefen tömmer den åt dig']), lw = jamn(Math.min(Wd - 20, bredd(lt, 11, true) + 40)), lx = jamn(Math.min(Wd - lw - 8, sx(R.KASSA.x + 25) - lw / 2)), ly = sy(R.KASSA.y - 4) - 52;
+    const lt = tr(['The Site Manager empties it for you', 'Platschefen tömmer den åt dig']), lw = jamn(Math.min(Wd - 20, bredd(lt, 11, true) + 40)), lx = jamn(Math.min(Wd - lw - 8, sx(R.KASSA.x + 25) - lw / 2)), ly = sy(R.KASSA.y - 9) - 52;
     rit(R.lapp(lw >> 1, 14), lx, ly); rit(R.ikon('platschef'), lx + 2, ly - 2); txt(lt, lx + 34, ly + 14, { size: 11, bold: true, max: lw - 38 });
     yta(lx, ly, lw, 28, () => { spela('klick'); T.chefLapp = false; visaErbj('platschef', 'kassalapp'); }, 'chefslapp');
   } else if(s.kassa <= 0) T.chefLapp = false;
-  if(S().kassa > 0){ const p = Math.abs(Math.sin(T.t * 3)); txt('+' + fmt(T.vis.kassa), sx(R.KASSA.x + 25), sy(R.KASSA.y - 4) - p * 3, { size: 13, bold: true, align: 'center', farg: '#fff0a0', kant: INK }); }
+  if(S().kassa > 0){ const p = Math.abs(Math.sin(T.t * 3)); txt('+' + fmt(T.vis.kassa), sx(R.KASSA.x + 25), sy(R.KASSA.y - 9) - p * 3, { size: 13, bold: true, align: 'center', farg: '#fff0a0', kant: INK }); }
   // betongbilen
-  if(V.bil) ritG(R.betongbil(V.bil.dir, fi), V.bil.x - 16, V.bil.y - 15);
+  if(V.bil) ritG(R.betongbil(V.bil.dir, fi), V.bil.x - 20, V.bil.y - 19);
   // arbetslaget, sorterat uppifrån och ner
   const folk = V.gubbar.map(w => ({ w, y: w.y })).concat(V.kund ? [{ k: V.kund, y: V.kund.y }] : []).sort((a, c) => a.y - c.y);
   for(const f of folk){
-    if(f.k){ const k = f.k; ritG(kundBild(k.i, k.dir, k.lage === 'jubel' ? 'jubel' : k.lage === 'vantar' ? 'kors' : 'gar', Math.floor(k.f)), k.x - 5, k.y - 16);
-      if(k.lage === 'jubel'){ ritG(R.nyckel(), k.x - 4, k.y - 24 - Math.abs(Math.sin(T.t * 6)) * 3); } continue; }
+    if(f.k){ const k = f.k; ritG(kundBild(k.i, k.dir, k.lage === 'jubel' ? 'jubel' : k.lage === 'vantar' ? 'kors' : 'gar', Math.floor(k.f)), k.x - 7, k.y - 20);
+      if(k.lage === 'jubel'){ ritG(R.nyckel(), k.x - 6, k.y - 32 - Math.abs(Math.sin(T.t * 6)) * 3); } continue; }
     const w = f.w, pose = w.bar ? 'bar' : w.fas === 'lastar' ? 'bar' : w.gar ? 'gar' : 'sta';
     if(w.ny > 0){ continue; }
     const karra = w.bar === 'sten' || w.bar === 'grund';
-    ritG(arbetare({ hud: w.utse.hud, hjalm: S().hjalm }, w.dir, karra ? (w.gar ? 'gar' : 'sta') : pose, Math.floor(w.f)), w.x - 5, w.y - 16);
-    if(karra) ritG(skottkarra(w.dir, w.bar), w.x + (w.dir === 2 ? -11 : w.dir === 3 ? 1 : -6), w.y - 7);
-    else if(w.bar) ritG(R.sak(w.bar), w.x - 5, w.y - 22);
+    ritG(arbetare({ hud: w.utse.hud, hjalm: S().hjalm }, w.dir === 1 && !w.gar ? 0 : w.dir, karra ? (w.gar ? 'gar' : 'sta') : pose, Math.floor(w.f)), w.x - 7, w.y - 20);
+    if(karra) ritG(skottkarra(w.dir, w.bar), w.x + (w.dir === 2 ? -19 : w.dir === 3 ? 4 : -8), w.y - 10);
+    else if(w.bar) ritG(R.sak(w.bar), w.x - 6, w.y - 29);
   }
   // damm där en del sattes på plats, flytande texter
   for(const d of V.damm){ const a = (V.t - d.t) / 0.7, i = Math.min(3, Math.floor(a * 4)); ritG(R.damm(i), d.x - 6 - (d.stor ? 6 : 0), d.y - 4, 1 - a); if(d.stor) ritG(R.damm(i), d.x + 2, d.y - 2, 1 - a); }
@@ -232,18 +232,27 @@ function ritaGard(){
   ritaOrderSkylt();
 }
 // skylten över tomten: vad som byggs, för vem och hur långt det har kommit
+const etikett = (o) => o.dag || o.perfekt || o.bradska || (o.onskar && !o.klar);
+function etikettRad(text, cx, y, farg, emax, fargruta){
+  const size = passa(text, emax - 20 - (fargruta ? 20 : 0), 12, 8), tw = bredd(text, size, true), w = jamn(tw + 20 + (fargruta ? 20 : 0)), x = jamn(cx - w / 2);
+  rit(R.bricka(w >> 1, 11), x, y);
+  if(fargruta){ g.fillStyle = INK; g.fillRect(x + 6, y + 4, 14, 14); g.fillStyle = fargruta; g.fillRect(x + 8, y + 6, 10, 10); }
+  txt(text, x + w / 2 + (fargruta ? 8 : 0), y + 10, { size, bold: true, align: 'center', farg });
+}
 function ritaOrderSkylt(){
-  const o = S().order, w = 172, x = jamn(sx(Gm.HUSX) - w / 2), b = W.bygget(o.niva);
-  const min = Math.max(TOPP + 2, W.harStation('kran') ? sy(Gm.BOM + 8) : 0), y = jamn(Math.max(min, sy(Gm.BAS - R.husHojd(b) - 3) - 40 - (o.dag ? 16 : 0)));
+  const o = S().order, w = 172, b = W.bygget(o.niva);
+  const min = Math.max(TOPP + 2, W.harStation('kran') ? sy(Gm.BOM + 8) : 0), vill = sy(Gm.BAS - R.husHojd(b) - 3) - 40 - (etikett(o) ? 24 : 0), uppe = vill < min - 8 && W.harStation('kran'), y = jamn(uppe ? TOPP + 2 : Math.max(min, vill)), x = uppe ? sx(3) : jamn(sx(Gm.HUSX) - w / 2);
   rit(R.bricka(w >> 1, 19), x, y);
-  const namn = tr(D.KUNDER[o.kund]) + ': ' + husNamn(o.niva);
+  let namn = tr(D.KUNDER[o.kund]) + ': ' + husNamn(o.niva);
   const nmax = w - 26 - bredd(W.delar(o).n <= 40 ? tr(['{0}/{1} parts', '{0}/{1} delar'], W.delar(o).k, W.delar(o).n) : '100 %', 12, true);
+  if(bredd(namn, 11, true) > nmax) namn = husNamn(o.niva);   // hellre bara huset än ett avhugget namn
   txt(namn, x + 10, y + 12, { size: passa(namn, nmax, 13, 10), bold: true, farg: o.dag ? '#fff0a0' : KRAM, max: nmax });
   // delarna räknas på skylten (rapporten m2): «2/4 delar», och för stora hus procent
   const dl = W.delar(o), dt = dl.n <= 40 ? tr(['{0}/{1} parts', '{0}/{1} delar'], dl.k, dl.n) : Math.floor(W.andel() * 100) + ' %';
   txt(dt, x + w - 10, y + 12, { size: 12, bold: true, align: 'right', farg: '#fff0a0' });
   R.matare(g, x + 8, y + 24, (w - 16) >> 1, 4, W.andel(), o.klar ? 'gul' : 'gron');
-  if(o.dag) txt(tr(['Today\'s customer: double pay', 'Dagens kund: dubbel betalning']), x + w / 2, y + 44, { size: 11, bold: true, align: 'center', farg: '#fff0a0', kant: INK });
+  const mx = uppe ? x + w + 4 + (Gm.W * 2 - w - 14) / 2 : x + w / 2, ey = uppe ? y + 8 : y + 38, emax = uppe ? Gm.W * 2 - w - 14 : Wd - 12;
+  if(o.dag) etikettRad(tr(['Today\'s customer: double pay', 'Dagens kund: dubbel betalning']), mx, ey, '#fff0a0', emax);
   yta(x, y, w, 38, () => { spela('klick'); oppna('order'); }, 'orderskylt');
 }
 // tryckytorna på gården (läggs först, så att HUD och rutor ligger ovanpå)
@@ -344,11 +353,12 @@ function nagotAttAnstalla(){ const p = W.prisArbetare(); return p != null && S()
 
 // ================= rutorna =================
 let MR = null;
+const HOJ = {};   // listans höjd per ruta, så att rutan inte blir större än innehållet
 function ruta(titel, hojd, o = {}){
   g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, Wd, Hd);
   yta(0, 0, Wd, Hd, () => { if(!o.lasa) stang(); }, 'bakom');
   const w = jamn(Math.min(Wd - 16, 392)), maxH = Hd - ST - SB - 24;
-  const hh = jamn(Math.min(maxH, hojd)), x = jamn((Wd - w) / 2), y = jamn(Math.max(ST + 12, (Hd - hh) / 2));
+  const auto = hojd === Hd && T.ritar !== 'butik' ? HOJ[T.ritar] : 0, hh = jamn(Math.min(maxH, auto || hojd)), x = jamn((Wd - w) / 2), y = jamn(Math.max(ST + 12, (Hd - hh) / 2));
   rit(R.kort(w >> 1, hh >> 1), x, y);
   yta(x, y, w, hh, () => {}, 'ruta');
   txt(titel, x + 14, y + 14, { size: passa(titel, w - 72, 16, 12), bold: true, farg: KRAM, max: w - 70 });
@@ -361,7 +371,8 @@ function rad(x, y, w, ikon, titel, text, knTxt, fn, o = {}){
   rit(R.lapp(w >> 1, hh >> 1, !!o.markera), x, y);
   if(ikon) rit(ikon.getContext ? ikon : R.ikon(ikon), x + 10, y + (hh >> 1) - 16);
   const tx = x + (ikon ? 48 : 12), kbw = knTxt != null ? (o.kbw || 104) : 0, tmax = w - (tx - x) - kbw - 12;
-  txt(titel, tx, text ? y + 16 : y + (hh >> 1), { size: passa(titel, tmax, 14, 11), bold: true, max: tmax });
+  if(text && String(text).length < 14 && bredd(titel, 11, true) > tmax){ const b = txtBryt(titel, tx, y + 14, tmax, { size: 12, bold: true, rad: 14 }); txt(text, tx, y + 18 + b, { size: 12, farg: INK2 }); text = null; }   // lång rubrik på två rader (K4)
+  else txt(titel, tx, text ? y + 16 : y + (hh >> 1), { size: passa(titel, tmax, 14, 11), bold: true, max: tmax });
   if(text){ const ryms = Math.max(1, Math.floor((hh - 40) / 13) + 1); let sz = 12; while(sz > 10 && rader(text, tmax, sz).length > ryms) sz--;
     txtBryt(text, tx, y + 33, tmax, { size: sz, farg: INK2, rad: sz + 1 }); }
   if(knTxt != null) return knapp(x + w - kbw - 6, y + (hh >> 1) - 22, kbw, 44, knTxt, fn, { farg: o.farg || 'gron', av: o.av, varfor: o.varfor, id: o.id || titel + knTxt, ikon: o.kIkon, size: 14, alltid: o.alltid });
@@ -369,7 +380,7 @@ function rad(x, y, w, ikon, titel, text, knTxt, fn, o = {}){
 }
 // lång lista: rullar, tonas ut nedtill och visar «▼ 3 till» (K6)
 function lista(radlista, radH = 76){
-  const Ri = MR.inre, tot = radlista.length * radH;
+  const Ri = MR.inre, tot = radlista.length * radH; HOJ[T.ritar] = tot + Ri.y - MR.y + 14;
   T.smax = Math.max(0, tot - Ri.h); T.scroll = Math.max(0, Math.min(T.smax, T.scroll));
   g.save(); g.beginPath(); g.rect(Ri.x - 6, Ri.y, Ri.w + 12, Ri.h); g.clip();
   const forst = KN.length;
@@ -388,6 +399,9 @@ function ritaModal(m, data, alfa = 1, skala = 1){
   const fore = KN.length, spar = T.mdata; T.mdata = data;
   g.save(); g.globalAlpha = alfa;
   if(skala !== 1){ g.translate(Wd / 2, Hd / 2); g.scale(skala, skala); g.translate(-Wd / 2, -Hd / 2); }
+  T.ritar = m;
+  // första bilden: mät listan osynligt, så att rutan har rätt höjd från början
+  if(T.mattM !== m + T.mT){ T.mattM = m + T.mT; const kn = KN; delete HOJ[m]; g.save(); g.globalAlpha = 0; g.beginPath(); g.rect(0, 0, 0, 0); g.clip(); try { MODALER[m]?.(); } catch { /* ritas om direkt nedanför */ } g.restore(); KN = kn.slice(0, fore); }
   try { MODALER[m]?.(); } catch(e){ console.error(e); }
   g.restore(); T.mdata = spar;
   return fore;
@@ -432,10 +446,10 @@ MODALER.bygg = () => {
 MODALER.station = () => {
   const id = T.mdata.id, st = D.STATIONER[id];
   const gk = id === 'kran' && W.harStation('kran') && !W.guldkran();
-  ruta(tr(st.namn), gk ? 444 : 360);
+  ruta(tr(st.namn), gk ? 410 : 326);
   const Ri = MR.inre;
   rit(R.station(id, Math.max(1, S().st[id] | 0), T.fi, id === 'kran' && W.guldkran()), jamn(Ri.x + Ri.w / 2 - 56), Ri.y + 4);
-  txtBryt(tr(st.text), Ri.x + 4, Ri.y + 96, Ri.w - 8, { size: 13 });
+  txtBryt(tr(st.text), Ri.x + 4, Ri.y + 104, Ri.w - 8, { size: 13 });
   if(gk){ if(!T.mdata.gkSett){ T.mdata.gkSett = 1; h('erbjudande_visat', { plats: 'kranruta' }); } iapRad('guldkran', 'kranruta')(Ri.x, Ri.y + Ri.h - 164, Ri.w); }
   stationRad(id)(Ri.x, Ri.y + Ri.h - 80, Ri.w);
 };
@@ -562,9 +576,9 @@ MODALER.butik = () => {
   } else {
     for(const hj of D.HJALMAR) radlista.push((x, y, w) => {
       const har = s.hjalmar.includes(hj.id), vald = s.hjalm === hj.id;
-      rit(R.lapp(w >> 1, 35, vald), x, y); rit(R.hjalmIkon(hj.id), x + 10, y + 10); rit(arbetare({ hud: 1, hjalm: hj.id }, 0, 'sta', T.fi), x + 46, y + 18);
-      txt(tr(hj.namn), x + 76, y + 24, { size: 14, bold: true, max: w - 190 });
-      if(vald) txt(tr(['The crew wears it', 'Arbetslaget bär den']), x + 76, y + 46, { size: 12, farg: GRON, max: w - 190 });
+      rit(R.lapp(w >> 1, 35, vald), x, y); rit(R.hjalmIkon(hj.id), x + 10, y + 10); rit(arbetare({ hud: 1, hjalm: hj.id }, 0, 'sta', T.fi), x + 44, y + 13);
+      txt(tr(hj.namn), x + 82, y + 24, { size: 14, bold: true, max: w - 190 });
+      if(vald) txt(tr(['The crew wears it', 'Arbetslaget bär den']), x + 82, y + 46, { size: 12, farg: GRON, max: w - 190 });
       if(har && !vald) knapp(x + w - 102, y + 12, 96, 44, tr(['Wear', 'Ta på']), () => { s.hjalm = hj.id; W.spara(); spela('kop'); }, { farg: 'gron', id: 'hv' + hj.id, size: 14 });
       else if(!har && hj.kop) knapp(x + w - 102, y + 12, 96, 44, tr(shop.PRODUKTER[hj.kop].namn), () => { T.flik = 'kop'; if(hj.kop === 'bygglada' && !s.erbj.bygglada) s.erbj.bygglada = NU(); }, { farg: 'gul', id: 'hk' + hj.id, size: 11 });
       else if(!har) knapp(x + w - 102, y + 12, 96, 44, String(hj.bultar), () => { if(s.bultar < hj.bultar){ spela('oj'); toast(tr(['Not enough gold bolts.', 'Inte tillräckligt med guldbultar.']), 'bult'); return; } s.bultar -= hj.bultar; s.hjalmar.push(hj.id); s.hjalm = hj.id; spela('kop'); W.spara(); }, { farg: 'bla', ikon: 'bult', id: 'hb' + hj.id, size: 14 });
@@ -600,7 +614,7 @@ MODALER.fler = () => {
     txt(a.namn, x + 60, y + 29, { size: 14, bold: true, max: w - 160 }); knapp(x + w - 92, y + 7, 86, 44, tr(['Open', 'Öppna']), () => rate.oppnaSpel(a), { farg: 'bla', id: 'fs' + a.id, size: 14 }); }), 64);
 };
 MODALER.kompisar = () => {
-  ruta(tr(['Friends', 'Kompisar']), 560);
+  ruta(tr(['Friends', 'Kompisar']), notis.vanner?.cachad?.()?.vanner?.length ? 560 : 390);
   const Ri = MR.inre, v = notis.vanner, kod = v?.kod?.() || '------';
   txt(tr(['Your code', 'Din kod']), Ri.x + Ri.w / 2, Ri.y + 10, { size: 13, align: 'center', farg: INK2 });
   txt(kod, Ri.x + Ri.w / 2, Ri.y + 38, { size: 28, bold: true, align: 'center' });
@@ -619,7 +633,7 @@ MODALER.kompisar = () => {
 };
 // ---------- dagens gåva (K17: lådan skakas och öppnas innan belöningen flyger) ----------
 MODALER.gava = () => {
-  ruta(tr(['Daily gift', 'Dagens gåva']), 540);
+  ruta(tr(['Daily gift', 'Dagens gåva']), 420);
   const s = S(), Ri = MR.inre, idx = s.dag.index % 7, kan = W.gavaIdag(), oppnas = T.mdata?.oppnas;
   const kw = jamn((Ri.w - 24) / 4), kh = 96;
   D.DAGKORT.forEach((k, i) => {
@@ -679,9 +693,9 @@ function nyttPaNiva(n){
 // ny nivå: låset faller (avtäckning, K18) och sedan kommer det nya med en knapp som använder det (K12)
 MODALER.niva = () => {
   const n = T.mdata.niva, a = T.t - T.mT;
-  ruta(tr(['Level {0}!', 'Nivå {0}!'], n), 520, { lasa: true });
+  ruta(tr(['Level {0}!', 'Nivå {0}!'], n), 268 + 54 * (Math.min(3, nyttPaNiva(n).length) + 1), { lasa: true });
   const Ri = MR.inre;
-  rit(tore('jubel', T.fi >> 1), jamn(Ri.x + Ri.w / 2 - 24), Ri.y + 2);
+  rit(tore('jubel', T.fi >> 1), jamn(Ri.x + Ri.w / 2 - 26), Ri.y + 2);
   if(a < 1.2){ const f = Math.min(1, a / 1.0); rit(R.ikon('las'), jamn(Ri.x + Ri.w / 2 - 16), Ri.y + 80 + f * f * 120, 1 - f * 0.8); return; }
   const th = txtBryt(tr(['The customers now order: {0}!', 'Kunderna beställer nu: {0}!'], husNamn(n)), Ri.x + Ri.w / 2, Ri.y + 84, Ri.w, { size: 15, bold: true, align: 'center' });
   let y = Ri.y + 92 + th;
@@ -694,15 +708,15 @@ MODALER.niva = () => {
   else knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), () => { stang(); bb(); }, { farg: 'gul', id: 'nivok' });
 };
 MODALER.allaKlara = () => {
-  ruta(tr(['The city is built!', 'Staden är byggd!']), 400, { lasa: true });
+  ruta(tr(['The city is built!', 'Staden är byggd!']), 350, { lasa: true });
   const Ri = MR.inre;
-  rit(tore('jubel', T.fi >> 1), jamn(Ri.x + Ri.w / 2 - 24), Ri.y + 2);
+  rit(tore('jubel', T.fi >> 1), jamn(Ri.x + Ri.w / 2 - 26), Ri.y + 2);
   txtBryt(tr(['From a garden shed to a skyscraper: you are the biggest builders in town. Keep building skyscrapers for coins and stars. New cities are coming in an update.', 'Från friggebod till skyskrapa: ni är stadens största byggbolag. Bygg vidare på skyskrapor för mynt och stjärnor. Nya städer kommer i en uppdatering.']), Ri.x + 6, Ri.y + 86, Ri.w - 12, { size: 14 });
   knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), stang, { farg: 'gul', id: 'allaok' });
 };
 MODALER.order = () => {
   const o = S().order, b = W.bygget(o.niva), bh = W.behov(o);
-  ruta(tr(['{0} for {1}', '{0} åt {1}'], husNamn(o.niva), tr(D.KUNDER[o.kund])), 560);
+  ruta(tr(['{0} for {1}', '{0} åt {1}'], husNamn(o.niva), tr(D.KUNDER[o.kund])), 116 + Object.values(bh).filter(Boolean).length * 50 + (['maleri', 'el', 'glas'].some((id, i) => !o.med[['farg', 'el', 'fonster'][i]] && S().niva >= D.STATIONER[id].niva) ? 44 : 0));
   const Ri = MR.inre;
   txtBryt(tr(['Pays {0} coins when the keys are handed over.', 'Betalar {0} mynt när nycklarna lämnas över.'], fmt(W.orderPris(o))) + (o.dag ? ' ' + tr(['Today\'s customer: double pay and two stars.', 'Dagens kund: dubbel betalning och två stjärnor.']) : ''), Ri.x + 4, Ri.y + 10, Ri.w - 8, { size: 13 });
   let y = Ri.y + 54;
@@ -715,10 +729,10 @@ MODALER.order = () => {
   const saknas = [['maleri', 'farg'], ['el', 'el'], ['glas', 'fonster']].filter(([id, T2]) => !o.med[T2] && (T2 === 'farg' ? b.farg : T2 === 'el' ? b.el : b.fonster) && S().niva >= D.STATIONER[id].niva);
   if(saknas.length) txtBryt(tr(['Build {0} and the next houses pay more.', 'Bygg {0} så betalar nästa hus mer.'], saknas.map(([id]) => tr(D.STATIONER[id].namn)).join(', ')), Ri.x + 4, y + 8, Ri.w - 8, { size: 12, farg: INK2 });
 };
-const bildIkon = (T2) => { const c = document.createElement('canvas'); c.width = 16; c.height = 16; c.getContext('2d').drawImage(R.sak(T2), 3, 4); return c; };
+const bildIkon = (T2) => { const c = document.createElement('canvas'); c.width = 16; c.height = 16; c.getContext('2d').drawImage(R.sak(T2), 2, 3); return c; };
 MODALER.valkommen = () => {
   const d = T.mdata, visaChef = d.miste > 0 && !W.platschef();
-  ruta(tr(['Welcome back!', 'Välkommen tillbaka!']), visaChef ? 450 : 340, { lasa: true });
+  ruta(tr(['Welcome back!', 'Välkommen tillbaka!']), visaChef ? 450 : 270, { lasa: true });
   const Ri = MR.inre;
   txtBryt(tr(['The crew kept building while you were away for {0}. The money is in the cash box.', 'Arbetslaget byggde vidare medan du var borta i {0}. Pengarna ligger i kassan.'], W.tidText(d.borta)), Ri.x + 4, Ri.y + 8, Ri.w - 8, { size: 13 });
   rit(R.ikon('kassa'), Ri.x + Ri.w / 2 - 80, Ri.y + 60); txt('+' + fmt(d.fick), Ri.x + Ri.w / 2 - 40, Ri.y + 76, { size: 26, bold: true, farg: '#c8642a' });
@@ -731,22 +745,22 @@ MODALER.valkommen = () => {
 function visaErbj(k, plats){ koa('erbj', { k }); h('erbjudande_visat', { plats: plats || k }); }
 MODALER.erbj = () => {
   const k = T.mdata.k, p = shop.PRODUKTER[k], s = S();
-  ruta(tr(p.namn), 440);
-  const Ri = MR.inre;
-  rit(R.ikon(p.ikon), jamn(Ri.x + Ri.w / 2 - 16), Ri.y + 12);
   const rubrik = { bygglada: tr(['Your first houses are done! A box of tools for a growing firm.', 'Dina första hus är klara! En låda verktyg till en växande firma.']),
     guldkran: tr(['The walls are queuing under the crane! The Gold Crane lifts twice as fast.', 'Väggarna köar under kranen! Guldkranen lyfter dubbelt så fort.']),
     platschef: tr(['Never lose income while you are away.', 'Förlora aldrig intäkter medan du är borta.']),
     byggbolaget: (() => { const kost = W.aktuellaMal().filter(m => m.t === 'station' && !W.malKlart(m)).reduce((a, m) => a + (W.prisStation(m.id) || 0), 0);
       return (kost ? tr(['The workshops for the next level cost about {0} coins. ', 'Verkstäderna till nästa nivå kostar ungefär {0} mynt. '], fmt(kost)) : '') + tr(['With the Big Builder Co. every house pays double, forever.', 'Med Byggbolaget betalar varje hus dubbelt, för alltid.']); })() }[k] || '';
-  const hh = txtBryt(rubrik, Ri.x + 4, Ri.y + 66, Ri.w - 8, { size: 14, bold: true });
-  txtBryt(tr(p.text), Ri.x + 4, Ri.y + 76 + hh, Ri.w - 8, { size: 13, farg: INK2 });
+  const tb = Math.min(Wd - 16, 392) - 40;
+  ruta(tr(p.namn), 262 + rader(rubrik, tb, 14, true).length * 18 + rader(tr(p.text), tb, 13).length * 17 + (k === 'bygglada' ? 24 : 0));
+  const Ri = MR.inre; rit(R.scen(Ri.w >> 1, 50, p.ikon), Ri.x, Ri.y + 2);
+  const hh = txtBryt(rubrik, Ri.x + 4, Ri.y + 122, Ri.w - 8, { size: 14, bold: true });
+  txtBryt(tr(p.text), Ri.x + 4, Ri.y + 130 + hh, Ri.w - 8, { size: 13, farg: INK2 });
   if(k === 'bygglada' && s.erbj.bygglada){ const kvar = (s.erbj.bygglada + 72 * 3600e3 - NU()) / 1000; txt(tr(['Ends in {0}', 'Slutar om {0}'], W.tidText(kvar).replace(/ \d+ min$/, '')), Ri.x + Ri.w / 2, Ri.y + Ri.h - 72, { size: 12, align: 'center', farg: ROD }); }
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, shop.pris(k), () => kopIAP(k, 'erbjudande'), { farg: 'gul', id: 'ekop', ikon: p.ikon });
 };
 MODALER.belon = () => {
   const d = T.mdata;
-  ruta(d.titel, 320, { lasa: true });
+  ruta(d.titel, 290, { lasa: true });
   const Ri = MR.inre;
   rit(R.ikon(d.ikon), jamn(Ri.x + Ri.w / 2 - 16), Ri.y + 16);
   txtBryt(d.text, Ri.x + 6, Ri.y + 74, Ri.w - 12, { size: 14 });
@@ -929,7 +943,7 @@ function loop(){
   g.fillStyle = INK; g.fillRect(0, 0, Wd, TOPP - 2);
   ritaHUD();
   // rutan som stängs tonas ut, den nya skalas in (K16)
-  if(T.ut){ const a = (T.t - T.ut.t) / 0.15; if(a >= 1) T.ut = null; else { const f = KN.length; ritaModal(T.ut.m, T.ut.data, 1 - a, 1 - a * 0.04); KN.length = f; } }
+  if(T.ut){ const a = (T.t - T.ut.t) / 0.15; if(a >= 1) T.ut = null; else { const f = KN.length; T.tonarUt = true; ritaModal(T.ut.m, T.ut.data, 1 - a, 1 - a * 0.04); T.tonarUt = false; KN.length = f; } }
   if(T.modal){ const a = Math.min(1, (T.t - (T.mIn ?? T.mT)) / 0.18), e = 1 - Math.pow(1 - a, 3); KN = KN.filter(k => k.id && k.id.startsWith('nav') && false); ritaModal(T.modal, T.mdata, Math.min(1, a * 1.6), 0.9 + 0.1 * e); }
   ritaGuide();
   // saker som flyger till räknarna, ovanpå allt (K17)
