@@ -1,5 +1,5 @@
 // Construction Tycoon: Builder – appens fasta värden. Självuppdatering: höj VERSION och lägg version.json på Pages.
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 export const APPNAMN = 'Construction Tycoon: Builder';
 export const WEB = 'https://8bitcat.github.io/construction-tycoon-builder/';
 export const APP_STORE_ID = '6850600156';

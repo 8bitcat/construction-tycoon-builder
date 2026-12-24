@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "title": "Safer purchases",
-  "zip": "app-paket/bygg-1.1.1.zip",
-  "sha256": "84cb905ab288cc830a4e3b479e0a2a5a43f5cf0dd7b0868ab757d0528eeedf3f"
+  "version": "1.1.2",
+  "title": "Start your own machine park, a fairer daily gift, and a fix for builds that could get stuck",
+  "zip": "app-paket/bygg-1.1.2.zip",
+  "sha256": "499645c046a2ec3a9ffe826194ad45be698f85c9a024434377d94963134b47ac"
 }
