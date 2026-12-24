@@ -31,66 +31,58 @@ export const BYGGEN = [
 export const MAXNIVA = 10;
 
 // ---------- stationerna på gården ----------
-// niva = nivån då den går att bygga, pris[i] = priset för att gå från nivå i till i+1 (pris[0] = bygga den),
-// tid = sekunder per del på nivå 1 (−15 % per nivå). start = finns från början.
+// niva = nivån då den går att bygga (priserna ligger i balans.js), tid = sekunder per del på nivå 1 (−15 % per nivå). start = finns från början.
 export const STATIONER = {
-  lager:      { niva: 1, start: true, pris: [0, 50, 600, 7000, 90000, 1200000], tid: 0.9, ikon: 'plank', namn: ['Yard store', 'Lagret'],
+  lager:      { niva: 1, start: true, tid: 0.9, ikon: 'plank', namn: ['Yard store', 'Lagret'],
     text: ['Planks, stones and cans. The crew loads faster here.', 'Plank, sten och burkar. Arbetslaget lastar fortare här.'] },
-  snickarbod: { niva: 1, start: true, pris: [0, 80, 900, 9000, 110000, 1500000], tid: 2.2, ikon: 'hammare', namn: ['Carpentry shed', 'Snickarboden'],
+  snickarbod: { niva: 1, start: true, tid: 2.2, ikon: 'hammare', namn: ['Carpentry shed', 'Snickarboden'],
     text: ['Turns planks into walls and roofs.', 'Gör väggar och tak av planken.'] },
-  blandare:   { niva: 1, start: true, pris: [0, 80, 900, 9000, 110000, 1500000], tid: 2.6, ikon: 'blandare', namn: ['Cement mixer', 'Blandaren'],
+  blandare:   { niva: 1, start: true, tid: 2.6, ikon: 'blandare', namn: ['Cement mixer', 'Blandaren'],
     text: ['Mixes stones into concrete for the foundation.', 'Blandar sten till betong för grunden.'] },
-  maleri:     { niva: 2, pris: [250, 1200, 12000, 140000, 1800000, 20000000], tid: 2.0, ikon: 'pensel', namn: ['Paint shop', 'Måleriet'],
+  maleri:     { niva: 2, tid: 2.0, ikon: 'pensel', namn: ['Paint shop', 'Måleriet'],
     text: ['Paint for the finished walls: houses with paint pay more.', 'Färg till de färdiga väggarna: målade hus ger mer betalt.'] },
-  kran:       { niva: 3, pris: [900, 4000, 30000, 300000, 3500000, 40000000], tid: 2.4, ikon: 'kran', namn: ['Tower crane', 'Tornkranen'],
+  kran:       { niva: 3, tid: 2.4, ikon: 'kran', namn: ['Tower crane', 'Tornkranen'],
     text: ['Lifts the walls to the upper floors. Without it the crew carries them up the ladder.', 'Lyfter väggarna till de övre våningarna. Utan den bär arbetslaget upp dem på stegen.'] },
-  el:         { niva: 4, pris: [8000, 30000, 110000, 1200000, 14000000, 150000000], tid: 2.2, ikon: 'blixt', namn: ['Electric workshop', 'Elverkstaden'],
+  el:         { niva: 4, tid: 2.2, ikon: 'blixt', namn: ['Electric workshop', 'Elverkstaden'],
     text: ['Cables and lamps: wired houses pay more.', 'Kablar och lampor: hus med el ger mer betalt.'] },
-  betong:     { niva: 5, pris: [25000, 60000, 500000, 5000000, 60000000, 600000000], tid: 1.6, ikon: 'betongbil', namn: ['Concrete plant', 'Betongstationen'],
+  betong:     { niva: 5, tid: 1.6, ikon: 'betongbil', namn: ['Concrete plant', 'Betongstationen'],
     text: ['The concrete truck pours the foundation itself. No carrying.', 'Betongbilen gjuter grunden själv. Ingen behöver bära.'] },
-  glas:       { niva: 6, pris: [80000, 200000, 1600000, 16000000, 180000000, 2000000000], tid: 2.0, ikon: 'fonster', namn: ['Glass workshop', 'Glasverkstaden'],
+  glas:       { niva: 6, tid: 2.0, ikon: 'fonster', namn: ['Glass workshop', 'Glasverkstaden'],
     text: ['Windows for the big buildings: glazed houses pay more.', 'Fönster till de stora husen: hus med glas ger mer betalt.'] },
-  hiss:       { niva: 7, pris: [400000, 700000, 6000000, 60000000, 700000000, 8000000000], tid: 2.6, ikon: 'hiss', namn: ['Builder\'s lift', 'Bygghissen'],
+  hiss:       { niva: 7, tid: 2.6, ikon: 'hiss', namn: ['Builder\'s lift', 'Bygghissen'],
     text: ['Lifts walls up the side of the building, next to the crane.', 'Lyfter väggar längs husets sida, bredvid kranen.'] },
 };
 export const STATION_MAX = 6;
 export const RAVAROR = { plank: ['Planks', 'Plank'], sten: ['Stones', 'Sten'], burk: ['Paint', 'Färg'], kabel: ['Cable', 'Kabel'], glas: ['Glass', 'Glas'] };
 
 // ---------- arbetslaget ----------
-// arbetare: pris[i] = priset för arbetare nummer i+1 (den första finns från början)
-export const ARBETARE = { max: 8, pris: [0, 60, 450, 3200, 22000, 160000, 1200000, 9000000] };
+// priserna för stationer, arbetare och yrken ligger i balans.js
+export const ARBETARE = { max: 8 };
 // yrkena gör sin station fortare: +30 % per nivå
 export const YRKEN = {
-  snickare:   { niva: 1, station: 'snickarbod', pris: [120, 1100, 11000, 130000], ikon: 'hammare', namn: ['Carpenter', 'Snickare'],
+  snickare:   { niva: 1, station: 'snickarbod', ikon: 'hammare', namn: ['Carpenter', 'Snickare'],
     text: ['Walls and roofs 30% faster per level.', 'Väggar och tak 30 % fortare per nivå.'] },
-  betongare:  { niva: 2, station: 'blandare', pris: [400, 3500, 40000, 450000], ikon: 'blandare', namn: ['Concrete worker', 'Betongarbetare'],
+  betongare:  { niva: 2, station: 'blandare', ikon: 'blandare', namn: ['Concrete worker', 'Betongarbetare'],
     text: ['The foundation 30% faster per level.', 'Grunden 30 % fortare per nivå.'] },
-  malare:     { niva: 2, station: 'maleri', pris: [600, 5000, 60000, 700000], ikon: 'pensel', namn: ['Painter', 'Målare'],
+  malare:     { niva: 2, station: 'maleri', ikon: 'pensel', namn: ['Painter', 'Målare'],
     text: ['Paint 30% faster per level.', 'Färgen 30 % fortare per nivå.'] },
-  kranforare: { niva: 3, station: 'kran', pris: [2000, 18000, 200000, 2400000], ikon: 'kran', namn: ['Crane operator', 'Kranförare'],
+  kranforare: { niva: 3, station: 'kran', ikon: 'kran', namn: ['Crane operator', 'Kranförare'],
     text: ['The crane lifts 30% faster per level.', 'Kranen lyfter 30 % fortare per nivå.'] },
-  elektriker: { niva: 4, station: 'el', pris: [6000, 50000, 600000, 7000000], ikon: 'blixt', namn: ['Electrician', 'Elektriker'],
+  elektriker: { niva: 4, station: 'el', ikon: 'blixt', namn: ['Electrician', 'Elektriker'],
     text: ['Wiring 30% faster per level.', 'Elen 30 % fortare per nivå.'] },
-  glasmastare:{ niva: 6, station: 'glas', pris: [80000, 700000, 8000000, 90000000], ikon: 'fonster', namn: ['Glazier', 'Glasmästare'],
+  glasmastare:{ niva: 6, station: 'glas', ikon: 'fonster', namn: ['Glazier', 'Glasmästare'],
     text: ['Windows 30% faster per level.', 'Fönstren 30 % fortare per nivå.'] },
 };
 export const YRKE_MAX = 4;
 
-// ---------- nivåmålen (för att nå nästa nivå) ----------
-// stj = stjärnor på den här nivån (1 per färdigt hus, 2 för dagens kund), station = stationens nivå,
-// arb = antal arbetare, yrke = yrkets nivå
-export const NIVAER = [
-  null,
-  { mal: [{ t: 'stj', n: 3 }, { t: 'arb', n: 2 }] },
-  { mal: [{ t: 'stj', n: 5 }, { t: 'station', id: 'maleri', n: 1 }, { t: 'station', id: 'snickarbod', n: 2 }] },
-  { mal: [{ t: 'stj', n: 6 }, { t: 'station', id: 'kran', n: 1 }, { t: 'arb', n: 3 }] },
-  { mal: [{ t: 'stj', n: 8 }, { t: 'station', id: 'el', n: 1 }, { t: 'station', id: 'kran', n: 2 }, { t: 'yrke', id: 'snickare', n: 2 }] },
-  { mal: [{ t: 'stj', n: 10 }, { t: 'station', id: 'betong', n: 1 }, { t: 'arb', n: 5 }, { t: 'station', id: 'maleri', n: 3 }] },
-  { mal: [{ t: 'stj', n: 12 }, { t: 'station', id: 'glas', n: 1 }, { t: 'station', id: 'kran', n: 3 }, { t: 'station', id: 'el', n: 2 }] },
-  { mal: [{ t: 'stj', n: 14 }, { t: 'station', id: 'hiss', n: 1 }, { t: 'arb', n: 6 }, { t: 'yrke', id: 'elektriker', n: 2 }] },
-  { mal: [{ t: 'stj', n: 16 }, { t: 'station', id: 'glas', n: 3 }, { t: 'arb', n: 7 }, { t: 'station', id: 'maleri', n: 5 }] },
-  { mal: [{ t: 'stj', n: 18 }, { t: 'station', id: 'kran', n: 5 }, { t: 'yrke', id: 'kranforare', n: 3 }, { t: 'station', id: 'hiss', n: 3 }] },
-  { mal: [{ t: 'stj', n: 20 }, { t: 'arb', n: 8 }, { t: 'station', id: 'lager', n: 6 }] },
+// ---------- maskinparken ----------
+// maskinerna i den ordning de kommer (antalet verktyg står i MASKIN_VID i balans.js). De ställs längs gatan.
+export const MASKINER = [
+  { id: 'truck', namn: ['Forklift', 'Gaffeltruck'] }, { id: 'gravare', namn: ['Mini excavator', 'Minigrävare'] },
+  { id: 'valt', namn: ['Road roller', 'Vält'] }, { id: 'skap', namn: ['Work van', 'Servicebil'] },
+  { id: 'lastare', namn: ['Wheel loader', 'Hjullastare'] }, { id: 'lift', namn: ['Scissor lift', 'Saxlift'] },
+  { id: 'dumper', namn: ['Dump truck', 'Dumper'] }, { id: 'husvagn', namn: ['Site trailer', 'Manskapsvagn'] }, { id: 'elverk', namn: ['Generator', 'Elverk'] },
+  { id: 'kompressor', namn: ['Air compressor', 'Kompressor'] }, { id: 'dronare', namn: ['Camera drone', 'Drönare'] },
 ];
 
 // ---------- kunderna ----------
@@ -152,4 +144,5 @@ export const VECKOBYGGEN = [
   { id: 'tornet', namn: ['The TV Tower', 'TV-tornet'] },
   { id: 'dammen', namn: ['The Dam', 'Dammen'] },
 ];
-export const ETAPPER = [{ hus: 3, b: 10 }, { hus: 8, b: 20 }, { hus: 15, b: 30 }, { hus: 25, b: 50 }, { hus: 40, b: 100 }];
+// bultarna för varje etapp ligger i balans.js
+export const ETAPPER = [{ hus: 3 }, { hus: 8 }, { hus: 15 }, { hus: 25 }, { hus: 40 }];

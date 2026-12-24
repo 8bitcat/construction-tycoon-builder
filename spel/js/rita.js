@@ -338,6 +338,57 @@ export const hissKorg = (last) => bild('hisskorg' + (last ? 1 : 0), 14, 13, (P) 
 // =====================================================================================
 // betongbilen (röd med snurrande trumma), 40×23, vänd med dir 2 (vänster) eller 3 (höger)
 // =====================================================================================
+// maskinparken: maskinerna längs gatan (26 bildpunkter breda, fötterna på nederkanten) och drönaren över tomten
+const GATM = G.GATA + 10;
+export const MASKINPLATS = {
+  truck: { x: 2, y: GATM }, gravare: { x: 29, y: GATM }, valt: { x: 56, y: GATM }, skap: { x: 83, y: GATM }, lastare: { x: 110, y: GATM }, lift: { x: 137, y: GATM }, dumper: { x: 164, y: GATM },
+  husvagn: { x: 1, y: 291 }, elverk: { x: 46, y: 283 }, kompressor: { x: 108, y: 287 }, dronare: { x: 64, y: 58 },
+};
+const hjul = (P, x, y, r) => { klot(P, x, y, r, r, RF.skiffer); P.ellips(x, y, Math.max(0, r - 2), Math.max(0, r - 2), RF.stal[2]); P.px(x - (r > 2 ? 1 : 0), y - (r > 2 ? 1 : 0), RF.stal[0]); };
+const ruta_ = (P, x, y, w, h) => { P.rect(x, y, w, h, RF.glas[1]); P.rect(x, y, w, 1, RF.glas[0]); P.rect(x, y + h - 1, w, 1, RF.glas[2]); P.px(x + 1, y + 1, 0xffffff); };
+const MASK = {
+  truck: [27, 23, (P) => {   // gaffeltruck med en pall tegel på gafflarna
+    P.skugga(13, 21, 12, 1, .3); P.rect(7, 2, 10, 1, RF.skiffer[0]); P.rect(7, 3, 1, 8, RF.skiffer[1]); P.rect(15, 3, 1, 8, RF.skiffer[1]); P.rect(9, 9, 4, 4, RF.skiffer[2]); P.rect(9, 7, 1, 4, RF.skiffer[1]);
+    lada(P, 2, 11, 15, 7, GUL); lada(P, 2, 9, 5, 5, GUL); P.rect(3, 15, 13, 1, GUL[3]); P.rect(3, 12, 3, 1, RF.skiffer[1]);
+    P.rect(18, 2, 2, 17, RF.stal[1]); P.rect(18, 2, 1, 17, RF.stal[0]); P.rect(20, 18, 6, 1, RF.stal[2]); lada(P, 20, 16, 6, 2, TRA); MAT.tegel(P, 20, 11, 6, 5, RF.tegel); P.rect(20, 11, 6, 1, RF.tegel[0]);
+    hjul(P, 5, 18, 2); hjul(P, 14, 18, 2); }],
+  gravare: [27, 24, (P) => {   // minigrävare på band
+    P.skugga(12, 22, 11, 1, .3); lada(P, 1, 17, 16, 5, RF.skiffer); for(let x = 3; x < 16; x += 3){ P.px(x, 18, RF.stal[1]); P.px(x, 20, RF.skiffer[3]); } P.rect(5, 15, 8, 2, RF.skiffer[2]);
+    lada(P, 1, 10, 9, 6, RF.orange); P.rect(2, 12, 4, 1, RF.orange[3]); lada(P, 7, 5, 7, 11, RF.orange); ruta_(P, 8, 7, 5, 5);
+    for(let i = 0; i < 2; i++){ P.linje(13, 13 + i, 19, 4 + i, RF.orange[i ? 2 : 0]); P.linje(19, 4 + i, 23, 12 + i, RF.orange[i ? 2 : 1]); } P.linje(14, 10, 18, 7, RF.stal[0]);
+    P.rect(20, 14, 5, 4, RF.stal[1]); P.rect(20, 14, 5, 1, RF.stal[0]); P.px(20, 18, RF.stal[2]); P.px(22, 18, RF.stal[2]); P.px(24, 18, RF.stal[2]); }],
+  valt: [27, 22, (P) => {   // vält med två trummor
+    P.skugga(13, 20, 12, 1, .3); P.rect(6, 2, 11, 1, RF.gron[0]); P.rect(6, 3, 11, 1, RF.gron[2]); P.rect(7, 4, 1, 7, RF.skiffer[1]); P.rect(15, 4, 1, 7, RF.skiffer[1]); P.rect(10, 8, 4, 3, RF.skiffer[2]); P.rect(9, 6, 1, 4, RF.skiffer[2]);
+    lada(P, 4, 10, 18, 6, RF.gron); P.rect(5, 14, 16, 1, RF.gron[3]); P.rect(18, 11, 3, 2, 0xfff2a8);
+    for(const x of [5, 20]){ klot(P, x, 16, 4, 4, RF.stal); P.ellips(x, 16, 1, 1, RF.stal[3]); } }],
+  skap: [27, 22, (P) => {   // servicebil med stege på taket
+    P.skugga(13, 20, 12, 1, .3); P.rect(2, 2, 15, 1, TRA[0]); P.rect(2, 4, 15, 1, TRA[2]); for(let x = 3; x < 17; x += 3) P.rect(x, 3, 1, 1, TRA[1]);
+    lada(P, 1, 5, 18, 12, RF.bla); lada(P, 18, 9, 7, 8, RF.bla); P.linje(18, 8, 22, 9, RF.bla[0]); ruta_(P, 19, 10, 4, 3); P.rect(1, 13, 24, 1, VIT[0]); P.rect(5, 7, 7, 4, VIT[0]); P.rect(6, 8, 2, 2, RF.orange[1]); P.rect(9, 9, 2, 1, RF.skiffer[1]); P.rect(15, 6, 1, 9, RF.bla[2]); P.px(24, 14, 0xfff2a8);
+    hjul(P, 6, 17, 3); hjul(P, 19, 17, 3); }],
+  lastare: [27, 23, (P) => {   // hjullastare med full skopa
+    P.skugga(13, 21, 12, 1, .3); lada(P, 1, 9, 10, 7, GUL); P.rect(2, 11, 4, 1, GUL[3]); P.rect(2, 13, 4, 1, GUL[3]); lada(P, 8, 3, 8, 12, GUL); ruta_(P, 9, 5, 6, 5); P.rect(3, 6, 1, 3, RF.skiffer[1]);
+    for(let i = 0; i < 2; i++) P.linje(14, 13 + i, 20, 15 + i, GUL[i + 1]); klot(P, 22, 13, 3, 2, SAND); P.rect(19, 14, 7, 4, RF.stal[1]); P.rect(19, 14, 7, 1, RF.stal[0]); P.rect(20, 18, 6, 1, RF.stal[2]);
+    hjul(P, 5, 17, 3); hjul(P, 15, 17, 3); }],
+  lift: [25, 29, (P) => {   // saxlift, halvt uppfälld
+    P.skugga(12, 27, 10, 1, .3); P.ram(3, 2, 18, 7, GUL[1]); P.rect(3, 2, 18, 1, GUL[0]); P.rect(9, 3, 1, 6, GUL[2]); P.rect(15, 3, 1, 6, GUL[2]); lada(P, 2, 8, 20, 3, RF.stal);
+    for(let k = 0; k < 2; k++){ const y = 11 + k * 5; for(let i = 0; i < 2; i++){ P.linje(4 + i, y, 18 + i, y + 5, ROD[i + 1]); P.linje(18 + i, y, 4 + i, y + 5, ROD[i + 1]); } P.px(11, y + 2, RF.stal[0]); P.px(12, y + 2, RF.stal[0]); }
+    lada(P, 2, 21, 20, 4, ROD); hazard(P, 3, 23, 18, 1); hjul(P, 5, 25, 2); hjul(P, 18, 25, 2); }],
+  dumper: [27, 23, (P) => {   // dumper med ett lass sten
+    P.skugga(13, 21, 12, 1, .3); for(const [x, y, r] of [[5, 7, 2], [9, 5, 3], [14, 7, 2]]) klot(P, x, y, r, r, STEN);
+    for(let j = 0; j < 8; j++) P.rect(1 + (j >> 1), 8 + j, 17 - (j >> 1), 1, j === 0 ? RF.orange[0] : j > 5 ? RF.orange[2] : RF.orange[1]); for(let x = 5; x < 17; x += 4) P.rect(x, 9, 1, 6, RF.orange[2]);
+    lada(P, 18, 5, 7, 12, RF.orange); ruta_(P, 20, 7, 4, 4); P.rect(4, 16, 20, 1, RF.skiffer[2]); P.px(24, 14, 0xfff2a8); hjul(P, 6, 17, 3); hjul(P, 20, 17, 3); }],
+  husvagn: [27, 22, (P) => {   // manskapsvagn på hjul
+    P.skugga(13, 20, 11, 1, .3); P.rect(2, 2, 22, 2, VIT[0]); P.rect(2, 4, 22, 1, VIT[2]); MAT.panel(P, 2, 5, 22, 11, RF.falu); P.rect(2, 5, 1, 11, RF.falu[0]); P.rect(2, 15, 22, 1, RF.falu[2]);
+    fonster(P, 5, 7, 6, 5, { glas: 1, ljus: 1 }); P.rect(15, 6, 6, 10, VIT[0]); P.rect(16, 7, 4, 9, RF.gron[2]); P.px(19, 11, GUL[1]); P.rect(0, 16, 3, 1, RF.skiffer[1]); hjul(P, 8, 17, 2); }],
+  elverk: [19, 14, (P) => {   // elverk med kabel
+    P.skugga(8, 12, 7, 1, .3); lada(P, 1, 3, 15, 8, RF.gron); P.rect(3, 5, 5, 4, RF.skiffer[2]); for(let y = 5; y < 9; y += 2) P.rect(3, y, 5, 1, RF.skiffer[0]); P.rect(10, 5, 4, 3, GUL[1]); P.px(11, 5, RF.skiffer[3]); P.px(12, 6, RF.skiffer[3]); P.px(11, 7, RF.skiffer[3]); P.rect(13, 1, 2, 2, RF.stal[2]); P.rect(2, 11, 3, 1, RF.skiffer[1]); P.rect(12, 11, 3, 1, RF.skiffer[1]); P.linje(16, 9, 17, 11, RF.orange[1]); }],
+  kompressor: [21, 16, (P) => {   // kompressor med slang
+    P.skugga(10, 14, 8, 1, .3); klot(P, 9, 8, 7, 4, RF.bla); P.rect(4, 5, 9, 1, RF.bla[0]); lada(P, 5, 1, 7, 4, RF.stal); P.px(14, 3, RF.stal[0]); P.ellips(14, 4, 1, 1, VIT[0]); P.linje(15, 9, 18, 12, RF.orange[2]); hjul(P, 5, 12, 2); P.rect(13, 11, 1, 3, RF.skiffer[1]); }],
+  dronare: [21, 12, (P, fi) => {   // kameradrönare, propellrarna snurrar
+    const v = fi & 1; P.linje(3, 4, 9, 6, RF.stal[2]); P.linje(17, 4, 11, 6, RF.stal[2]); lada(P, 6, 4, 9, 4, VIT); P.rect(8, 5, 5, 1, RF.orange[1]); P.rect(9, 8, 3, 2, RF.skiffer[1]); P.px(10, 9, RF.glas[0]); P.rect(2, 4, 2, 2, RF.skiffer[1]); P.rect(17, 4, 2, 2, RF.skiffer[1]);
+    for(const x of [3, 17]) P.rect(x - (v ? 2 : 1), 2, v ? 5 : 3, 1, v ? RF.stal[0] : RF.stal[2]); }],
+};
+export const maskin = (id, fi = 0) => { const [w, h, fn] = MASK[id], f = id === 'dronare' ? fi & 1 : 0; return bild(`mask_${id}_${f}`, w, h, (P) => fn(P, f)); };
 export const betongbil = (dir, fi) => bild(`bbil${dir}_${fi & 7}`, 40, 24, (P) => {
   const Q = A.Pix(40, 24);
   P.skugga(20, 21, 18, 1, .3);

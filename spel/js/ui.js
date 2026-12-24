@@ -11,6 +11,7 @@ import * as notis from './notify.js';
 import { startaUppdatering } from './appupdate.js';
 import { vakna, spela, spelaMusik, ljudVal, sattLjud } from './ljud.js';
 import { VERSION, APPNAMN, STATS_APP } from './config.js';
+import { VERKTYG, MASKIN_VID } from './balans.js';
 
 const cv = document.getElementById('spel'), g = cv.getContext('2d');
 const Gm = R.G, Q = new URLSearchParams(location.search);
@@ -25,7 +26,7 @@ const husNamn = (n = S().order?.niva || S().niva) => tr(D.BYGGEN[n].namn);
 let Wd = 390, Hd = 844, DPR = 2, ST = 47, SB = 34, OX = 0, Y0 = 120, TOPP = 110, BOTT = 700, NAVY = 760, MALY = 716;
 const T = { t: 0, fi: 0, cam: 0, maxCam: 0, modal: null, mdata: null, mT: 0, ut: null, ko: [], scroll: 0, smax: 0, flik: 'kop', toast: null,
   konf: [], flyg: [], studs: {}, vis: { mynt: 0, bultar: 0, kassa: 0 }, hall: {}, skak: {}, nytt: {}, tryck: null, guideMal: null,
-  paus: false, sessionStart: NU(), sagtSaknar: false, avtack: 0, moln: [[10, 12], [112, 47], [58, 77]] };
+  paus: false, sessionStart: NU(), erbjPass: null, avtack: 0, moln: [[10, 12], [112, 47], [58, 77]] };
 const saDiv = document.createElement('div');
 saDiv.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden';
 document.body.appendChild(saDiv);
@@ -138,9 +139,10 @@ W.nar((n, d) => {
   }
   else if(n === 'uppgraderat'){ spela('kop'); T.nytt[d] = T.t; }
   else if(n === 'anstallt'){ spela('kop'); }
+  else if(n === 'verktyg'){ if(d == null) spela('kop'); else nyMaskin(d); }
   else if(n === 'uppdragKlart'){ toast(tr(['Mission complete! Collect the bolts from Uncle Tore.', 'Uppdraget är klart! Hämta bultarna hos farbror Tore.']), 'uppdrag'); }
-  else if(n === 'uppdragBonus'){ toast(tr(['All three missions done: +25 gold bolts!', 'Alla tre uppdragen klara: +25 guldbultar!']), 'bult'); }
-  else if(n === 'kranKo'){ if(guideKlar() && !S().erbj.guldkranVisad && S().sessioner >= 2){ S().erbj.guldkranVisad = NU(); visaErbj('guldkran', 'kranko'); } }
+  else if(n === 'uppdragBonus'){ toast(tr(['All three missions done: +{0} gold bolts!', 'Alla tre uppdragen klara: +{0} guldbultar!'], W.regler().uppdragBonus), 'bult'); }
+  else if(n === 'kranKo'){ if(guideKlar() && !S().erbj.guldkranVisad && S().sessioner >= 2 && farErbjuda('guldkran')){ S().erbj.guldkranVisad = NU(); visaErbj('guldkran', 'kranko'); } }
   else if(n === 'rusning'){ spela('fanfar'); konfetti(40); }
   else if(n === 'bradskaKlar'){ if(d){ toast(tr(['Just in time! The customer pays triple.', 'Precis i tid! Kunden betalar tre gånger så mycket.']), 'klocka'); konfetti(50); h('bradska_i_tid'); } else h('bradska_for_sent'); }
 });
@@ -261,13 +263,14 @@ function ritaGard(){
   // Platschefen när kassan har stått orörd i mer än en timme, en gång per dag (rapporten p5)
   if(s.kassa > 0){ if(!s.kassaSedan) s.kassaSedan = NU(); } else s.kassaSedan = 0;
   const lappDag = s.visat.chefLapp === W.dagId();
-  if(!W.platschef() && guideKlar() && s.kassa > 0 && s.kassaSedan && NU() - s.kassaSedan > 3600e3 && (!lappDag || T.chefLapp)){
-    if(!lappDag){ s.visat.chefLapp = W.dagId(); T.chefLapp = true; h('erbjudande_visat', { plats: 'kassalapp' }); W.spara(); }
+  if(!W.platschef() && guideKlar() && s.kassa > 0 && s.kassaSedan && NU() - s.kassaSedan > 3600e3 && (lappDag ? T.chefLapp : farErbjuda('platschef'))){
+    if(!lappDag){ markErbj('platschef'); s.visat.chefLapp = W.dagId(); T.chefLapp = true; h('erbjudande_visat', { plats: 'kassalapp' }); W.spara(); }
     const lt = tr(['The Site Manager empties it for you', 'Platschefen tömmer den åt dig']), lw = jamn(Math.min(Wd - 20, bredd(lt, 11, true) + 40)), lx = jamn(Math.min(Wd - lw - 8, sx(R.KASSA.x + 25) - lw / 2)), ly = sy(R.KASSA.y - 9) - 52;
     rit(R.lapp(lw >> 1, 14), lx, ly); rit(R.ikon('platschef'), lx + 2, ly - 2); txt(lt, lx + 34, ly + 14, { size: 11, bold: true, max: lw - 38 });
-    yta(lx, ly, lw, 28, () => { spela('klick'); T.chefLapp = false; visaErbj('platschef', 'kassalapp'); }, 'chefslapp');
+    yta(lx, ly, lw, 28, () => { spela('klick'); T.chefLapp = false; koa('erbj', { k: 'platschef' }); }, 'chefslapp');
   } else if(s.kassa <= 0) T.chefLapp = false;
   if(S().kassa > 0){ const p = Math.abs(Math.sin(T.t * 3)); txt('+' + fmt(T.vis.kassa), sx(R.KASSA.x + 25), sy(R.KASSA.y - 9) - p * 3, { size: 13, bold: true, align: 'center', farg: '#fff0a0', kant: INK }); }
+  ritaMaskiner();
   // betongbilen
   if(V.bil) ritG(R.betongbil(V.bil.dir, fi), V.bil.x - 20, V.bil.y - 19);
   // arbetslaget, sorterat uppifrån och ner
@@ -295,6 +298,13 @@ function ritaGard(){
   for(const d of V.damm){ const a = (V.t - d.t) / 0.7, i = Math.min(3, Math.floor(a * 4)); ritG(R.damm(i), d.x - 6 - (d.stor ? 6 : 0), d.y - 4, 1 - a); if(d.stor) ritG(R.damm(i), d.x + 2, d.y - 2, 1 - a); }
   for(const f of V.flyt){ const a = (V.t - f.t) / 1.4; txt(f.text, sx(f.x), sy(f.y) - a * 26, { size: 13, bold: true, align: 'center', farg: '#fff0a0', kant: INK }); }
   ritaOrderSkylt();
+}
+// maskinparken längs gatan; drönaren svävar över tomten
+function ritaMaskiner(){
+  const n = W.antalMaskiner();
+  for(const i of D.MASKINER.map((_, i) => i).filter(i => i < n).sort((a, b) => R.MASKINPLATS[D.MASKINER[a].id].y - R.MASKINPLATS[D.MASKINER[b].id].y)){ const id = D.MASKINER[i].id, pl = R.MASKINPLATS[id], b = R.maskin(id, T.fi), a = T.nytt['m_' + id] ? Math.min(1, (T.t - T.nytt['m_' + id]) / 0.5) : 1, luft = id === 'dronare';
+    const dx = luft ? Math.round(Math.sin(T.t * 0.5) * 22) : 0, dy = luft ? Math.round(Math.sin(T.t * 1.7) * 3) : 0;
+    ritG(b, pl.x + dx - (luft ? 0 : Math.round((1 - a) * (1 - a) * 60)), pl.y + dy - b.height, luft ? a : 1); }
 }
 // skylten över tomten: vad som byggs, för vem och hur långt det har kommit
 const etikett = (o) => o.dag || o.perfekt || o.bradska || (o.onskar && !o.klar);
@@ -379,8 +389,8 @@ function ritaHUD(){
   knapp(gx, y, gw, 52, '', () => oppna('gava'), { ikon: 'gava', farg: W.gavaIdag() ? 'gul' : 'natt', id: 'hudgava' });
   txt(tr(['Gift', 'Gåva']), gx + gw / 2, y + 44, { size: 10, bold: true, align: 'center', farg: W.gavaIdag() ? INK : KRAM, max: gw - 4 });
   if(W.gavaIdag() && guideKlar()) rit(R.prick(), gx + gw - 12, y - 4);
-  // dagar i rad: en bricka med en liten stjärna bredvid talet, inget ovanpå talet (rapporten u1)
-  if(s.dag.svit >= 2){ const st = String(Math.min(99, s.dag.svit)), tw = bredd(st, 12, true), bw2 = jamn(tw + 30), bx2 = gx - 6, by2 = y - 8;
+  // hämtade gåvor: en bricka med en liten stjärna bredvid talet. Den går aldrig ner, inte heller efter en missad dag.
+  if(s.dag.index >= 2){ const st = String(Math.min(99, s.dag.index)), tw = bredd(st, 12, true), bw2 = jamn(tw + 30), bx2 = gx - 6, by2 = y - 8;
     g.fillStyle = INK; g.fillRect(bx2, by2, bw2, 20); g.fillStyle = '#f08a3c'; g.fillRect(bx2 + 2, by2 + 2, bw2 - 4, 16);
     rit(R.smaStjarna(), bx2 + 4, by2 + 3); txt(st, bx2 + 22, by2 + 10, { size: 12, bold: true, farg: KRAM }); }
   // tidsrusningen
@@ -496,6 +506,22 @@ function stationRad(id){
     if(!guideKlar() && id === T.guideStation) T.guideMal = k;
   };
 }
+// maskinparken: ett verktyg i taget, lite mer betalt för alla hus, och en ny maskin vid gatan ibland
+function maskinRad(){
+  return (x, y, w) => {
+    const s = S(), n = s.verktyg | 0, p = W.prisVerktyg(), m = W.antalMaskiner(), max = VERKTYG.max, titel = tr(['Machine park · {0}/{1}', 'Maskinparken · {0}/{1}'], n, max);
+    const nasta = D.MASKINER[m], text = nasta ? tr(['Every tool makes all houses pay 1% more. {0} at {1} tools.', 'Varje verktyg ger 1 % mer betalt för alla hus. {0} vid {1} verktyg.'], tr(nasta.namn), MASKIN_VID[m]) : tr(['Every tool makes all houses pay 1% more. All machines are here!', 'Varje verktyg ger 1 % mer betalt för alla hus. Alla maskiner är här!']);
+    if(p == null) return rad(x, y, w, 'bock', titel, tr(['Fully upgraded.', 'Fullt utbyggd.']), null, null);
+    const kort = s.mynt < p;
+    rad(x, y, w, 'maskin', titel, kort ? saknasText(p) : text, fmt(p), () => W.kopVerktyg(), { kIkon: 'mynt', id: 'verktyg', av: kort, varfor: () => visaSaknar(p, 'verktyg', tr(['A new tool', 'Ett nytt verktyg'])) });
+  };
+}
+function nyMaskin(i){
+  const m = D.MASKINER[i], pl = R.MASKINPLATS[m.id]; if(!m || !pl) return;
+  spela('fanfar'); T.nytt['m_' + m.id] = T.t; T.camMal = m.id === 'dronare' ? 0 : T.maxCam;
+  konfetti(40, sx(pl.x + 13), sy(pl.y - 10)); V.damm.push({ x: pl.x + 6, y: pl.y, t: V.t, stor: true }, { x: pl.x + 20, y: pl.y, t: V.t + 0.1, stor: true });
+  toast(tr(['New machine: {0}!', 'Ny maskin: {0}!'], tr(m.namn)), 'maskin'); h('maskin', { plats: m.id });
+}
 // en ny verkstad: rutan stängs och kameran glider dit, så att dammet och konfettin syns (rapporten m6/a3)
 function visaPaGarden(id){
   const p = R.PLATS[id === 'betong' ? 'blandare' : id], yb = p ? p.y + 19 : Gm.BAS - 40;
@@ -513,6 +539,7 @@ MODALER.bygg = () => {
   const ordning = [...ids.filter(id => !last(id) && malet(id)), ...ids.filter(id => !last(id) && !malet(id))], lasta = ids.filter(last);
   const rl = [];
   for(const id of ordning){ rl.push(stationRad(id)); if(id === 'kran' && W.harStation('kran') && !W.guldkran()) rl.push(iapRad('guldkran', 'bygg')); }
+  if(W.verktygOppen()) rl.splice(ordning.filter(malet).length, 0, maskinRad());   // direkt efter målen
   if(lasta.length) rl.push(lastaRad(lasta.map(id => tr(D.STATIONER[id].namn)), D.STATIONER[lasta[0]].niva));
   lista(rl);
 };
@@ -553,8 +580,8 @@ MODALER.personal = () => {
 function visaSaknar(p, plats, vad){
   h('pengar_racker_inte', { plats });
   // Mynthögen visas högst en gång per speltillfälle; valet görs när rutan öppnas så att knappen står kvar (rapporten u2/p1)
-  const s = S(), visaKop = guideKlar() && !T.sagtSaknar && s.sessioner >= 2;
-  if(visaKop){ T.sagtSaknar = true; h('erbjudande_visat', { plats: 'saknar' }); }
+  const s = S(), visaKop = guideKlar() && s.sessioner >= 2 && farErbjuda('mynthog');
+  if(visaKop){ markErbj('mynthog'); h('erbjudande_visat', { plats: 'saknar' }); }
   oppna('saknar', { p, plats, vad, visaKop, tillbaka: T.modal, tbData: T.mdata });
 }
 MODALER.saknar = () => {
@@ -590,7 +617,7 @@ MODALER.uppdrag = () => {
     if(krav && !W.harStation(krav)) return rad(x, y, w, 'las', W.uppdragText(u), tr(['Needs: {0}', 'Kräver: {0}'], tr(D.STATIONER[krav].namn)), tr(['Go there', 'Gå dit']), () => oppna('station', { id: krav }), { farg: 'natt', id: 'upp' + i, kbw: 96 });
     rad(x, y, w, klar ? 'stjarna' : 'uppdrag', W.uppdragText(u), `${fmt(u.v)} / ${fmt(u.n)}`, '+' + u.b, () => { if(W.taUppdrag(i)){ spela('gava'); flygTill('bult', x + w - 50, y + 30, 4, 'bultar'); } }, { av: !klar, varfor: () => toast(tr(['Not done yet.', 'Inte klart än.']), 'uppdrag'), farg: 'gul', kIkon: 'bult', id: 'upp' + i, kbw: 96, markera: klar });
   }));
-  radlista.push((x, y, w) => txt(s.uppdrag.bonus ? tr(['Bonus collected: +25 bolts', 'Bonusen hämtad: +25 bultar']) : tr(['All three: +25 bolts', 'Alla tre: +25 bultar']), x + w / 2, y + 30, { size: 13, bold: true, align: 'center', farg: s.uppdrag.bonus ? GRON : INK2 }));
+  radlista.push((x, y, w) => txt(s.uppdrag.bonus ? tr(['Bonus collected: +{0} bolts', 'Bonusen hämtad: +{0} bultar'], W.regler().uppdragBonus) : tr(['All three: +{0} bolts', 'Alla tre: +{0} bultar'], W.regler().uppdragBonus), x + w / 2, y + 30, { size: 13, bold: true, align: 'center', farg: s.uppdrag.bonus ? GRON : INK2 }));
   // veckobygget
   const v = W.vecka(), vb = W.veckobygget(), e = D.ETAPPER[v.tagna];
   radlista.push((x, y, w) => { txt(tr(['This week\'s mega build: {0}', 'Veckans jättebygge: {0}'], tr(vb.namn)), x + 4, y + 22, { size: 14, bold: true, max: w - 8 });
@@ -598,13 +625,14 @@ MODALER.uppdrag = () => {
   D.ETAPPER.forEach((et, i) => radlista.push((x, y, w) => {
     const klar = i < v.tagna, nu = i === v.tagna, kan = nu && v.hus >= et.hus;
     rad(x, y, w, klar ? 'bock' : nu ? 'vecka' : 'las', tr(['Stage {0}: {1} houses', 'Etapp {0}: {1} hus'], i + 1, et.hus), klar ? tr(['Done', 'Klar']) : `${fmt(Math.min(v.hus, et.hus))} / ${et.hus}`,
-      klar ? null : '+' + et.b, () => { const r = W.taEtapp(); if(r){ spela('fanfar'); konfetti(50); flygTill('bult', x + w - 50, y + 30, 5, 'bultar'); h('etapp', { plats: 'etapp' + (i + 1) }); } },
+      klar ? null : '+' + W.etappBultar(i), () => { const r = W.taEtapp(); if(r){ spela('fanfar'); konfetti(50); flygTill('bult', x + w - 50, y + 30, 5, 'bultar'); h('etapp', { plats: 'etapp' + (i + 1) }); } },
       { farg: 'gul', kIkon: 'bult', av: !kan, id: 'etapp' + i, kbw: 96, markera: kan, varfor: () => toast(tr(['{0} more houses this week.', '{0} hus till i veckan.'], et.hus - v.hus), 'hus') });
   }));
   lista(radlista);
 };
 // ---------- butiken (K24: erbjudandet överst, sedan det bästa köpet, paketen och mynten sist) ----------
-const startpaketAktivt = () => { const s = S(); return !!s.erbj.bygglada && !s.ager.bygglada && NU() - s.erbj.bygglada < 72 * 3600e3; };
+// Bygglådan ligger alltid i butiken, utan nedräkning. Pricken visas tills spelaren har sett den där.
+const startpaketAktivt = () => { const s = S(); return !!s.erbj.bygglada && !s.ager.bygglada && !s.erbj.butikSedd; };
 async function kopIAP(k, plats){
   const r = await shop.kop(k, plats);
   if(r === 'ok'){ spela('kop'); konfetti(80); oppna('belon', { ikon: shop.PRODUKTER[k].ikon, titel: tr(['Thank you!', 'Tack!']), text: tr(shop.PRODUKTER[k].text), anvand: k }); W.spara(); }
@@ -618,8 +646,8 @@ function iapRad(k, plats = 'butik'){
   return (x, y, w) => {
     const s = S(), p = shop.PRODUKTER[k], ag = p.once && s.ager[k];
     rad(x, y, w, p.ikon, tr(p.namn), tr(p.text), ag ? '' : shop.pris(k), () => kopIAP(k, plats), { kIkon: ag ? 'bock' : null, farg: ag ? 'gra' : 'gul', av: ag, id: 'iap' + k, h: 76, kbw: 96 });
-    if(p.marke && !ag){ const mt = k === 'bygglada' && s.erbj.bygglada ? tr(['{0} left', '{0} kvar'], W.tidText((s.erbj.bygglada + 72 * 3600e3 - NU()) / 1000).replace(/ \d+ min$/, '')) : tr(p.marke), mw = jamn(Math.min(110, bredd(mt, 11, true) + 14)), mx = x + w - 8 - mw;
-      g.fillStyle = INK; g.fillRect(mx - 2, y + 2, mw + 4, 18); g.fillStyle = k === 'guldkran' ? '#e8604c' : k === 'byggbolaget' ? '#4f7fa8' : '#f08a3c'; g.fillRect(mx, y + 4, mw, 14);
+    if(p.marke && !ag){ const mt = tr(p.marke), mw = jamn(Math.min(110, bredd(mt, 11, true) + 14)), mx = x + w - 8 - mw;
+      g.fillStyle = INK; g.fillRect(mx - 2, y + 2, mw + 4, 18); g.fillStyle = '#4f7fa8'; g.fillRect(mx, y + 4, mw, 14);
       txt(mt, mx + mw / 2, y + 11, { size: 11, bold: true, farg: KRAM, align: 'center', max: mw - 4 }); }
   };
 }
@@ -635,16 +663,16 @@ MODALER.butik = () => {
   MR.inre = { x: Ri.x, y: Ri.y + 52, w: Ri.w, h: Ri.h - 52 };
   const radlista = [];
   if(T.flik === 'kop'){
-    if(startpaketAktivt() || s.ager.bygglada || Q.has('allakop')) radlista.push(iapRad('bygglada'));
-    for(const k of ['byggbolaget', 'guldkran', 'platschef', 'mynthog']) radlista.push(iapRad(k));
+    if(startpaketAktivt()) s.erbj.butikSedd = 1;
+    for(const k of ['bygglada', 'byggbolaget', 'guldkran', 'platschef', 'mynthog']) radlista.push(iapRad(k));
     radlista.push((x, y, w) => { knapp(x, y + 14, w, 46, tr(['Restore purchases', 'Återställ köp']), aterstallKop, { farg: 'natt', ikon: 'aterstall', id: 'aterstall', size: 14 }); });
     radlista.push((x, y, w) => txtBryt(tr(['One-time purchases, no subscriptions and no ads. Purchases follow your Apple account.', 'Engångsköp, inga prenumerationer och ingen reklam. Köpen följer ditt Apple-konto.']), x + 4, y + 12, w - 8, { size: 12, farg: INK2 }));
   } else if(T.flik === 'bultar'){
     radlista.push(iapRad('bultficka'));
     radlista.push((x, y, w) => { const har = s.rusningar > 0;
       rad(x, y, w, 'rusning', tr(['Time rush', 'Tidsrusning']), tr(['10 minutes of double pay and faster workshops.', '10 minuter med dubbel betalning och snabbare verkstäder.']), har ? tr(['Use ({0})', 'Använd ({0})'], s.rusningar) : '30', () => { if(W.startaRusning(har)){ spela('kop'); h('rusning'); stang(); } }, { farg: har ? 'gron' : 'bla', kIkon: har ? null : 'bult', id: 'rusning', h: 76, kbw: 104 }); });
-    const m = Math.max(300, Math.round((s.takt || W.bygget().pris) * 30));
-    radlista.push(bultVara('mynt', tr(['{0} coins', '{0} mynt'], fmt(m)), tr(['About half an hour of building.', 'Ungefär en halvtimmes bygge.']), 50, () => { s.mynt += m; spela('kassa'); h('vaxla'); flygTill('mynt', Wd / 2, Hd / 2, 6); }, 'vaxla'));
+    const m = W.vaxlaMynt();
+    radlista.push(bultVara('mynt', tr(['{0} coins', '{0} mynt'], fmt(m)), tr(['About {0} minutes of building.', 'Ungefär {0} minuters bygge.'], W.regler().vaxlaMin), W.VAXLA_BULTAR, () => { s.mynt += m; spela('kassa'); h('vaxla'); flygTill('mynt', Wd / 2, Hd / 2, 6); }, 'vaxla'));
     radlista.push(iapRad('mynthog'));
   } else {
     for(const hj of D.HJALMAR) radlista.push((x, y, w) => {
@@ -654,7 +682,7 @@ MODALER.butik = () => {
       if(vald) txt(tr(['The crew wears it', 'Arbetslaget bär den']), x + 82, y + 46, { size: 12, farg: GRON, max: w - 190 });
       if(har && !vald) knapp(x + w - 102, y + 12, 96, 44, tr(['Wear', 'Ta på']), () => { s.hjalm = hj.id; W.spara(); spela('kop'); }, { farg: 'gron', id: 'hv' + hj.id, size: 14 });
       else if(!har && hj.handelse){ const hd = D.HANDELSER.find(x => x.id === hj.handelse); knapp(x + w - 102, y + 12, 96, 44, tr(hd.namn), () => { if(W.handelse()?.id === hd.id) oppna('handelse'); else toast(tr(['Win it in the {0} event in January.', 'Vinn den i {0} i januari.'], tr(hd.namn)), 'hjalm'); }, { farg: 'natt', id: 'hh' + hj.id, size: 11 }); }
-      else if(!har && hj.kop) knapp(x + w - 102, y + 12, 96, 44, tr(shop.PRODUKTER[hj.kop].namn), () => { T.flik = 'kop'; if(hj.kop === 'bygglada' && !s.erbj.bygglada) s.erbj.bygglada = NU(); }, { farg: 'gul', id: 'hk' + hj.id, size: 11 });
+      else if(!har && hj.kop) knapp(x + w - 102, y + 12, 96, 44, tr(shop.PRODUKTER[hj.kop].namn), () => { T.flik = 'kop'; }, { farg: 'gul', id: 'hk' + hj.id, size: 11 });
       else if(!har) knapp(x + w - 102, y + 12, 96, 44, String(hj.bultar), () => { if(s.bultar < hj.bultar){ spela('oj'); toast(tr(['Not enough gold bolts.', 'Inte tillräckligt med guldbultar.']), 'bult'); return; } s.bultar -= hj.bultar; s.hjalmar.push(hj.id); s.hjalm = hj.id; spela('kop'); W.spara(); }, { farg: 'bla', ikon: 'bult', id: 'hb' + hj.id, size: 14 });
     });
   }
@@ -731,8 +759,8 @@ MODALER.gava = () => {
     txt(ut, Math.max(Ri.x + 90, Math.min(Ri.x + Ri.w - 90, kx)), ky + 8 - Math.min(1, a * 3) * 24, { size: sz, bold: true, align: 'center', farg: '#fff0a0', kant: INK });
     if(res.m && res.b) txt(tr(['+{0} bolts', '+{0} bultar'], res.b), Math.max(Ri.x + 90, Math.min(Ri.x + Ri.w - 90, kx)), ky + 40 - Math.min(1, a * 3) * 24, { size: 18, bold: true, align: 'center', farg: '#a8c8ec', kant: INK });
   }
-  txt(tr(['Days in a row: {0}  ·  +{1}% bonus', 'Dagar i rad: {0}  ·  +{1} % bonus'], s.dag.svit, Math.min(100, Math.max(0, s.dag.svit - 1) * 10)), Ri.x + Ri.w / 2, Ri.y + 228, { size: 13, align: 'center', farg: INK2 });
-  txtBryt(tr(['A missed day never takes away what you have. Only the bonus starts over.', 'En missad dag tar aldrig bort det du har. Bara bonusen börjar om.']), Ri.x + 6, Ri.y + 252, Ri.w - 12, { size: 12, farg: INK2 });
+  txt(tr(['Gifts collected: {0}  ·  +{1}% bonus', 'Hämtade gåvor: {0}  ·  +{1} % bonus'], s.dag.index, Math.round(W.gavaBonus() * 100)), Ri.x + Ri.w / 2, Ri.y + 228, { size: 13, align: 'center', farg: INK2 });
+  txtBryt(tr(['Every gift makes the next one 10% bigger, up to +100%. A missed day never takes anything away.', 'Varje gåva gör nästa 10 % större, upp till +100 %. En missad dag tar aldrig bort något.']), Ri.x + 6, Ri.y + 252, Ri.w - 12, { size: 12, farg: INK2 });
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, kan ? tr(['Open the gift', 'Öppna gåvan']) : tr(['Come back tomorrow', 'Kom tillbaka i morgon']), () => {
     if(oppnas) return;
     T.mdata = { oppnas: T.t }; MODALER.gava.data = T.mdata; spela('knack');
@@ -779,7 +807,7 @@ MODALER.niva = () => {
   for(const [ik, t] of [...nya.slice(0, 3), ['bult', '+20 ' + tr(['gold bolts', 'guldbultar'])]]){ rad(Ri.x, y, Ri.w, ik, t, '', null, null, { h: 48 }); y += 54; }
   const st = nya.find(x => x[2]);
   // Byggbolaget en gång vid nivå 5 och 8, efter att spelaren har gått vidare (rapporten p2)
-  const bb = () => { const x = S(); if((n === 5 || n === 8) && !x.ager.byggbolaget && !x.visat['bb' + n] && x.sessioner >= 2){ x.visat['bb' + n] = 1; W.spara(); setTimeout(() => visaErbj('byggbolaget', 'niva' + n), 2500); } };
+  const bb = () => { const x = S(); if((n === 5 || n === 8) && !x.ager.byggbolaget && !x.visat['bb' + n] && x.sessioner >= 2 && farErbjuda('byggbolaget')){ x.visat['bb' + n] = 1; W.spara(); setTimeout(() => visaErbj('byggbolaget', 'niva' + n), 2500); } };
   if(st) knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Build it now', 'Bygg den nu']), () => { stang(); oppna('station', { id: st[2] }); bb(); }, { farg: 'gul', id: 'nivbygg', ikon: 'hammare' });
   else knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Keep building', 'Bygg vidare']), () => { stang(); bb(); }, { farg: 'gul', id: 'nivok' });
 };
@@ -888,7 +916,7 @@ MODALER.flytta = () => {
   const Ri = MR.inre;
   rad(Ri.x, Ri.y + 6, Ri.w, 'stad', tr(['New: {0}% more pay', 'Nytt: {0} % mer betalt'], p), tr(['On every house, for good.', 'På varje hus, för alltid.']), null, null, { h: 76, markera: true });
   rad(Ri.x, Ri.y + 90, Ri.w, 'bock', tr(['Comes with you', 'Följer med']), tr(['Gold bolts, helmets, purchases, missions and the daily gift.', 'Guldbultar, hjälmar, köp, uppdrag och dagens gåva.']), null, null, { h: 76 });
-  rad(Ri.x, Ri.y + 174, Ri.w, 'aterstall', tr(['Starts again', 'Börjar om']), tr(['Level, coins, workshops and staff.', 'Nivå, mynt, verkstäder och personal.']), null, null, { h: 76 });
+  rad(Ri.x, Ri.y + 174, Ri.w, 'aterstall', tr(['Starts again', 'Börjar om']), tr(['Level, coins, workshops, machines and staff.', 'Nivå, mynt, verkstäder, maskiner och personal.']), null, null, { h: 76 });
   const bw = jamn((Ri.w - 8) / 2);
   knapp(Ri.x, Ri.y + Ri.h - 52, bw, 50, tr(['Stay here', 'Stanna här']), stang, { farg: 'natt', id: 'flyttnej' });
   knapp(Ri.x + bw + 8, Ri.y + Ri.h - 52, bw, 50, tr(['Move', 'Flytta']), () => { stang(); if(W.flytta()){ T.cam = 0; T.camMal = null; } }, { farg: 'gul', id: 'flyttja', ikon: 'stad' });
@@ -910,31 +938,38 @@ MODALER.order = () => {
 };
 const bildIkon = (T2) => { const c = document.createElement('canvas'); c.width = 16; c.height = 16; c.getContext('2d').drawImage(R.sak(T2), 2, 3); return c; };
 MODALER.valkommen = () => {
-  const d = T.mdata, visaChef = d.miste > 0 && !W.platschef();
+  const d = T.mdata, visaChef = !!d.visaChef && !W.platschef();
   ruta(tr(['Welcome back!', 'Välkommen tillbaka!']), visaChef ? 450 : 270, { lasa: true });
   const Ri = MR.inre;
   txtBryt(tr(['The crew kept building while you were away for {0}. The money is in the cash box.', 'Arbetslaget byggde vidare medan du var borta i {0}. Pengarna ligger i kassan.'], W.tidText(d.borta)), Ri.x + 4, Ri.y + 8, Ri.w - 8, { size: 13 });
   rit(R.ikon('kassa'), Ri.x + Ri.w / 2 - 80, Ri.y + 60); txt('+' + fmt(d.fick), Ri.x + Ri.w / 2 - 40, Ri.y + 76, { size: 26, bold: true, farg: '#c8642a' });
   if(visaChef){
     txtBryt(tr(['The crew stopped after {0} hours and {1} coins were lost. The Site Manager keeps them going for 24 hours.', 'Arbetslaget slutade efter {0} timmar och {1} mynt gick förlorade. Platschefen håller dem igång i 24 timmar.'], d.tak / 3600, fmt(d.miste)), Ri.x + 4, Ri.y + 112, Ri.w - 8, { size: 12, farg: ROD });
-    knapp(Ri.x, Ri.y + 172, Ri.w, 46, tr(shop.PRODUKTER.platschef.namn) + '  ' + shop.pris('platschef'), () => { h('erbjudande_visat', { plats: 'valkommen' }); kopIAP('platschef', 'valkommen'); }, { farg: 'gul', ikon: 'platschef', id: 'vchef', size: 14 });
+    knapp(Ri.x, Ri.y + 172, Ri.w, 46, tr(shop.PRODUKTER.platschef.namn) + '  ' + shop.pris('platschef'), () => kopIAP('platschef', 'valkommen'), { farg: 'gul', ikon: 'platschef', id: 'vchef', size: 14 });
   }
   knapp(Ri.x, Ri.y + Ri.h - 52, Ri.w, 50, tr(['Collect', 'Hämta']), () => { W.tomKassa(); stang(); }, { farg: 'gron', ikon: 'mynt', id: 'vhamta' });
 };
-function visaErbj(k, plats){ koa('erbj', { k }); h('erbjudande_visat', { plats: plats || k }); }
+// högst ett erbjudande per speltillfälle, räknat över alla sorter, och i ordningen Bygglådan → det som gäller för alltid → mynten
+function farErbjuda(k){
+  const s = S(); if(T.erbjPass) return false;
+  if(k === 'bygglada') return true;
+  if(!s.erbj.bygglada && !s.ager.bygglada) return false;
+  return k !== 'mynthog' || !!s.erbj.permanent || W.guldkran() || W.platschef();
+}
+function markErbj(k){ T.erbjPass = k; if(k !== 'bygglada' && k !== 'mynthog') S().erbj.permanent = NU(); W.spara(); }
+function visaErbj(k, plats){ markErbj(k); koa('erbj', { k }); h('erbjudande_visat', { plats: plats || k }); }
 MODALER.erbj = () => {
-  const k = T.mdata.k, p = shop.PRODUKTER[k], s = S();
+  const k = T.mdata.k, p = shop.PRODUKTER[k];
   const rubrik = { bygglada: tr(['Your first houses are done! A box of tools for a growing firm.', 'Dina första hus är klara! En låda verktyg till en växande firma.']),
     guldkran: tr(['The walls are queuing under the crane! The Gold Crane lifts twice as fast.', 'Väggarna köar under kranen! Guldkranen lyfter dubbelt så fort.']),
     platschef: tr(['Never lose income while you are away.', 'Förlora aldrig intäkter medan du är borta.']),
     byggbolaget: (() => { const kost = W.aktuellaMal().filter(m => m.t === 'station' && !W.malKlart(m)).reduce((a, m) => a + (W.prisStation(m.id) || 0), 0);
       return (kost ? tr(['The workshops for the next level cost about {0} coins. ', 'Verkstäderna till nästa nivå kostar ungefär {0} mynt. '], fmt(kost)) : '') + tr(['With the Big Builder Co. every house pays double, forever.', 'Med Byggbolaget betalar varje hus dubbelt, för alltid.']); })() }[k] || '';
   const tb = Math.min(Wd - 16, 392) - 40;
-  ruta(tr(p.namn), 262 + rader(rubrik, tb, 14, true).length * 18 + rader(tr(p.text), tb, 13).length * 17 + (k === 'bygglada' ? 24 : 0));
+  ruta(tr(p.namn), 262 + rader(rubrik, tb, 14, true).length * 18 + rader(tr(p.text), tb, 13).length * 17);
   const Ri = MR.inre; rit(R.scen(Ri.w >> 1, 50, p.ikon), Ri.x, Ri.y + 2);
   const hh = txtBryt(rubrik, Ri.x + 4, Ri.y + 122, Ri.w - 8, { size: 14, bold: true });
   txtBryt(tr(p.text), Ri.x + 4, Ri.y + 130 + hh, Ri.w - 8, { size: 13, farg: INK2 });
-  if(k === 'bygglada' && s.erbj.bygglada){ const kvar = (s.erbj.bygglada + 72 * 3600e3 - NU()) / 1000; txt(tr(['Ends in {0}', 'Slutar om {0}'], W.tidText(kvar).replace(/ \d+ min$/, '')), Ri.x + Ri.w / 2, Ri.y + Ri.h - 72, { size: 12, align: 'center', farg: ROD }); }
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, shop.pris(k), () => kopIAP(k, 'erbjudande'), { farg: 'gul', id: 'ekop', ikon: p.ikon });
 };
 MODALER.belon = () => {
@@ -1044,6 +1079,7 @@ const TIPS = {
   uppdragen: { nar: () => S().hus >= 1, ruta: () => navRuta(2), text: () => tr(['While you save up for the next build: here are my three missions for today. They give gold bolts!', 'Medan du sparar till nästa bygge: här är mina tre uppdrag för i dag. De ger guldbultar!']) },
   bultar: { nar: () => S().hus >= 4, ruta: () => bultRuta(), text: () => tr(['These are gold bolts. You get them from missions, the daily gift and new levels. Use them for time rushes, helmets, or to pay the rest when coins run short.', 'Det här är guldbultar. Du får dem av uppdragen, dagens gåva och nya nivåer. Använd dem till tidsrusningar, hjälmar eller för att betala resten när mynten inte räcker.']) },
   uppdrag: { nar: () => W.uppdragVantar(), ruta: () => navRuta(2), text: () => tr(['A mission is done! Missions give gold bolts. Collect them under Missions.', 'Ett uppdrag är klart! Uppdragen ger guldbultar. Hämta dem under Uppdrag.']) },
+  verktyg: { nar: () => S().hus >= 6 && !(S().verktyg | 0) && S().mynt >= (W.prisVerktyg() || 1e99), ruta: () => navRuta(0), text: () => tr(['You can start a machine park! Under Build you buy tools. Each one makes every house pay 1% more, and now and then a new machine arrives.', 'Nu kan du starta en maskinpark! Under Bygg köper du verktyg. Vart och ett ger 1 % mer betalt för alla hus, och då och då kommer en ny maskin.']) },
   kran: { nar: () => W.harStation('kran'), ruta: () => ({ x: sx(Gm.KRANX - 14), y: sy(Gm.KRANTOPP), w: 56, h: (Gm.BAS - Gm.KRANTOPP) * 2 }), text: () => tr(['Your tower crane! Walls for the upper floors go to its foot, and it lifts them into place. No more carrying them up the ladder.', 'Din tornkran! Väggarna till de övre våningarna läggs vid dess fot, och den lyfter dem på plats. Slut på att bära dem uppför stegen.']) },
 };
 function kollaTips(){
@@ -1071,8 +1107,8 @@ MODALER.tips = () => {
 
 // ================= erbjudanden =================
 function kollaStartpaket(){
-  const s = S(); if(!guideKlar() || s.ager.bygglada || s.erbj.bygglada) return;
-  if(s.sessioner >= 3 && s.hus >= 3){ s.erbj.bygglada = NU(); W.spara(); setTimeout(() => visaErbj('bygglada', 'efter_hus'), 2200); }
+  const s = S(); if(!guideKlar() || s.ager.bygglada || s.erbj.bygglada || !farErbjuda('bygglada')) return;
+  if(s.sessioner >= 3 && s.hus >= 3){ markErbj('bygglada'); s.erbj.bygglada = NU(); W.spara(); setTimeout(() => visaErbj('bygglada', 'efter_hus'), 2200); }
 }
 
 // ================= tryck =================
@@ -1151,19 +1187,38 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
+// ================= ett nytt speltillfälle: vid start, och när appen kommer fram igen efter minst två minuter =================
+function nyttPass(){
+  const s = S(), idag = W.dagId();
+  s.sessioner = (s.sessioner || 0) + 1; T.erbjPass = null; T.chefLapp = false;
+  if(!s.dagar.includes(idag)){ s.dagar.push(idag); s.dagar = s.dagar.slice(-60); }
+}
+function bortaRuta(){
+  const d = W.tidBorta(); if(!d) return null;
+  if(d.miste > 0 && !W.platschef() && farErbjuda('platschef')){ d.visaChef = true; markErbj('platschef'); h('erbjudande_visat', { plats: 'valkommen' }); }
+  return d;
+}
+// förut räknades tiden borta bara när appen startades om, inte när den låg kvar i bakgrunden
+let dold = 0;
+function doldEllerFramme(){
+  if(document.hidden){ W.spara(); dold = NU(); return; }
+  if(!dold || NU() - dold < 120e3 || !guideKlar()){ dold = 0; return; }
+  S().sist = dold; dold = 0; V.start = NU(); V.tjanat = [];
+  nyttPass(); const d = bortaRuta(); if(d) koa('valkommen', d); else if(W.gavaIdag()) koa('gava');
+  W.spara();
+}
 // ================= start =================
 export async function start(){
   storlek(); window.addEventListener('resize', storlek);
   try { await Promise.race([Promise.all([400, 700].map(w => document.fonts.load(w + ' 16px "Pix"', 'Ab0123456789$%'))), new Promise(r => setTimeout(r, 1500))]); } catch { /* typsnittet kommer senare */ }
   const ny = W.ladda(), s = S();
-  s.sessioner = (s.sessioner || 0) + 1;
-  const idag = W.dagId(); if(!s.dagar.includes(idag)){ s.dagar.push(idag); s.dagar = s.dagar.slice(-60); }
+  nyttPass();
   try { st8()?.start(STATS_APP, { version: VERSION, befintlig: !ny && s.sessioner > 1 }); } catch { /* ingen statistik */ }
   if(s.guide.steg > 1 || s.guide.klar) V.guideVantar = false;
   T.vis = { mynt: s.mynt, bultar: s.bultar, kassa: s.kassa };
   T.cam = T.maxCam;
   // högst en ruta öppnas av sig själv per start (K9): välkommen tillbaka går före gåvan
-  const borta = W.tidBorta();
+  const borta = bortaRuta();
   if(borta) oppna('valkommen', borta);
   else if(guideKlar() && W.gavaIdag()) setTimeout(() => { if(!T.modal) oppna('gava'); }, 900);
   W.spara();
@@ -1175,6 +1230,7 @@ export async function start(){
     oppnad: () => {},
   });
   startaUppdatering();
+  document.addEventListener('visibilitychange', doldEllerFramme);
   window.SPEL = { S, V, T, W, R, kn: () => KN.map(k => ({ id: k.id, x: Math.round(k.x), y: Math.round(k.y), w: Math.round(k.w), h: Math.round(k.h) })), oppna, stang, avslutaGuide, guideNasta, stadsBild, punkt: (xb, yb) => ({ x: sx(xb), y: sy(yb) }) };
   requestAnimationFrame(loop);
 }

@@ -3,6 +3,38 @@
 Rekommenderade val som jag tog utan att fråga (startfilen och appstore.md: «gå på rekommenderade val så långt vi kan gå»).
 Nyast överst.
 
+## 2026-12-24
+
+### Balansen (gren `balans`, utgår från 1.1.1, inte släppt)
+Mätt med balansagenten, 3 frön, 26 dagar: **I BALANS, 17 av 20 mål klaras** (3 gäller inte, eftersom spelet inte har någon väntetid).
+
+| Mål | 1.1.1 | Nu |
+|---|---|---|
+| Nio av tio köp kommer inom | 5,7 min | 3,2 min |
+| Dagar med något nytt, av 14 | 5 | 14 |
+| Allt upplåst | dag 5 | dag 24 |
+| Bortavaron ger, mot spelandet | 47,5 gånger | 1,6 gånger |
+| Byggbolaget kommer fram fortare | 1 gånger | 1,6 gånger (gränsen är 2) |
+
+- **Alla siffror ligger i `spel/js/balans.js`.** Sparfilens `v` väljer regler. `v: 1` är alla gamla firmor och behåller priser, mål, bultar och bortavaro som i 1.1.1. `v: 2` är nya firmor.
+- **Maskinparken är ny, för alla spelare.** Under Bygg köper man verktyg, upp till 400. Varje verktyg ger 1 % mer betalt för alla hus, och elva maskiner ställs på gården i tur och ordning (truck, minigrävare, vält, servicebil, lastare, saxlift, dumper, manskapsvagn, elverk, kompressor och drönare). De är ritade i kod i spelets stil. Ett engångstips visar var man köper. Parken öppnar på nivå 3, eftersom de billiga verktygen annars åt upp mynten till Måleriet (upptäckt när jag spelade i webbläsaren).
+- **Bortavaron i nya firmor:** högst två pass, med Platschefen tre, och fortfarande 8 respektive 24 timmar.
+- **Bultar i nya firmor:** etapperna ger 5–40, uppdragen hälften och bonusen 12. Växlingen av 50 bultar ger 3 minuters bygge i stället för 30. Bultpåsen är fortfarande 300 bultar för samma pris, men i en ny firma ger bultarna mindre mynt när de växlas.
+- **Bygglådan ligger alltid i butiken**, utan nedräkning. «Populärast» och «Bäst värde» är borttagna, eftersom vi inte har siffror bakom dem. Priser och innehåll i köpen är oförändrade.
+- **Högst ett erbjudande per speltillfälle**, i ordningen Bygglådan, köp som gäller för alltid, Mynthögen.
+- **Gåvans bonus** räknas på antalet hämtade gåvor och går aldrig ner efter en missad dag. Märket på Gåva visar samma antal.
+
+### Fel som rättades på vägen
+- **Bygget kunde stanna för alltid.** Stängdes appen under sekunderna mellan att kunden betalat och att huset flyttat ut, startade aldrig nästa hus. Sparfiler som redan har fastnat lagas när de öppnas.
+- **Ingen inkomst när appen låg i bakgrunden.** Tiden borta räknades bara när appen startades om. Nu räknas den också när appen kommer fram igen efter minst två minuter.
+- `kopskydd.js` är uppdaterad till version 3 från källan.
+
+### Prov
+- En sparfil från 1.1.1 (nivå 10) öppnad i båda versionerna har samma mynt, bultar, nivå, verkstäder, yrken, priser, mål och bortapengar.
+- De första 13 minuterna spelade med riktiga tryck i 390×844. Under agentens första pass (6 min) stämmer tiderna: Måleriet 161 s mot agentens 181 s, nivå 3 234 s mot 285 s, trucken 287 s mot 332 s. Inga fel.
+- Guideprovet: 31 s, inga fel. i18n-koll: 0 fel på 13 språk. Köpkollen: KÖPSKYDDET ÄR MED, MÄTNINGEN ÄR MED. Inget riktigt testköp är gjort.
+- `app/appstore-en.md`: granskningstexten säger inte längre «72 hours». Klistra in den vid nästa inskick.
+
 ## 2026-12-22
 
 ### Hela rapporten byggd (Carl: «gör hela rapporten..»), en rad per del

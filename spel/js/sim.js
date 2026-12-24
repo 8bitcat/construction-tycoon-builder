@@ -6,6 +6,7 @@
 // Händelser till skärmen går genom pa(namn, data).
 import { T as tr } from './i18n.js';
 import * as D from './data.js';
+import * as B from './balans.js';
 import { G, PLATS, dorr, UPPLAG, KRANFOT, kassaDorr, VAN_H, HISSX } from './rita.js';
 import { NYCKEL } from './config.js';
 import { nyArbetare } from './gubbar.js';
@@ -21,7 +22,7 @@ const pa = (n, d) => { for(const f of lyss) try { f(n, d); } catch(e){ console.e
 // ================= sparfilen =================
 const STATION_START = () => ({ lager: 1, snickarbod: 1, blandare: 1, maleri: 0, kran: 0, el: 0, betong: 0, glas: 0, hiss: 0 });
 function ny(){
-  return { v: 1, mynt: 15, bultar: 20, niva: 1, stj: 0, hus: 0, del: 0, st: STATION_START(), arb: 1,
+  return { v: B.NY_VERSION, verktyg: 0, passar: [], passNu: 0, mynt: 15, bultar: 20, niva: 1, stj: 0, hus: 0, del: 0, st: STATION_START(), arb: 1,
     yrke: { snickare: 0, betongare: 0, malare: 0, kranforare: 0, elektriker: 0, glasmastare: 0 },
     order: null, kassa: 0, hjalm: 'gul', hjalmar: ['gul'], ager: {}, guide: { steg: 0, klar: false },
     dag: { tagen: '', index: 0, svit: 0 }, uppdrag: { dag: '', lista: [], bonus: false }, vecka: { nr: 0, hus: 0, tagna: 0 },
@@ -34,7 +35,9 @@ export function ladda(){
   const forsta = !s;
   S = Object.assign(ny(), s || {});
   for(const k of ['st', 'yrke', 'guide', 'dag', 'uppdrag', 'idag', 'erbj', 'forsta', 'ager', 'vecka', 'visat']) S[k] = Object.assign(ny()[k], S[k] || {});
-  if(!S.order) nyOrder();
+  if(!S.v) S.v = 1;
+  // huset var betalt men hade inte flyttat ut när appen stängdes: förut stod bygget still för alltid
+  if(!S.order || (S.order.klar && S.order.betald)) nyOrder();
   return forsta;
 }
 export function spara(){ S.sist = NU(); try { localStorage.setItem(LAGER, JSON.stringify(S)); } catch { /* fullt */ } }
@@ -45,11 +48,12 @@ export const kanFlytta = () => !!S.allaKlara && stadNr() < D.STADER.length - 1;
 export function flytta(){
   if(!kanFlytta()) return false;
   S.husTidigare = (S.husTidigare | 0) + (S.hus | 0); S.stadNr = stadNr() + 1;
-  Object.assign(S, { mynt: 15, niva: 1, stj: 0, hus: 0, del: 0, st: STATION_START(), arb: 1 + (S.ager.bygglada ? 1 : 0), kassa: 0, takt: 0, husTid: 0, allaKlara: false, order: null,
+  Object.assign(S, { mynt: 15, niva: 1, stj: 0, hus: 0, del: 0, st: STATION_START(), arb: 1 + (S.ager.bygglada ? 1 : 0), verktyg: 0, kassa: 0, takt: 0, husTid: 0, allaKlara: false, order: null,
     yrke: { snickare: 0, betongare: 0, malare: 0, kranforare: 0, elektriker: 0, glasmastare: 0 } });
   Object.assign(V, { gubbar: [], verk: {}, upplag: {}, kranfot: 0, kran: null, hiss: null, bil: null, kund: null, montera: null, kranStyr: null, flyt: [], damm: [], flyg: [], tjanat: [], utflytt: null });
   nyOrder(); ordnaArbetslag(); pa('flyttat', S.stadNr); pa('stat', 'ny_stad_' + S.stadNr); spara(); return true;
 }
+export const regler = () => B.regler(S.v);
 export function nollstall(){ S = ny(); nyOrder(); spara(); }
 
 // ================= körtiden =================
@@ -96,11 +100,12 @@ export function orderPris(o = S.order){
   if(o.perfekt) m *= 2;
   m *= stadBonus();   // varje ny stad ger +50 % för alltid (rapporten s4)   // perfekt lyft med kranen (rapporten s1)
   if(o.bradska && (o.betald || o.klar ? o.bradska.ok : NU() <= o.bradska.slut)) m *= 3;   // brådskande beställning i tid (rapporten s3)
+  m *= maskinBonus();
   if(dubbelt()) m *= 2;
   if(rusning()) m *= 2;
   return Math.round(m);
 }
-export const delPris = () => Math.max(1, Math.round(bygget(S.order.niva).pris * 0.05 * (dubbelt() ? 2 : 1) * (rusning() ? 2 : 1)));
+export const delPris = () => Math.max(1, Math.round(bygget(S.order.niva).pris * 0.05 * maskinBonus() * (dubbelt() ? 2 : 1) * (rusning() ? 2 : 1)));
 export function andel(o = S.order){ const b = behov(o); let n = 0, k = 0; for(const T in b){ n += b[T]; k += Math.min(b[T], o.gjort[T] | 0); } return n ? k / n : 0; }
 // husets ritläge: antal klara delar per sort och väggar per våning
 export function husLage(o = S.order){
@@ -428,7 +433,7 @@ export function tomKassa(auto = false){
 }
 
 // ================= pengarna =================
-function tjanatTakt(m){ V.tjanat.push([NU(), m]); }
+function tjanatTakt(m){ V.tjanat.push([NU(), m]); S.passNu = (S.passNu || 0) + m; }
 function tjana(m, x, y){
   m = Math.round(m); S.mynt += m; tjanatTakt(m);
   if(x != null) V.flyt.push({ x, y, text: '+' + fmt(m), ikon: 'mynt', t: V.t });
@@ -444,7 +449,7 @@ export const tidText = (s) => { s = Math.max(0, Math.ceil(s)); if(s < 60) return
 export const speldagar = () => S.dagar.length;
 
 // ================= målen för nästa nivå =================
-export const aktuellaMal = () => (D.NIVAER[S.niva] || {}).mal || [];
+export const aktuellaMal = () => regler().mal[S.niva] || [];
 export function malVarde(m){
   switch(m.t){
     case 'stj': return [S.stj, m.n];
@@ -481,7 +486,7 @@ export function uppdragIdag(){
     for(let i = 0; i < 3 && pool.length; i++){
       const u = pool.splice(Math.abs(fro + i * 7919) % pool.length, 1)[0];
       const skala = u.t === 'bygg' || u.t === 'kassa' ? 1 : 1 + (S.niva - 1) * 0.2;
-      lista.push({ t: u.t, n: Math.max(1, Math.round(u.n * skala)), b: u.b, v: 0, tagen: false });
+      lista.push({ t: u.t, n: Math.max(1, Math.round(u.n * skala)), b: Math.round(u.b * regler().uppdragDel), v: 0, tagen: false });
     }
     S.uppdrag = { dag: d, lista, bonus: false };
   }
@@ -495,13 +500,13 @@ export const uppdragText = (u) => tr(D.UPPDRAG.find(x => x.t === u.t).text, fmt(
 export function taUppdrag(i){
   const u = uppdragIdag()[i]; if(!u || u.tagen || u.v < u.n) return false;
   u.tagen = true; S.bultar += u.b; handelseSteg('uppdrag');
-  if(!S.uppdrag.bonus && S.uppdrag.lista.every(x => x.tagen)){ S.uppdrag.bonus = true; S.bultar += 25; pa('uppdragBonus'); }
+  if(!S.uppdrag.bonus && S.uppdrag.lista.every(x => x.tagen)){ S.uppdrag.bonus = true; S.bultar += regler().uppdragBonus; pa('uppdragBonus'); }
   spara(); return true;
 }
 export const uppdragVantar = () => S.guide.klar && uppdragIdag().some(u => u.v >= u.n && !u.tagen);
 // hyran från staden (rapporten s5): en gång om dagen, ungefär en kvarts timmes intäkter, mer ju fler hus
 export const hyraKlar = () => S.guide.klar && (S.hus | 0) >= 3 && S.hyraDag !== dagId();
-export const hyra = () => Math.max(20, Math.round(Math.min((S.hus | 0) * bygget().pris * 0.03, Math.max(S.takt || 0, bygget().pris) * 15)));
+export const hyra = () => Math.max(20, Math.round(Math.min((S.hus | 0) * bygget().pris * 0.03, Math.max(S.takt || 0, bygget().pris) * regler().hyraMin)));
 export function taHyra(){ if(!hyraKlar()) return 0; const m = hyra(); S.hyraDag = dagId(); S.mynt += m; pa('stat', 'hyra'); spara(); return m; }
 // veckobygget
 // ================= händelser (rapporten s7) =================
@@ -525,25 +530,39 @@ export function taHandelseMal(i){
 }
 export function vecka(){ if(S.vecka.nr !== veckaNr()) S.vecka = { nr: veckaNr(), hus: 0, tagna: 0 }; return S.vecka; }
 export const veckobygget = () => D.VECKOBYGGEN[veckaNr() % D.VECKOBYGGEN.length];
+export const etappBultar = (i) => regler().etapper[i];
 export const etappVantar = () => { const v = vecka(), e = D.ETAPPER[v.tagna]; return !!e && v.hus >= e.hus; };
-export function taEtapp(){ const v = vecka(), e = D.ETAPPER[v.tagna]; if(!e || v.hus < e.hus) return null; v.tagna++; S.bultar += e.b; spara(); return e; }
+export function taEtapp(){ const v = vecka(), e = D.ETAPPER[v.tagna]; if(!e || v.hus < e.hus) return null; S.bultar += etappBultar(v.tagna); v.tagna++; spara(); return e; }
 
 // ================= byggen och köp med mynt =================
 function betalaMynt(p){ if(S.mynt < p){ pa('saknar', { mynt: p - S.mynt }); return false; } S.mynt -= p; uppdragSteg('bygg'); return true; }
-export const prisStation = (id) => D.STATIONER[id].pris[S.st[id] | 0] ?? null;
+export const prisStation = (id) => regler().station[id][S.st[id] | 0] ?? null;
 export function byggStation(id){
-  const st = D.STATIONER[id], lv = S.st[id] | 0, p = st.pris[lv];
+  const st = D.STATIONER[id], lv = S.st[id] | 0, p = prisStation(id);
   if(p == null || lv >= D.STATION_MAX || S.niva < st.niva || !betalaMynt(p)) return false;
   S.st[id] = lv + 1; pa(lv === 0 ? 'byggt' : 'uppgraderat', id); spara(); return true;
 }
-export const prisArbetare = () => S.arb < D.ARBETARE.max ? D.ARBETARE.pris[S.arb] : null;
+export const prisArbetare = () => S.arb < D.ARBETARE.max ? regler().arb[S.arb] : null;
 export function anstall(){ const p = prisArbetare(); if(p == null || !betalaMynt(p)) return false; S.arb++; ordnaArbetslag(); pa('anstallt', 'arbetare'); spara(); return true; }
-export const prisYrke = (id) => D.YRKEN[id].pris[S.yrke[id] | 0] ?? null;
+export const prisYrke = (id) => regler().yrke[id][S.yrke[id] | 0] ?? null;
 export function yrkeUpp(id){
   const y = D.YRKEN[id], p = prisYrke(id);
   if(p == null || S.niva < y.niva || !harStation(y.station) || !betalaMynt(p)) return false;
   S.yrke[id]++; pa('anstallt', id); spara(); return true;
 }
+// maskinparken: varje verktyg ger lite mer betalt för allt, och vid vissa antal ställs en ny maskin vid gatan
+export const maskinBonus = () => 1 + B.VERKTYG.plus * (S.verktyg | 0);
+export const verktygOppen = () => S.niva >= B.VERKTYG_NIVA || (S.verktyg | 0) > 0;
+export const prisVerktyg = () => verktygOppen() ? B.verktygPris(S.verktyg | 0) : null;
+export const antalMaskiner = (n = S.verktyg | 0) => B.MASKIN_VID.filter(x => n >= x).length;
+export function kopVerktyg(){
+  const p = prisVerktyg(), fore = antalMaskiner(); if(p == null || !betalaMynt(p)) return false;
+  S.verktyg = (S.verktyg | 0) + 1; const nu = antalMaskiner(); pa('verktyg', nu > fore ? nu - 1 : null); spara(); return true;
+}
+// växla bultar till mynt i butiken
+export const VAXLA_BULTAR = 50;
+export const vaxlaMynt = () => Math.max(300, Math.round((S.takt || bygget().pris) * regler().vaxlaMin));
+export function vaxlaBultar(){ if(S.bultar < VAXLA_BULTAR) return 0; const m = vaxlaMynt(); S.bultar -= VAXLA_BULTAR; S.mynt += m; spara(); return m; }
 // betala resten av ett pris med bultar: 1 bult per … mynt (stiger med nivån)
 export const bultKurs = () => Math.max(4, Math.round(bygget().pris / 6));
 export const bultarFor = (p) => Math.max(1, Math.ceil(Math.max(0, p - S.mynt) / bultKurs()));
@@ -573,8 +592,12 @@ export const offlineTak = () => (platschef() ? 24 : 8) * 3600;
 export function tidBorta(){
   const borta = (NU() - (S.sist || NU())) / 1000;
   if(borta < 120 || !S.guide.klar) return null;
-  const perS = Math.max(S.takt || 0, bygget().pris * 0.4) / 60 * 0.6;
-  const fick = Math.floor(perS * Math.min(borta, offlineTak())), miste = Math.floor(perS * Math.max(0, borta - offlineTak()));
+  if(S.passNu > 0) S.passar = [...(S.passar || []), Math.round(S.passNu)].slice(-3);
+  S.passNu = 0;
+  const minut = Math.max(S.takt || 0, bygget().pris * 0.4), rb = regler().borta, bast = Math.max(minut * 2, ...(S.passar || []));
+  const ger = (sek, tak) => rb ? Math.floor(Math.min(minut * rb.minPerTim * sek / 3600, bast * tak)) : Math.floor(minut / 60 * 0.6 * sek);
+  const chef = platschef(), fick = ger(Math.min(borta, offlineTak()), chef ? rb?.takChef : rb?.tak);
+  const miste = chef ? 0 : ger(rb ? Math.min(borta, 24 * 3600) : borta, rb?.takChef) - fick;
   if(fick < 5) return null;
   S.kassa += fick; spara();
   return { fick, miste, borta, tak: offlineTak() };
@@ -584,11 +607,12 @@ export function taGava(){
   if(!gavaIdag()) return null;
   const igar = dagId(NU() - 864e5);
   S.dag.svit = S.dag.tagen === igar ? S.dag.svit + 1 : 1;
-  const k = D.DAGKORT[S.dag.index % 7], f = gavaFaktor() * (1 + Math.min(1, (S.dag.svit - 1) * 0.1));
+  const k = D.DAGKORT[S.dag.index % 7], f = gavaFaktor() * (1 + gavaBonus());
   const m = Math.round((k.m || 0) * f), b = k.b || 0;
   S.mynt += m; S.bultar += b; S.dag.tagen = dagId(); S.dag.index++;
   spara(); return { m, b, dag: ((S.dag.index - 1) % 7) + 1 };
 }
+export const gavaBonus = () => B.gavoBonus(S.dag.index | 0);   // antalet gåvor, inte dagar i rad
 const gavaFaktor = () => Math.max(1, bygget().pris / 30);
 export const gavaVarde = (i) => { const k = D.DAGKORT[i]; return { m: Math.round((k.m || 0) * gavaFaktor()), b: k.b || 0, k }; };
 
