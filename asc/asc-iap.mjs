@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Construction Tycoon: Builder köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // heroes-tycoon/asc/asc-iap.mjs 2026-12-20. Köpen = spelets butik (spel/js/shop.js PRODUKTER), betalplanen i KONCEPT.md
 // och grundreglerna G1–G7: ett köp ≤ $0.99 (Bultpåsen) och ett ≥ $19.99 (Byggbolaget), inga slumplådor. Nyckelfilen läses bara här för att signera anropen –
