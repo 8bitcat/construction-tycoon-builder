@@ -764,7 +764,7 @@ MODALER.gava = () => {
   knapp(Ri.x, Ri.y + Ri.h - 54, Ri.w, 52, kan ? tr(['Open the gift', 'Öppna gåvan']) : tr(['Come back tomorrow', 'Kom tillbaka i morgon']), () => {
     if(oppnas) return;
     T.mdata = { oppnas: T.t }; MODALER.gava.data = T.mdata; spela('knack');
-    setTimeout(() => { const r = W.taGava(); if(!r) return; spela('gava'); konfetti(60, T.mdata.kx, T.mdata.ky); h('dagens_gava', { plats: 'dag' + r.dag });
+    setTimeout(() => { const r = W.taGava(); if(!r) return; spela('gava'); if(!T.mdata) T.mdata = {}; konfetti(60, T.mdata.kx ?? Wd / 2, T.mdata.ky ?? Hd / 2); h('dagens_gava', { plats: 'dag' + r.dag });
       T.mdata.res = r; T.mdata.visT = T.t;
       setTimeout(() => { const kx = T.mdata?.kx ?? Wd / 2, ky = (T.mdata?.ky ?? Hd / 2) - 60; if(r.m) flygTill('mynt', kx, ky, 8); if(r.b) flygTill('bult', kx, ky, 5, 'bultar'); if(T.modal === 'gava') stang(); }, 1100); }, 650);
   }, { farg: kan ? 'gul' : 'gra', av: !kan, id: 'tagava', ikon: 'gava', varfor: () => toast(tr(['Come back tomorrow for the next gift.', 'Kom tillbaka i morgon för nästa gåva.']), 'klocka') });
